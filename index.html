@@ -90,7 +90,7 @@
   .act-btn:active { opacity: .75; }
   .act-btn svg { flex: 0 0 auto; fill: var(--accent); }
   html.dark .act-btn { background: #1C1C1C; border-color: #2A2A2A; color: #F5F5F5; }
-  html.dark .act-btn svg { fill: var(--accent); }
+  html.dark .act-btn svg { fill: var(--accent-lt); }
   .count-pill.sync-alert {
     background: var(--accent);
     animation: sync-alert-pulse 2.4s ease-in-out infinite;
@@ -152,10 +152,19 @@
   .fold > .picto-head { cursor: pointer; position: relative; padding-right: 32px; }
   .fold > .picto-head::after {
     content: "›"; position: absolute; right: 12px; top: 50%;
-    transform: translateY(-50%); font-size: 22px; color: #fff;
-    opacity: .9; transition: transform .18s; line-height: 1;
+    transform: translateY(-50%); font-size: 22px; color: #9CA3AF;
+    opacity: 1; transition: transform .18s, color .18s; line-height: 1;
   }
-  .fold.open > .picto-head::after { transform: translateY(-50%) rotate(90deg); }
+  .fold.open > .picto-head::after { transform: translateY(-50%) rotate(90deg); color: var(--accent); }
+  /* v0.2.10 C1 : section pliable fermee = texte gris + tiret gris ; ouverte = noir, tiret et filet accent (comme les onglets actifs) */
+  html.t-minimal .fold > h2.picto-head, html.t-minimal .fold > h3.picto-head { color: #374151; }
+  html.t-minimal .fold > h2.picto-head::before, html.t-minimal .fold > h3.picto-head::before { color: #9CA3AF; }
+  html.t-minimal .fold.open > h2.picto-head, html.t-minimal .fold.open > h3.picto-head { color: #111827; box-shadow: inset 0 -2px 0 var(--accent); }
+  html.t-minimal .fold.open > h2.picto-head::before, html.t-minimal .fold.open > h3.picto-head::before { color: var(--accent); }
+  html.t-minimal.dark .fold > h2.picto-head, html.t-minimal.dark .fold > h3.picto-head { color: #9CA3AF; }
+  html.t-minimal.dark .fold > h2.picto-head::before, html.t-minimal.dark .fold > h3.picto-head::before { color: #6b7280; }
+  html.t-minimal.dark .fold.open > h2.picto-head, html.t-minimal.dark .fold.open > h3.picto-head { color: #F5F5F5; box-shadow: inset 0 -2px 0 var(--accent); }
+  html.t-minimal.dark .fold.open > h2.picto-head::before, html.t-minimal.dark .fold.open > h3.picto-head::before { color: var(--accent); }
   @media print { .fold-body { display: block !important; } }
   h3 { font-size: 17px; margin: 18px 0 6px; }
   h4 { font-size: 14.5px; margin: 14px 0 6px; color: #334155; }
@@ -373,10 +382,10 @@
     html.t-minimal .sq-topline .searchbar { width: 100%; }
   }
   /* v0.2.7 recherche : blanc, bord corail arroundi, loupe/burger corail */
-  html.t-minimal:not(.dark):not(.glass) .topbar .searchbar input[type=text] { background: #FFFFFF; border: 1.5px solid #FF5A3C; border-radius: 10px; }
-  html.t-minimal:not(.dark):not(.glass) .sq-x { background: #FFF0EC; color: #FF5A3C; }
-  html.t-minimal:not(.dark):not(.glass) .sq-burger { color: #FF5A3C; }
-  html.t-minimal:not(.dark):not(.glass) .sq-loupe { color: #FF5A3C; }
+  html.t-minimal:not(.dark):not(.glass) .topbar .searchbar input[type=text] { background: #FFFFFF; border: 1.5px solid #E4E4E1; border-radius: 10px; }
+  html.t-minimal:not(.dark):not(.glass) .sq-x { background: var(--accent-soft); color: var(--accent); }
+  html.t-minimal:not(.dark):not(.glass) .sq-burger { color: var(--accent); }
+  html.t-minimal:not(.dark):not(.glass) .sq-loupe { color: var(--accent); }
   /* v0.2.7 logo agrandi : hauteur calibree sur les onglets soulignes */
   html.t-minimal .brand .logo { font-size: 26px !important; line-height: 1; }
   /* survol : filet gris pale, jamais d'ovale */
@@ -384,15 +393,15 @@
   html.t-minimal.dark .topbar .nav a:hover { background: none; color: #EDEDED; box-shadow: inset 0 -2px 0 #3A3A3A; border-radius: 0; }
   /* onglet actif : souligne corail */
   html.t-minimal:not(.dark):not(.glass) .topbar .nav a { color: #6b7280; }
-  html.t-minimal:not(.dark):not(.glass) .topbar .nav a.on { background: none; color: #111827; font-weight: 800; box-shadow: inset 0 -2px 0 #FF5A3C; border-radius: 0; }
+  html.t-minimal:not(.dark):not(.glass) .topbar .nav a.on { background: none; color: #111827; font-weight: 800; box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
   /* nuit Minimal : bandeau fonde dans le fond, recherche pilule sombre */
   html.t-minimal.dark .topbar { background: #121212; border-bottom: none; box-shadow: none; }
-  html.t-minimal.dark .topbar .searchbar input[type=text] { background: #1C1C1C; border: 1.5px solid #FF8A6B; border-radius: 10px; }
-  html.t-minimal.dark .sq-x { background: #2A1D18; color: #FF8A6B; }
-  html.t-minimal.dark .sq-burger { color: #FF8A6B; }
-  html.t-minimal.dark .sq-loupe { color: #FF8A6B; }
+  html.t-minimal.dark .topbar .searchbar input[type=text] { background: #1C1C1C; border: 1.5px solid #2A2A2A; border-radius: 10px; }
+  html.t-minimal.dark .sq-x { background: #2A2A2A; color: var(--accent-lt); }
+  html.t-minimal.dark .sq-burger { color: var(--accent-lt); }
+  html.t-minimal.dark .sq-loupe { color: var(--accent-lt); }
   html.t-minimal.dark .topbar .nav a { color: #9CA3AF; }
-  html.t-minimal.dark .topbar .nav a.on { background: none; color: #FFFFFF; box-shadow: inset 0 -2px 0 #FF8A6B; border-radius: 0; }
+  html.t-minimal.dark .topbar .nav a.on { background: none; color: #FFFFFF; box-shadow: inset 0 -2px 0 var(--accent-lt); border-radius: 0; }
   html.t-minimal.dark .sq-burger { color: #EDEDED; }
   html.t-minimal.dark .sq-loupe { color: #6b7280; }
   /* v0.2.5 Minimal : listes sans cadre, lignes separees par des filets pales */
@@ -405,27 +414,27 @@
     background: none; box-shadow: none; border-radius: 0; color: #111827; border-left: none; padding: 0;
   }
   html.t-minimal:not(.dark):not(.glass) h2.picto-head::before, html.t-minimal:not(.dark):not(.glass) h3.picto-head::before {
-    content: "\2014"; color: #FF5A3C; font-weight: 800; margin-right: 8px;
+    content: "\2014"; color: var(--accent); font-weight: 800; margin-right: 8px;
   }
   html.t-minimal.dark h2.picto-head, html.t-minimal.dark h3.picto-head {
     background: none; box-shadow: none; border-radius: 0; color: #EDEDED; border-left: none; padding: 0;
   }
   html.t-minimal.dark h2.picto-head::before, html.t-minimal.dark h3.picto-head::before {
-    content: "\2014"; color: #FF8A6B; font-weight: 800; margin-right: 8px;
+    content: "\2014"; color: var(--accent-lt); font-weight: 800; margin-right: 8px;
   }
   html.t-minimal:not(.dark):not(.glass) h2.f-section { background: none; border-radius: 0; border-left: none; color: #111827; }
-  html.t-minimal:not(.dark):not(.glass) h2.f-section::before { content: "\2014"; color: #FF5A3C; font-weight: 800; margin-right: 8px; }
+  html.t-minimal:not(.dark):not(.glass) h2.f-section::before { content: "\2014"; color: var(--accent); font-weight: 800; margin-right: 8px; }
   html.t-minimal.dark h2.f-section { background: none; border-radius: 0; border-left: none; color: #EDEDED; }
-  html.t-minimal.dark h2.f-section::before { content: "\2014"; color: #FF8A6B; font-weight: 800; margin-right: 8px; }
+  html.t-minimal.dark h2.f-section::before { content: "\2014"; color: var(--accent-lt); font-weight: 800; margin-right: 8px; }
   /* v0.2.7 Minimal : secteurs et lettres typographiques (option A), plus de pastilles */
-  html.t-minimal:not(.dark):not(.glass) .gl-sector { background: none; color: #FF5A3C; border-bottom: 1px solid #F0F0EE; }
-  html.t-minimal.dark .gl-sector { background: none; color: #FF8A6B; border-bottom: 1px solid #232323; }
+  html.t-minimal:not(.dark):not(.glass) .gl-sector { background: none; color: var(--accent); border-bottom: 1px solid #F0F0EE; }
+  html.t-minimal.dark .gl-sector { background: none; color: var(--accent-lt); border-bottom: 1px solid #232323; }
   html.t-minimal .anb { background: none; color: #6b7280; font-weight: 800; }
-  html.t-minimal .anb.on { background: none; color: #FF5A3C; font-weight: 800; box-shadow: inset 0 -2px 0 #FF5A3C; border-radius: 0; }
+  html.t-minimal .anb.on { background: none; color: var(--accent); font-weight: 800; box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
   html.t-minimal.dark .anb { background: none; color: #9CA3AF; font-weight: 800; }
-  html.t-minimal.dark .anb.on { background: none; color: #FF8A6B; font-weight: 800; box-shadow: inset 0 -2px 0 #FF8A6B; border-radius: 0; }
-  html.t-minimal:not(.dark):not(.glass) .anlist .letterhead { background: none; color: #FF5A3C; }
-  html.t-minimal.dark .anlist .letterhead { background: none; color: #FF8A6B; }
+  html.t-minimal.dark .anb.on { background: none; color: var(--accent-lt); font-weight: 800; box-shadow: inset 0 -2px 0 var(--accent-lt); border-radius: 0; }
+  html.t-minimal:not(.dark):not(.glass) .anlist .letterhead { background: none; color: var(--accent); }
+  html.t-minimal.dark .anlist .letterhead { background: none; color: var(--accent-lt); }
   html:not(.dark):not(.glass) .brand .logo { color: var(--deep); }
   html:not(.dark):not(.glass) .be-accent { background: none; -webkit-text-fill-color: currentColor; color: var(--accent); }
   html:not(.dark):not(.glass) .topbar .nav a { color: #46536e; }
@@ -567,8 +576,8 @@
 </div>
 
 <main id="view"></main>
-<footer>HOPLa - Outil d'aide à la décision et à la prescription en hématologie-oncologie pédiatrique - Ces actes restent la responsabilité du prescripteur.</footer>
-<div style="text-align:center;font-size:11px;color:var(--muted);padding:0 16px 14px">version 0.2.9 — 2026 — dérivée de ZenoBE Pro 0.5.53 — copyright cchtrn</div>
+<footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.</footer>
+<div style="text-align:center;font-size:11px;color:var(--muted);padding:0 16px 14px">version 0.2.11 — 2026 — copyright cchtrn</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -712,6 +721,7 @@ function applyTheme(id) {
   r.setProperty("--lg-p", hl ? hl[2] : (lgf || t.accent));
   r.setProperty("--lg-la", hl ? hl[3] : (lgf || t.accent));
   r.setProperty("--lg-b", hl ? hl[4] : (darkMode ? "#fbbf24" : t.accent));
+  r.setProperty("--accent-lt", (darkMode && t.hopN) ? t.hopN[1] : t.accent);
   var mt = document.querySelector('meta[name="theme-color"]');
   if (mt) mt.setAttribute("content", t.g1);
   try { document.documentElement.classList.toggle("dark", !!darkMode); } catch (e) {}
@@ -1328,6 +1338,25 @@ function shaRemember(tree, path) {
   if (!t || !t.sha) return;
   var c = shaCache(); c[path] = t.sha; saveLs(LS.shas, c);
 }
+/* v0.2.10 : listage direct d'un dossier via l'API contents (repli quand l'arbre git/trees est tronque) */
+async function ghListDirViaContents(dir, branch, logFn) {
+  var out = [], page = 1;
+  while (page <= 30) {
+    var u = "https://api.github.com/repos/" + encodeURIComponent(cfg.user || "") + "/" + encodeURIComponent(cfg.repo || "") +
+      "/contents/" + (dir ? dir.split("/").map(encodeURIComponent).join("/") + "/" : "") +
+      "?ref=" + encodeURIComponent(branch || cfg.branch || "main") + "&per_page=100&page=" + page;
+    var rr;
+    try { rr = await fetchTimeout(u, { headers: ghHeaders(true) }); }
+    catch (e) { if (logFn) logFn("Listage direct interrompu (reseau)."); break; }
+    if (!rr.ok) { if (logFn) logFn("Listage direct impossible (erreur " + rr.status + ")."); break; }
+    var arr = await rr.json();
+    if (!Array.isArray(arr)) { if (arr && arr.path) out.push({ path: arr.path, type: arr.type }); break; }
+    out = out.concat(arr.map(function (e) { return { path: e.path, type: e.type }; }));
+    if (arr.length < 100) break;
+    page++;
+  }
+  return out;
+}
 async function syncGitHub(logFn, silent) {
   var user = (cfg.user || "").trim(), repo = (cfg.repo || "").trim();
   var branch = (cfg.branch || "main").trim(), folder = (cfg.folder || "").trim();
@@ -1349,7 +1378,14 @@ async function syncGitHub(logFn, silent) {
   if (r.status === 401) { logFn("❌ Jeton invalide ou expiré (erreur 401)."); return; }
   if (r.status === 403) { logFn("❌ Quota GitHub épuisé ou jeton sans permission (erreur 403). Sans jeton : 60 requêtes/heure — réessayez plus tard ou ajoutez un jeton dans les réglages avancés."); return; }
   if (!r.ok) { logFn("❌ Erreur GitHub " + r.status); return; }
-  var tree = (await r.json()).tree || [];
+  var j = await r.json();
+  var tree = j.tree || [];
+  /* v0.2.10 : GitHub tronque silencieusement l'arbre recursive des gros depots (reponse "truncated")
+     -> l'app ne voyait qu'une partie des fiches (ex. seulement les "A"). Repli : listage direct du dossier. */
+  if (j.truncated) {
+    logFn("Depot trop volumineux pour l'arbre GitHub (reponse tronquee) - listage direct du dossier en cours...");
+    tree = await ghListDirViaContents(folder, branch, logFn);
+  }
   var prefix = folder ? folder.replace(/^\/+|\/+$/g, "") + "/" : "";
   var files = tree.filter(function (t) {
     return t.type === "blob" && /\.md$/i.test(t.path) && t.path.indexOf(prefix) === 0 &&
@@ -1855,8 +1891,9 @@ function renderHome() {
         groups[L].push(f);
       });
       var letters = Object.keys(groups).sort();
-      html += '<div class="annwrap"><div class="anbar-sticky"><div class="anbar" id="anbar">' + letters.map(function (L) {
-        return '<button class="anb" id="anb-' + L + '" onclick="anJump(\'' + L + '\')">' + L + "</button>";
+      html += '<div class="annwrap"><div class="anbar-sticky"><div class="anbar" id="anbar">' + letters.map(function (L, li) {
+        /* v0.2.11 : la premiere lettre (A) est activee par defaut a l'ouverture de la liste */
+        return '<button class="anb' + (li === 0 ? " on" : "") + '" id="anb-' + L + '" onclick="anJump(\'' + L + '\')">' + L + "</button>";
       }).join("") + '</div></div><div class="anlist">';
       letters.forEach(function (L) {
         html += '<div class="letterhead" id="anl-' + L + '">' + L + "</div>";
@@ -3387,7 +3424,7 @@ function renderAPropos() {
   html += '<div style="margin-top:16px">';
   html += '<div style="font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Version &amp; int\u00e9grit\u00e9</div>';
   html += '<div style="border:1px solid var(--border);border-radius:12px;padding:2px 12px">';
-  html += '<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:9px 0"><span style="color:var(--muted)">Version</span><b>0.2.9</b></div>';
+  html += '<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:9px 0"><span style="color:var(--muted)">Version</span><b>0.2.11</b></div>';
   html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0"><span style="color:var(--muted)">Empreinte d\u2019int\u00e9grit\u00e9</span><button class="btn" style="padding:4px 10px;font-size:12px" onclick="verifPrint()">V\u00e9rifier</button></div>';
   html += '<div id="print-out" style="font-size:12.5px;color:var(--muted);padding:0 2px 8px;word-break:break-all"></div>';
   html += "</div></div>";
