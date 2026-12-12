@@ -82,13 +82,15 @@
   }
   .act-btn {
     display: inline-flex; align-items: center; gap: 4px;
-    background: var(--accent); color: #fff; font-weight: 700;
-    font-size: 11.5px; padding: 5px 10px; border-radius: 999px;
-    text-decoration: none; border: none; cursor: pointer;
+    background: #FFFFFF; color: #111827; font-weight: 700;
+    font-size: 11.5px; padding: 5px 11px; border-radius: 9px;
+    text-decoration: none; border: 1.5px solid #E4E4E1; cursor: pointer;
     white-space: nowrap; flex: 0 0 auto; font-family: inherit;
   }
   .act-btn:active { opacity: .75; }
-  .act-btn svg { flex: 0 0 auto; }
+  .act-btn svg { flex: 0 0 auto; fill: var(--accent); }
+  html.dark .act-btn { background: #1C1C1C; border-color: #2A2A2A; color: #F5F5F5; }
+  html.dark .act-btn svg { fill: var(--accent); }
   .count-pill.sync-alert {
     background: var(--accent);
     animation: sync-alert-pulse 2.4s ease-in-out infinite;
@@ -101,7 +103,7 @@
     50% { background: #5FD6CC; }
   }
   html.t-aqua .count-pill.sync-alert { background: #0E6E68; animation-name: sync-alert-pulse-aqua; }
-  .edit-bronze { background: #B8891F; padding: 5px 8px; }
+  .edit-bronze { padding: 5px 8px; } /* v0.2.9 : meme format filaire que les autres boutons */
   html.t-aqua .edit-bronze { background: #0E6E68; }
   .count-pill.syncing {
     background: #fff;
@@ -137,7 +139,7 @@
     display: flex; align-items: center; gap: 10px;
   }
   h2.picto-head {
-    font-size: 14px; text-transform: none; letter-spacing: .2px;
+    font-size: 16px; text-transform: none; letter-spacing: .2px;
     margin: 16px 0 6px; padding: 4px 12px 4px 8px;
     background: linear-gradient(180deg, var(--g1), var(--accent));
     color: #fff; border-radius: 9px; border-left: none;
@@ -246,9 +248,12 @@
   .fiche-card .m { font-size: 12px; color: var(--muted); }
   .fiche-card .star { position: absolute; top: 10px; right: 10px; background: none; border: none; cursor: pointer; font-size: 16px; padding: 2px; }
   .tagchip {
-    display: inline-block; background: var(--accent-soft); color: var(--accent);
-    font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; margin-right: 5px;
+    display: inline-block; background: none; color: #6b7280;
+    font-size: 11.5px; font-weight: 600; padding: 0; border-radius: 0; margin-right: 10px;
   }
+  .tagchip::before { content: "#"; color: #9CA3AF; }
+  html.dark .tagchip { color: #9CA3AF; }
+  html.dark .tagchip::before { color: #6b7280; }
   /* ---------- Priorité soins de liaison ---------- */
   :root { --liaison-soft:#f4eeff; --liaison-border:#8b5cf6; --liaison-g1:#7c3aed; --liaison-g2:#a78bfa; }
   html.dark { --liaison-soft:#241b3f; }
@@ -415,9 +420,9 @@
   /* v0.2.7 Minimal : secteurs et lettres typographiques (option A), plus de pastilles */
   html.t-minimal:not(.dark):not(.glass) .gl-sector { background: none; color: #FF5A3C; border-bottom: 1px solid #F0F0EE; }
   html.t-minimal.dark .gl-sector { background: none; color: #FF8A6B; border-bottom: 1px solid #232323; }
-  html.t-minimal .anb { background: none; color: #9CA3AF; }
+  html.t-minimal .anb { background: none; color: #6b7280; font-weight: 800; }
   html.t-minimal .anb.on { background: none; color: #FF5A3C; font-weight: 800; box-shadow: inset 0 -2px 0 #FF5A3C; border-radius: 0; }
-  html.t-minimal.dark .anb { background: none; color: #6b7280; }
+  html.t-minimal.dark .anb { background: none; color: #9CA3AF; font-weight: 800; }
   html.t-minimal.dark .anb.on { background: none; color: #FF8A6B; font-weight: 800; box-shadow: inset 0 -2px 0 #FF8A6B; border-radius: 0; }
   html.t-minimal:not(.dark):not(.glass) .anlist .letterhead { background: none; color: #FF5A3C; }
   html.t-minimal.dark .anlist .letterhead { background: none; color: #FF8A6B; }
@@ -486,14 +491,14 @@
 .anlist { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
 .anlist > :first-child { border-radius: 11px 11px 0 0; }
 .anlist > :last-child { border-radius: 0 0 11px 11px; }
-.anlist .letterhead { background: var(--accent); color: #fff; font-size: 12px; font-weight: 800; padding: 3px 12px; display: inline-block; border-radius: 6px; margin: 8px 0 2px 8px; } /* v0.4.62 : lettres solidaires du defilement (choix maquette zenobe-maquette-lettres-defilantes-v8) */
+.anlist .letterhead { background: var(--accent); color: #fff; font-size: 14px; font-weight: 800; padding: 3px 12px; display: inline-block; border-radius: 6px; margin: 8px 0 2px 8px; } /* v0.4.62 : lettres solidaires du defilement (choix maquette zenobe-maquette-lettres-defilantes-v8) */
 .anrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 24px 8px 10px; border-bottom: 1px solid var(--border); cursor: pointer; }
 .anrow:last-child { border-bottom: none; }
 .anrow:active { background: var(--accent-soft); }
 .anrow .t { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 6px; min-width: 0; }
 .anrow .s { font-size: 11px; color: var(--accent); white-space: nowrap; }
 .anrow .anrow-r { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
-.gl-sector { position: sticky; top: var(--gl-top, 84px); z-index: 5; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 800; padding: 4px 12px; letter-spacing: .4px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+.gl-sector { position: sticky; top: var(--gl-top, 84px); z-index: 5; background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 800; padding: 4px 12px; letter-spacing: .4px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
 .anrow.liaison { background: var(--liaison-soft); }
 .anrow.hema { background: var(--hema-soft); }
 .anrow.onco { background: var(--onco-soft); }
@@ -563,7 +568,7 @@
 
 <main id="view"></main>
 <footer>HOPLa - Outil d'aide à la décision et à la prescription en hématologie-oncologie pédiatrique - Ces actes restent la responsabilité du prescripteur.</footer>
-<div style="text-align:center;font-size:11px;color:var(--muted);padding:0 16px 14px">version 0.2.7 — 2026 — dérivée de ZenoBE Pro 0.5.53 — copyright cchtrn</div>
+<div style="text-align:center;font-size:11px;color:var(--muted);padding:0 16px 14px">version 0.2.9 — 2026 — dérivée de ZenoBE Pro 0.5.53 — copyright cchtrn</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -644,27 +649,17 @@ var lastRenderHash = "";
    Thèmes (palette de l'interface) — extensible
 ================================================================ */
 var THEMES = {
-  bleu: { nom: "Bleu", accent: "#1E6FBF", soft: "#eff6ff", bg: "#f4f7fb", border: "#e2e8f0", g1: "#123E7C", g2: "#1E6FBF", deep: "#123E7C" },
-  emeraude: { nom: "Émeraude", accent: "#10B981", soft: "#ecfdf5", bg: "#f0faf6", border: "#d7ece5", g1: "#065F46", g2: "#34D399", deep: "#065F46" },
-  forêt: { nom: "Forêt", accent: "#337A56", soft: "#eef6f0", bg: "#f3f8f4", border: "#d9e9de", g1: "#1E4D38", g2: "#5CA87F", deep: "#1E4D38" },
-  printemps: { nom: "Cerisier", accent: "#D96C94", soft: "#fdf2f6", bg: "#fbf5f7", border: "#f2dbe3", g1: "#9D3A5C", g2: "#F08FB0", deep: "#9D3A5C" },
-  été: { nom: "Sarcelle", accent: "#0FA3B1", soft: "#e8f8fa", bg: "#f2fafb", border: "#d5edf0", g1: "#0B5F6C", g2: "#38C6D4", deep: "#0B5F6C" },
-  automne: { nom: "Terracotta", accent: "#C65D3B", soft: "#faf1ec", bg: "#f8f2ee", border: "#ecdcd2", g1: "#7A3B1E", g2: "#E08A5C", deep: "#7A3B1E" },
-  hiver: { nom: "Glacier", accent: "#4E8FB0", soft: "#eef5f9", bg: "#f4f8fa", border: "#dbe7ee", g1: "#33566B", g2: "#8FBBD4", deep: "#33566B" },
-  ardoise: { nom: "Ardoise", accent: "#475569", soft: "#eef1f4", bg: "#f4f6f8", border: "#dde3e9", g1: "#1E293B", g2: "#64748B", deep: "#1E293B" },
-  christmas: { nom: "Christmas", accent: "#DC2626", soft: "#eafaf0", bg: "#f6faf7", border: "#d5e5da", g1: "#14532D", g2: "#F87171", deep: "#14532D" },
-  encre: { nom: "Encre", accent: "#000000", soft: "#ededed", bg: "#f2f2f2", border: "#d4d4d4", g1: "#000000", g2: "#555555", deep: "#111111" },
-  safran: { nom: "Safran", accent: "#EA580C", soft: "#F6EDE4", bg: "#FFFFFF", border: "#E7E5E4", g1: "#EA580C", g2: "#EA580C", deep: "#9A3412" },
-  miel: { nom: "Miel", accent: "#D4A017", soft: "#F6EFDC", bg: "#FFFFFF", border: "#E7E5E4", g1: "#D4A017", g2: "#D4A017", deep: "#7A5900" },
-  aqua: { nom: "Twenty7", accent: "#2BB3A8", soft: "#e6f7f5", bg: "#f2fbfa", border: "#d3eeea", g1: "#0E6E68", g2: "#5FD6CC", deep: "#0E6E68", be1: "#C9F7F0", be2: "#7FDFD0" },
-  snow: { nom: "SnowLight", accent: "#2563EB", soft: "#F0F5FF", bg: "#FFFFFF", border: "#E5E9F0", g1: "#1E3A8A", g2: "#2563EB", deep: "#1E3A8A", hopL: ["#1E40AF", "#2563EB", "#3B82F6", "#FF5A3C", "#F59E0B"], hopN: ["#93C5FD", "#60A5FA", "#93C5FD", "#FF8A70", "#FBBF24"] },
-  prisme: { nom: "Prisme", accent: "#FF5A3C", soft: "#FFF0EC", bg: "#FFFFFF", border: "#EADCD5", g1: "#D63A1E", g2: "#FF8A6B", deep: "#8C2B16", be1: "#FFD9CC", be2: "#B45309", hopL: ["#FF5A3C", "#FFA426", "#3FA34D", "#E6007E", "#8B5CF6"], hopN: ["#FF8A6B", "#FFC061", "#7BC88A", "#FF6FB5", "#B79CFF"] },
-  soleil: { nom: "Sang & Soleil", accent: "#C81E4B", soft: "#FBE9EE", bg: "#FFFFFF", border: "#EFD9D3", g1: "#A51341", g2: "#E8345F", deep: "#7A0E31", be1: "#FFB020", be2: "#B45309", hopL: ["#C81E4B", "#E8345F", "#FF5A3C", "#B45309", "#FFB020"], hopN: ["#FF7A94", "#FF5F86", "#FF8A70", "#E8A23C", "#FFC93C"] },
-  magenta: { nom: "Magenta", accent: "#E6007E", soft: "#FCE4F1", bg: "#FFFFFF", border: "#EFD2E2", g1: "#B4006B", g2: "#FF4FA3", deep: "#8E0057", be1: "#FFC93C", be2: "#B45309", hopL: ["#D6007E", "#E6007E", "#FF4FA3", "#101828", "#FFC93C"], hopN: ["#FF7AB8", "#FF4FA3", "#FF86C4", "#E8E4EA", "#FFD766"] },
-  verger: { nom: "Verger", accent: "#2E7D32", soft: "#E9F4E9", bg: "#FFFFFF", border: "#D9EAD8", g1: "#1B5E20", g2: "#7CB342", deep: "#144D18", be1: "#FFC93C", be2: "#B45309", hopL: ["#2E7D32", "#43A047", "#7CB342", "#FF5A3C", "#FFC93C"], hopN: ["#86D97C", "#9FE07A", "#BCE58A", "#FF8A70", "#FFD766"] },
-  minimal: { nom: "Minimal", accent: "#FF5A3C", soft: "#FFF0EC", bg: "#FFFFFF", border: "#E4E4E1", g1: "#FF5A3C", g2: "#FF5A3C", deep: "#111827", hopL: ["#111827", "#FF5A3C", "#111827", "#111827", "#111827"], hopN: ["#EDEDED", "#FF8A6B", "#EDEDED", "#EDEDED", "#EDEDED"] },
+  corail: { nom: "Corail", accent: "#FF5A3C", soft: "#FFF0EC", bg: "#FFFFFF", border: "#E4E4E1", g1: "#FF5A3C", g2: "#FF5A3C", deep: "#111827", hopL: ["#111827", "#FF5A3C", "#111827", "#111827", "#111827"], hopN: ["#EDEDED", "#FF8A6B", "#EDEDED", "#EDEDED", "#EDEDED"] },
+  magenta: { nom: "Magenta", accent: "#E6007E", soft: "#FCE4F1", bg: "#FFFFFF", border: "#E4E4E1", g1: "#E6007E", g2: "#E6007E", deep: "#111827", hopL: ["#111827", "#E6007E", "#111827", "#111827", "#111827"], hopN: ["#EDEDED", "#FF6FB5", "#EDEDED", "#EDEDED", "#EDEDED"] },
+  ambre: { nom: "Ambre", accent: "#F59E0B", soft: "#FEF3D6", bg: "#FFFFFF", border: "#E4E4E1", g1: "#F59E0B", g2: "#F59E0B", deep: "#111827", hopL: ["#111827", "#F59E0B", "#111827", "#111827", "#111827"], hopN: ["#EDEDED", "#FBBF24", "#EDEDED", "#EDEDED", "#EDEDED"] },
+  vert: { nom: "Vert feuille", accent: "#2E7D32", soft: "#E9F4E9", bg: "#FFFFFF", border: "#E4E4E1", g1: "#2E7D32", g2: "#2E7D32", deep: "#111827", hopL: ["#111827", "#2E7D32", "#111827", "#111827", "#111827"], hopN: ["#EDEDED", "#86D97C", "#EDEDED", "#EDEDED", "#EDEDED"] },
+  bleu: { nom: "Bleu clinique", accent: "#2563EB", soft: "#F0F5FF", bg: "#FFFFFF", border: "#E4E4E1", g1: "#2563EB", g2: "#2563EB", deep: "#111827", hopL: ["#111827", "#2563EB", "#111827", "#111827", "#111827"], hopN: ["#EDEDED", "#93C5FD", "#EDEDED", "#EDEDED", "#EDEDED"] },
+  sarcelle: { nom: "Sarcelle", accent: "#0FA3B1", soft: "#E0F7F5", bg: "#FFFFFF", border: "#E4E4E1", g1: "#0FA3B1", g2: "#0FA3B1", deep: "#111827", hopL: ["#111827", "#0FA3B1", "#111827", "#111827", "#111827"], hopN: ["#EDEDED", "#5FD6CC", "#EDEDED", "#EDEDED", "#EDEDED"] },
+  violet: { nom: "Violet", accent: "#8B5CF6", soft: "#F1EBFE", bg: "#FFFFFF", border: "#E4E4E1", g1: "#8B5CF6", g2: "#8B5CF6", deep: "#111827", hopL: ["#111827", "#8B5CF6", "#111827", "#111827", "#111827"], hopN: ["#EDEDED", "#B79CFF", "#EDEDED", "#EDEDED", "#EDEDED"] },
 };
-var curTheme = loadLs(LS.theme, "snow");
+var curTheme = loadLs(LS.theme, "corail");
+/* v0.2.9 : migration des anciens themes vers la gamme Minimal */
+if (!THEMES[curTheme]) curTheme = ({ snow: "bleu", prisme: "corail", soleil: "magenta", magenta: "magenta", verger: "vert", minimal: "corail", aqua: "sarcelle", encre: "bleu", bleu: "bleu", forêt: "vert", emeraude: "vert" })[curTheme] || "corail";
 var liaisonMode = loadLs(LS.liaison, false);
 var hemaMode = loadLs("fmp.hema.v1", false);
 var oncoMode = loadLs("fmp.onco.v1", false);
@@ -689,8 +684,8 @@ function hasLiaisonTags(tags) {
 }
 
 function applyTheme(id) {
-  var t = THEMES[id] || THEMES.snow;
-  curTheme = THEMES[id] ? id : "snow";
+  var t = THEMES[id] || THEMES.corail;
+  curTheme = THEMES[id] ? id : "corail";
   var r = document.documentElement.style;
   r.setProperty("--accent", t.accent);
   r.setProperty("--accent-soft", t.soft);
@@ -703,10 +698,10 @@ function applyTheme(id) {
   if (s1) s1.setAttribute("stop-color", t.g1);
   if (s2) s2.setAttribute("stop-color", t.g2);
   if (darkMode) {
-    r.setProperty("--bg", "#0c1322"); r.setProperty("--card", "#141d2f"); r.setProperty("--ink", "#e7eef8");
-    r.setProperty("--muted", "#94a8c2"); r.setProperty("--border", "#29364e");
-    r.setProperty("--deep", "#eef4fb"); r.setProperty("--accent-soft", t.accent + "24");
-    if (curTheme === "minimal") { r.setProperty("--bg", "#121212"); r.setProperty("--card", "#1C1C1C"); r.setProperty("--ink", "#EDEDED"); r.setProperty("--muted", "#9CA3AF"); r.setProperty("--border", "#2A2A2A"); r.setProperty("--deep", "#F5F5F5"); }
+    /* v0.2.9 : nuit N1 retenu (canvas hopla-logo) - gris tres fonce, jamais noir pur */
+    r.setProperty("--bg", "#121212"); r.setProperty("--card", "#1C1C1C"); r.setProperty("--ink", "#EDEDED");
+    r.setProperty("--muted", "#9CA3AF"); r.setProperty("--border", "#2A2A2A");
+    r.setProperty("--deep", "#F5F5F5"); r.setProperty("--accent-soft", t.accent + "24");
   } else {
     r.removeProperty("--card"); r.removeProperty("--ink"); r.removeProperty("--muted");
   }
@@ -722,8 +717,9 @@ function applyTheme(id) {
   try { document.documentElement.classList.toggle("dark", !!darkMode); } catch (e) {}
   try { document.documentElement.classList.toggle("glass", !!glassMode); } catch (e) {}
   try { document.documentElement.classList.toggle("t-aqua", curTheme === "aqua"); } catch (e) {}
-  try { document.documentElement.classList.toggle("t-snow", curTheme === "snow"); } catch (e) {}
-  try { document.documentElement.classList.toggle("t-minimal", curTheme === "minimal"); } catch (e) {}
+  try { document.documentElement.classList.toggle("t-snow", false); } catch (e) {}
+  /* v0.2.9 : la base Minimal est le design de tous les themes */
+  try { document.documentElement.classList.add("t-minimal"); } catch (e) {}
   saveLs(LS.theme, curTheme);
 }
 function setDark(v) { darkMode = !!v; saveLs(LS.dark, darkMode); applyTheme(curTheme); render(); }
@@ -943,12 +939,12 @@ function renderTable(rows) {
    Charte graphique « Zénobe » — pictogrammes de sections
 ================================================================ */
 function zenPictoDefs(uid) {
-  var th = THEMES[curTheme] || THEMES.snow;
+  var th = THEMES[curTheme] || THEMES.corail;
   return '<defs>' +
     '<linearGradient id="zt' + uid + '" x1="0" y1="0" x2="0" y2="1">' +
     '<stop offset="0" stop-color="' + th.g1 + '"/><stop offset="1" stop-color="' + th.g2 + '"/></linearGradient>' +
     '<linearGradient id="zb' + uid + '" x1="0" y1="0" x2="0" y2="1">' +
-    '<stop offset="0" stop-color="' + ((THEMES[curTheme] || THEMES.snow).be1 || "#E7C55A") + '"/><stop offset="1" stop-color="' + ((THEMES[curTheme] || THEMES.snow).be2 || "#B8891F") + '"/></linearGradient>' +
+    '<stop offset="0" stop-color="' + ((THEMES[curTheme] || THEMES.corail).be1 || "#E7C55A") + '"/><stop offset="1" stop-color="' + ((THEMES[curTheme] || THEMES.corail).be2 || "#B8891F") + '"/></linearGradient>' +
     '</defs>';
 }
 function zenTile(p, bare) {
@@ -1781,7 +1777,7 @@ function renderHome() {
   var html = "";
   if (!fiches.length) {
     html += '<div class="card" style="text-align:center"><div class="empty">' +
-      (function(){var t = THEMES[curTheme] || THEMES.snow; return '<svg class="logo-sq" width="132" height="132" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo HOPLa" style="margin:0 auto 10px"> <defs> <linearGradient id="s-bg" x1="0" y1="0" x2="0" y2="1"> <stop offset="0" stop-color="' + t.g1 + '"/><stop offset="1" stop-color="' + t.g2 + '"/> </linearGradient> <radialGradient id="s-sheen" cx="0.3" cy="0.25" r="0.9"> <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.18"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/> </radialGradient> </defs> <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#s-bg)"/> <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#s-sheen)"/> <text x="256" y="300" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="230" font-weight="bold"><tspan fill="#FFFFFF" transform="rotate(-6 170 290)">H</tspan><tspan fill="#FFFFFF" transform="rotate(3 300 290)">O</tspan><tspan fill="#FFFFFF" transform="rotate(-3 400 290)">P</tspan></text> <text x="256" y="415" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="92" font-weight="bold"><tspan fill="#E6007E" transform="rotate(-5 170 405)">La</tspan><tspan fill="#E6007E" transform="rotate(10 320 405)">!</tspan></text> <circle cx="130" cy="452" r="11" fill="#FF5A3C"/> <circle cx="193" cy="452" r="11" fill="#FFA426"/> <circle cx="256" cy="452" r="11" fill="#3FA34D"/> <circle cx="319" cy="452" r="11" fill="#E6007E"/> <circle cx="382" cy="452" r="11" fill="#8B5CF6"/> </svg>';})() +
+      (function(){var t = THEMES[curTheme] || THEMES.corail; return '<svg class="logo-sq" width="132" height="132" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo HOPLa" style="margin:0 auto 10px"> <defs> <linearGradient id="s-bg" x1="0" y1="0" x2="0" y2="1"> <stop offset="0" stop-color="' + t.g1 + '"/><stop offset="1" stop-color="' + t.g2 + '"/> </linearGradient> <radialGradient id="s-sheen" cx="0.3" cy="0.25" r="0.9"> <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.18"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/> </radialGradient> </defs> <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#s-bg)"/> <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#s-sheen)"/> <text x="256" y="300" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="230" font-weight="bold"><tspan fill="#FFFFFF" transform="rotate(-6 170 290)">H</tspan><tspan fill="#FFFFFF" transform="rotate(3 300 290)">O</tspan><tspan fill="#FFFFFF" transform="rotate(-3 400 290)">P</tspan></text> <text x="256" y="415" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="92" font-weight="bold"><tspan fill="#E6007E" transform="rotate(-5 170 405)">La</tspan><tspan fill="#E6007E" transform="rotate(10 320 405)">!</tspan></text> <circle cx="130" cy="452" r="11" fill="#FF5A3C"/> <circle cx="193" cy="452" r="11" fill="#FFA426"/> <circle cx="256" cy="452" r="11" fill="#3FA34D"/> <circle cx="319" cy="452" r="11" fill="#E6007E"/> <circle cx="382" cy="452" r="11" fill="#8B5CF6"/> </svg>';})() +
       "<h1>Bienvenue dans HOPLa</h1>" +
       '<p>Aucune fiche pour le moment.</p>' +
       '<a class="btn btn-primary" href="#/reglages/import">📥 Importer mes fiches</a></div></div>';
@@ -3391,7 +3387,7 @@ function renderAPropos() {
   html += '<div style="margin-top:16px">';
   html += '<div style="font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Version &amp; int\u00e9grit\u00e9</div>';
   html += '<div style="border:1px solid var(--border);border-radius:12px;padding:2px 12px">';
-  html += '<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:9px 0"><span style="color:var(--muted)">Version</span><b>0.2.7</b></div>';
+  html += '<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:9px 0"><span style="color:var(--muted)">Version</span><b>0.2.9</b></div>';
   html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0"><span style="color:var(--muted)">Empreinte d\u2019int\u00e9grit\u00e9</span><button class="btn" style="padding:4px 10px;font-size:12px" onclick="verifPrint()">V\u00e9rifier</button></div>';
   html += '<div id="print-out" style="font-size:12.5px;color:var(--muted);padding:0 2px 8px;word-break:break-all"></div>';
   html += "</div></div>";
