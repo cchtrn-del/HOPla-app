@@ -522,7 +522,7 @@
   html.dark .gl-chip.on { color: var(--accent-lt); border-color: var(--accent-lt); }
   /* v0.3 : secteurs pliables */
   .gl-group.fold > .gl-sector { cursor: pointer; position: relative; padding-right: 34px; }
-  .gl-group.fold > .gl-sector::after { content: "\u203a"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%) rotate(90deg); font-size: 20px; color: var(--accent); line-height: 1; transition: transform .18s, color .18s; }
+  .gl-group.fold > .gl-sector::after { content: "\203a"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%) rotate(90deg); font-size: 20px; color: var(--accent); line-height: 1; transition: transform .18s, color .18s; }
   .gl-group.fold:not(.open) > .gl-sector::after { transform: translateY(-50%); color: #9CA3AF; }
   html.dark .gl-group.fold:not(.open) > .gl-sector::after { color: #6b7280; }
   /* v0.3 : surlignage des termes de recherche */
@@ -597,7 +597,7 @@
 
 <main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.</footer>
-<div style="text-align:center;font-size:11px;color:var(--muted);padding:0 16px 14px">version 0.3.0 — 2026 — copyright cchtrn</div>
+<div style="text-align:center;font-size:11px;color:var(--muted);padding:0 16px 14px">version 0.3.3 — 2026 — copyright cchtrn</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -607,7 +607,7 @@
    État et persistance
 ================================================================ */
 var LS = { diag: "fmp.diag.v1", fiches: "fmp.fiches.v2", cfg: "fmp.github.v2", fav: "fmp.fav.v2", rec: "fmp.recents.v2", theme: "fmp.theme.v1", docs: "fmp.docs.v1", bin: "fmp.bin.v1", dark: "fmp.dark.v1", font: "fmp.font.v1", liaison: "fmp.liaison.v1", glass: "fmp.glass.v1", glassAuto: "fmp.glassauto.v1", glassPrev: "fmp.glassprev.v1", exportAt: "fmp.export.v1",
-  gl: "fmp.guides.v1", glfav: "fmp.glfav.v1", glrec: "fmp.glrec.v1", glfolder: "fmp.glfolder.v1", shas: "fmp.shas.v1" };
+  gl: "fmp.guides.v1", glfav: "fmp.glfav.v1", glrec: "fmp.glrec.v1", glfolder: "fmp.glfolder.v1", shas: "fmp.shas.v1", favtop: "fmp.favtop.v1" };
 
 function loadLs(key, fallback) {
   try { var v = window.localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
@@ -693,6 +693,9 @@ var liaisonMode = loadLs(LS.liaison, false);
 var hemaMode = loadLs("fmp.hema.v1", false);
 var oncoMode = loadLs("fmp.onco.v1", false);
 function setLiaison(v) { liaisonMode = !!v; saveLs(LS.liaison, liaisonMode); render(); }
+/* v0.3.3 : option « favoris en tete de liste » (defaut : non) */
+var favTopMode = loadLs(LS.favtop, false);
+function setFavTop(v) { favTopMode = !!v; saveLs(LS.favtop, favTopMode); render(); }
 function setHema(v) { hemaMode = !!v; saveLs("fmp.hema.v1", hemaMode); render(); }
 function setOnco(v) { oncoMode = !!v; saveLs("fmp.onco.v1", oncoMode); render(); }
 function tagMatch(tags, key) {
@@ -1899,6 +1902,14 @@ function renderHome() {
   });
   if (q) list = list.slice().sort(function (a, b) { return searchRelevance(b, q, b.tags) - searchRelevance(a, q, a.tags); });
   var label = ui.tag ? ui.tag : (q ? "🔎 Résultats" : "Tous les médicaments");
+  /* v0.3.3 : favoris en tete de la liste des drogues (option, defaut non) */
+  if (favTopMode && !q && !ui.tag) {
+    var favRows = list.filter(function (f) { return favs.indexOf(f.slug) >= 0; });
+    if (favRows.length) {
+      html += '<p style="font-size:12.5px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.4px;margin:10px 12px 4px">★ Favoris · ' + favRows.length + ' fiche(s)</p>';
+      html += '<div class="anlist">' + favRows.map(function (f) { return anRowHtml(f); }).join("") + '</div>';
+    }
+  }
   if (list.length) {
     html += "<p style='font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px'>" + esc(label) + " · " + list.length + "</p>";
     if (q) {
@@ -2229,13 +2240,20 @@ var GL_SECTORS = [
 /* v0.3 : secteur d'une fiche par ses tags, insensible a la casse et aux accents ; -1 = non presentee */
 function glTagKey(t) { return norm(t).replace(/[^a-z0-9]+/g, ""); }
 function glSectorIdxOfTags(tags) {
-  for (var i = 0; i < GL_SECTORS.length; i++)
-    for (var j = 0; j < tags.length; j++) {
-      var nk = glTagKey(tags[j]);
+  /* v0.3.1 : une fiche taguée pédiatrie + immunologie va en Immunologie.
+     "Généralités" (pediatrie/generalites) n'est retenu que si aucun secteur specifique ne matche ;
+     parmi les secteurs specifiques, le premier en ordre canonique gagne. */
+  var gen = -1, spec = -1;
+  for (var j = 0; j < tags.length; j++) {
+    var nk = glTagKey(tags[j]);
+    for (var i = 0; i < GL_SECTORS.length; i++)
       for (var k = 0; k < GL_SECTORS[i].tags.length; k++)
-        if (nk === glTagKey(GL_SECTORS[i].tags[k])) return i;
-    }
-  return -1;
+        if (nk === glTagKey(GL_SECTORS[i].tags[k])) {
+          if (i === 0) gen = 0;
+          else if (spec < 0 || i < spec) spec = i;
+        }
+  }
+  return spec >= 0 ? spec : gen;
 }
 /* HOPLa v0.2 : rubriques canoniques des Guidelines — une fiche portant un tag de rubrique (m\u00eame nom) y est rang\u00e9e, dans l'ordre d\u00e9fini */
 function glRubricIdx(tags) {
@@ -2259,6 +2277,18 @@ function glShortSector(nom) {
     "Tumeurs h\u00e9patiques": "Foie", "H\u00e9matologie b\u00e9nigne": "H\u00e9matologie" };
   return M[nom] || nom;
 }
+function glSectorIdxList(tags) {
+  /* v0.3.2 : une fiche apparait dans TOUS les secteurs correspondant a ses tags (pas seulement le premier) */
+  var out = [];
+  for (var i = 0; i < GL_SECTORS.length; i++) {
+    for (var j = 0; j < tags.length; j++) {
+      var nk = glTagKey(tags[j]);
+      for (var k = 0; k < GL_SECTORS[i].tags.length; k++)
+        if (nk === glTagKey(GL_SECTORS[i].tags[k])) { out.push(i); break; }
+    }
+  }
+  return out;
+}
 function glToggleSector(i) { var el = document.getElementById("glsec-" + i); if (el) el.classList.toggle("open"); }
 function glJump(i) {
   var el = document.getElementById("glsec-" + i);
@@ -2271,18 +2301,21 @@ function glSectoredList(list, favs) {
   /* v0.3 : ordre canonique des 18 secteurs, fiches sans tag masquees, puces de saut, favoris en tete, secteurs pliables */
   var groups = {}, order = [];
   list.forEach(function (g) {
-    var si = glSectorIdxOfTags(glTags(g));
-    if (si < 0) return; /* v0.3 : fiche sans tag de secteur -> non presentee */
-    var nom = GL_SECTORS[si].nom;
-    if (!groups[nom]) { groups[nom] = { idx: si, items: [] }; order.push(nom); }
-    groups[nom].items.push(g);
+    var idxs = glSectorIdxList(glTags(g));
+    if (!idxs.length) return; /* v0.3 : fiche sans tag de secteur -> non presentee */
+    for (var z = 0; z < idxs.length; z++) {
+      var nom = GL_SECTORS[idxs[z]].nom;
+      if (!groups[nom]) { groups[nom] = { idx: idxs[z], items: [] }; order.push(nom); }
+      if (groups[nom].items.indexOf(g) < 0) groups[nom].items.push(g);
+    }
   });
   order.sort(function (a, b) { return groups[a].idx - groups[b].idx; });
   var html = '<div class="annwrap"><div class="gl-chipsbar" id="gl-chips">' +
     order.map(function (nom, i) { return '<button class="gl-chip" id="glc-' + i + '" onclick="glJump(' + i + ')">' + esc(glShortSector(nom)) + "</button>"; }).join("") +
     '</div><div class="anlist">';
   if (favs && favs.length) {
-    html += '<div class="gl-group" id="glsec-fav"><div class="gl-sector">\u2605 Favoris \u00b7 ' + favs.length + " fiche(s)</div>" +
+    /* v0.3.2 : titre Favoris en paragraphe style integre (affichage garanti sur tous ecrans) */
+    html += '<div class="gl-group" id="glsec-fav"><p style="font-size:12.5px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.4px;margin:10px 12px 4px">\u2605 Favoris \u00b7 ' + favs.length + ' fiche(s)</p>' +
       favs.map(function (g) { return glRowHtml(g); }).join("") + "</div>";
   }
   order.forEach(function (nom, i) {
@@ -2344,7 +2377,7 @@ function renderGuidelines() {
   var label = glUi.tag || (q ? "🔎 Résultats" : "Toutes les guidelines");
   if (list.length) {
     html += "<p style='font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px'>" + esc(label) + " · " + list.length + "</p>";
-    html += q ? '<div class="anlist">' + list.map(glRowHtml).join("") + "</div>" : glSectoredList(list, (!q && !glUi.tag) ? list.filter(function (g) { return glFavs.indexOf(g.slug) >= 0; }) : null);
+    html += q ? '<div class="anlist">' + list.map(glRowHtml).join("") + "</div>" : glSectoredList(list, (!q && !glUi.tag && favTopMode) ? list.filter(function (g) { return glFavs.indexOf(g.slug) >= 0; }) : null);
   } else if (!glUi.tab || glUi.tab === "cats") {
     html += '<div class="empty">' + (q || glUi.tag ? "Aucune fiche guideline ne correspond." : "Aucune fiche guideline.") + "</div>";
   }
@@ -3529,7 +3562,7 @@ function renderAPropos() {
   html += '<div style="margin-top:16px">';
   html += '<div style="font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Version &amp; int\u00e9grit\u00e9</div>';
   html += '<div style="border:1px solid var(--border);border-radius:12px;padding:2px 12px">';
-  html += '<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:9px 0"><span style="color:var(--muted)">Version</span><b>0.3.0</b></div>';
+  html += '<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:9px 0"><span style="color:var(--muted)">Version</span><b>0.3.3</b></div>';
   html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0"><span style="color:var(--muted)">Empreinte d\u2019int\u00e9grit\u00e9</span><button class="btn" style="padding:4px 10px;font-size:12px" onclick="verifPrint()">V\u00e9rifier</button></div>';
   html += '<div id="print-out" style="font-size:12.5px;color:var(--muted);padding:0 2px 8px;word-break:break-all"></div>';
   html += "</div></div>";
@@ -3613,12 +3646,10 @@ function renderReglInterface() {
   html += [100, 110, 120].map(function (v) {
     return '<button class="btn' + (fontScale === v ? " btn-primary" : "") + '" onclick="setFont(' + v + ')">' + (v === 100 ? "A" : v === 110 ? "A+" : "A++") + " · " + v + " %</button>";
   }).join(" ");
-  html += "<div style='height:18px'></div><h3>Mise en avant</h3>";
-  html += "<p style='font-size:13px;color:var(--muted);margin:4px 0 10px'>Met en évidence, par couleur, les fiches portant les tags correspondants — médicaments, guidelines et normes. Violet : tag « liaison » · bordeaux : tag « hémato » · ambre : tag « onco ». Mémorisé sur cet appareil.</p>";
+  html += "<div style='height:18px'></div><h3>Consultation</h3>";
+  html += "<p style='font-size:13px;color:var(--muted);margin:4px 0 10px'>Affiche les fiches marquées d'une étoile dans une section « ★ Favoris » en tête des listes Guidelines et Drogues. Mémorisé sur cet appareil.</p>";
   html += '<div style="display:grid;gap:8px">';
-  html += '<label style="display:flex;align-items:center;gap:8px;margin:0;font-size:14px;cursor:pointer"><input type="checkbox" onchange="setLiaison(this.checked)"' + (liaisonMode ? " checked" : "") + ' style="width:18px;height:18px"/><span style="width:14px;height:14px;border-radius:4px;display:inline-block;background:#a78bfa"></span> Soins de liaison (violet)</label>';
-  html += '<label style="display:flex;align-items:center;gap:8px;margin:0;font-size:14px;cursor:pointer"><input type="checkbox" onchange="setHema(this.checked)"' + (hemaMode ? " checked" : "") + ' style="width:18px;height:18px"/><span style="width:14px;height:14px;border-radius:4px;display:inline-block;background:#e11d48"></span> Hématologie (bordeaux)</label>';
-  html += '<label style="display:flex;align-items:center;gap:8px;margin:0;font-size:14px;cursor:pointer"><input type="checkbox" onchange="setOnco(this.checked)"' + (oncoMode ? " checked" : "") + ' style="width:18px;height:18px"/><span style="width:14px;height:14px;border-radius:4px;display:inline-block;background:#f59e0b"></span> Oncologie (ambre)</label>';
+  html += '<label style="display:flex;align-items:center;gap:8px;margin:0;font-size:14px;cursor:pointer"><input type="checkbox" onchange="setFavTop(this.checked)"' + (favTopMode ? " checked" : "") + ' style="width:18px;height:18px"/><span style="width:14px;height:14px;border-radius:4px;display:inline-block;background:var(--accent)"></span> Afficher les fiches favorites en tête de liste</label>';
   html += '</div>';
   html += "</div>";
   view.innerHTML = html;
