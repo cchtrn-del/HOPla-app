@@ -611,7 +611,7 @@
     <a href="#/biometrie">Mesures</a>
   </nav>
   <div class="top-right">
-    <span class="vbadge" id="vbadge">v0.3.15</span> <!-- v0.3.9 : version toujours visible, diagnostic cache -->
+    <span class="vbadge" id="vbadge">v0.3.16</span> <!-- v0.3.9 : version toujours visible, diagnostic cache -->
     <a class="count-pill" href="#/reglages/import" id="sync-pill" onclick="syncFromTop();return false;" style="text-decoration:none;display:inline-flex;align-items:center" title="Synchroniser (GitHub)" aria-label="Synchroniser"><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 14.99 20 13.55 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 9.01 4 10.45 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></a>
     <a class="count-pill" href="#/calculateur" style="text-decoration:none;display:inline-flex;align-items:center" title="Calculateur de doses" aria-label="Calculateur de doses"><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 4v2h10V6H7zm0 5h3v3H7v-3zm5 0h3v3h-3v-3zm5 0h2v3h-2v-3zM7 16h3v3H7v-3zm5 0h3v3h-3v-3zm5 0h2v3h-2v-3z"/></svg></a>
     <a class="count-pill" href="#/reglages" style="text-decoration:none;display:inline-flex;align-items:center" title="Réglages" aria-label="Réglages"><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.63-.07.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></a>
@@ -632,7 +632,7 @@
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline">version 0.3.15 — 2026 — copyright cchtrn</span></footer>
+<span class="vline">version 0.3.16 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -805,7 +805,7 @@ function applyFont() {
     var zw = document.getElementById("zoomwrap");
     if (zw) zw.style.zoom = fontScale === 100 ? "" : fontScale / 100;
     var vb = document.getElementById("vbadge");
-    if (vb) vb.textContent = "v0.3.15" + (fontScale !== 100 ? " \u00b7 " + fontScale + " %" : "");
+    if (vb) vb.textContent = "v0.3.16" + (fontScale !== 100 ? " \u00b7 " + fontScale + " %" : "");
   } catch (e) {}
 }
 function exportData() {
@@ -1458,119 +1458,67 @@ async function syncGitHub(logFn, silent) {
     logFn("Depot trop volumineux pour l'arbre GitHub (reponse tronquee) - listage direct du dossier en cours...");
     tree = await ghListDirViaContents(folder, branch, logFn);
   }
+  /* v0.3.16 : tri par TAGS (les dossiers ne sont qu'une organisation Obsidian).
+     Un seul passage sur TOUS les .md du d\u00e9p\u00f4t ; chaque fichier est lu une fois et
+     class\u00e9 selon ses tags : Guidelines (tag guideline) > Drogues (tag medicament) >
+     Mesures (tags scores / normes / labo). Les fichiers sans tag reconnu sont ignor\u00e9s.
+     Le champ Dossier devient un filtre optionnel pour les seules fiches m\u00e9dicaments. */
   var prefix = folder ? folder.replace(/^\/+|\/+$/g, "") + "/" : "";
   var files = tree.filter(function (t) {
-    return t.type === "blob" && /\.md$/i.test(t.path) && t.path.indexOf(prefix) === 0 &&
+    return t.type === "blob" && /\.md$/i.test(t.path) &&
       !/(^|\/)\.obsidian\//.test(t.path) && !/(^|\/)\.git\//.test(t.path);
   });
-  if (!files.length) {
-    logFn("⚠️ Aucun fichier .md trouvé" + (folder ? " dans « " + folder + " »" : "") + ".");
-    return;
-  }
-  logFn(files.length + " fiche(s) détectée(s) — téléchargement…");
-  var ok = 0, replaced = 0, skipped = 0;
+  if (!files.length) { logFn("\u26a0\ufe0f Aucun fichier .md trouv\u00e9 dans le d\u00e9p\u00f4t."); return; }
+  logFn(files.length + " fichier(s) .md d\u00e9tect\u00e9(s) \u2014 tri par tags (Guidelines / Drogues / Mesures)\u2026");
+  var okM = 0, okG = 0, okD = 0, skipped = 0, ignored = 0, dNew = {};
   for (var i = 0; i < files.length; i++) {
     var p = files[i].path;
     var name = p.split("/").pop();
-    if (shaUnchanged(tree, p, fiches.some(function (f) { return f.filename === name; }))) { skipped++; continue; }
-    logFn("⏳ " + name);
+    var known = fiches.some(function (f) { return f.filename === name; }) ||
+      guides.some(function (g) { return g.filename === name; }) ||
+      !!(DOCS_CACHE.files && DOCS_CACHE.files[name]);
+    if (shaUnchanged(tree, p, known)) { skipped++; continue; }
+    logFn("\u23f3 " + name);
     var rr;
     try { rr = await ghFetch(p, branch); }
-    catch (e) { logFn("⚠️ Échec " + name + " (" + ((e && e.message) || "réseau") + ")"); continue; }
-    if (!rr.ok) { logFn("⚠️ Échec : " + p); continue; }
+    catch (e) { logFn("\u26a0\ufe0f \u00c9chec " + name + " (" + ((e && e.message) || "r\u00e9seau") + ")"); continue; }
+    if (!rr.ok) { logFn("\u26a0\ufe0f \u00c9chec : " + p); continue; }
     var md = await rr.text();
     try {
-      var res = importMd(name, md);
-      if (res.replaced) replaced++;
-      ok++;
-      shaRemember(tree, p);
-      logFn("✅ " + name);
-    } catch (e) {
-      logFn("⚠️ Fichier ignoré — " + name + " (" + ((e && e.message) || "erreur d'analyse") + ")");
-    }
+      var parts = splitFiche(md);
+      var fm = parts.fm;
+      var tg = [];
+      if (Array.isArray(fm.tags)) tg = fm.tags; else if (fm.tags) tg = [String(fm.tags)];
+      var nTg = tg.map(function (t) { return normKey(String(t)); });
+      var isGl = nTg.some(function (t) { return t.indexOf("guideline") >= 0; });
+      var isMed = nTg.some(function (t) { return t.indexOf("medicament") >= 0; });
+      var kinds = docKinds(fm);
+      var isDoc = kinds.indexOf("scores") >= 0 || kinds.indexOf("labo") >= 0 ||
+        nTg.some(function (t) { return t.indexOf("norme") >= 0; });
+      if (isGl) { importGuide(name, md); okG++; shaRemember(tree, p); }
+      else if (isMed) {
+        if (prefix && p.indexOf(prefix) !== 0) { ignored++; logFn("\u21b7 " + name + " : m\u00e9dicament hors du filtre dossier"); }
+        else { importMd(name, md); okM++; shaRemember(tree, p); }
+      }
+      else if (isDoc) { dNew[name] = { path: p, md: md }; okD++; shaRemember(tree, p); }
+      else { ignored++; logFn("\u21b7 " + name + " : aucun tag reconnu (medicament / guidelines / normes-scores)"); }
+    } catch (e) { logFn("\u26a0\ufe0f Fichier ignor\u00e9 \u2014 " + name + " (" + ((e && e.message) || "erreur d'analyse") + ")"); }
   }
   persistFiches();
+  if (okG) persistGuides();
+  if (okD || Object.keys(dNew).length) {
+    var merged = {};
+    for (var dk in DOCS_CACHE.files) merged[dk] = DOCS_CACHE.files[dk];
+    for (var dk2 in dNew) merged[dk2] = dNew[dk2];
+    DOCS_CACHE.files = merged;
+    DOCS_CACHE.ts = Date.now();
+    docsPersist();
+  }
   cfg.lastSync = new Date().toISOString();
   persistCfg();
   updateSyncPill();
-  /* — Dossier « _7.scores_et_labos » (pages Laboratoire / Scores cliniques) — */
-  var dok = 0;
-  try {
-    var dFolder = null;
-    for (var k = 0; k < tree.length; k++) {
-      if (tree[k].type === "tree" && tree[k].path.indexOf("/") < 0) {
-        var dn = docsNorm(tree[k].path);
-        if (dn.indexOf("scores") >= 0 && dn.indexOf("labo") >= 0) { dFolder = tree[k].path; break; }
-      }
-    }
-    if (dFolder) {
-      var dFiles = tree.filter(function (t) { return t.type === "blob" && /\.md$/i.test(t.path) && t.path.indexOf(dFolder + "/") === 0; });
-      var dNew = {};
-      for (var m = 0; m < dFiles.length; m++) {
-        var dName = dFiles[m].path.split("/").pop();
-        if (shaUnchanged(tree, dFiles[m].path, !!(DOCS_CACHE.files && DOCS_CACHE.files[dName]))) {
-          dNew[dName] = DOCS_CACHE.files[dName]; continue;
-        }
-        logFn("⏳ " + dName);
-        var rdoc;
-        try { rdoc = await ghFetch(dFiles[m].path, branch); }
-        catch (e) { logFn("⚠️ Échec " + dName + " (" + ((e && e.message) || "réseau") + ")"); continue; }
-        if (!rdoc.ok) { logFn("⚠️ Échec : " + dFiles[m].path); continue; }
-        try {
-          dNew[dName] = { path: dFiles[m].path, md: await rdoc.text() };
-          dok++;
-          shaRemember(tree, dFiles[m].path);
-        } catch (e) {
-          logFn("⚠️ Fichier Labo/Scores ignoré — " + dName + " (" + ((e && e.message) || "erreur d'analyse") + ")");
-        }
-      }
-      if (dok || Object.keys(dNew).length) {
-        DOCS_CACHE.folder = dFolder;
-        DOCS_CACHE.files = dNew;
-        DOCS_CACHE.ts = Date.now();
-        docsPersist();
-        logFn("✅ " + dok + " fichier(s) Laboratoire / Scores synchronisé(s) — " + dFolder);
-      }
-    }
-  } catch (e) { logFn("⚠️ Dossier Laboratoire / Scores non synchronisé."); }
-  /* — Dossier « _4.fichesguidelines » (partie Guidelines) — */
-  var gok = 0;
-  try {
-    var gFolder = null;
-    for (var q2 = 0; q2 < tree.length; q2++) {
-      if (tree[q2].type === "tree" && tree[q2].path.indexOf("/") < 0) {
-        var gn = docsNorm(tree[q2].path);
-        if (gn.indexOf("fichesguidelines") >= 0 || (gn.indexOf("guideline") >= 0 && gn.indexOf("fiche") >= 0)) { gFolder = tree[q2].path; break; }
-      }
-    }
-    if (gFolder) {
-      var gFiles = tree.filter(function (t) { return t.type === "blob" && /\.md$/i.test(t.path) && t.path.indexOf(gFolder + "/") === 0; });
-      for (var q3 = 0; q3 < gFiles.length; q3++) {
-        var gName = gFiles[q3].path.split("/").pop();
-        if (shaUnchanged(tree, gFiles[q3].path, guides.some(function (g) { return g.filename === gName; }))) continue;
-        logFn("⏳ " + gName);
-        var rgd;
-        try { rgd = await ghFetch(gFiles[q3].path, branch); }
-        catch (e) { logFn("⚠️ Échec " + gName + " (" + ((e && e.message) || "réseau") + ")"); continue; }
-        if (!rgd.ok) { logFn("⚠️ Échec : " + gFiles[q3].path); continue; }
-        try {
-          importGuide(gName, await rgd.text());
-          gok++;
-          shaRemember(tree, gFiles[q3].path);
-        } catch (e) {
-          logFn("⚠️ Guideline ignorée — " + gName + " (" + ((e && e.message) || "erreur d'analyse") + ")");
-        }
-      }
-      if (gok) {
-        glFolder = gFolder;
-        saveLs(LS.glfolder, gFolder);
-        persistGuides();
-        logFn("✅ " + gok + " fiche(s) guideline synchronisée(s) — " + gFolder);
-      }
-    }
-  } catch (e) { logFn("⚠️ Dossier Guidelines non synchronisé."); }
-  logFn("Synchronisation terminée : " + ok + " fiche(s) (" + replaced + " mise(s) à jour)." + (skipped ? " " + skipped + " fiche(s) inchangée(s) non retéléchargée(s)." : "") + (dok ? " " + dok + " fichier(s) Labo/Scores." : "") + (gok ? " " + gok + " fiche(s) guideline." : ""));
-  if (ok > 0 && !silent) toast("🔄 " + ok + " fiche(s) synchronisée(s)");
+  logFn("Synchronisation termin\u00e9e : " + okM + " fiche(s) m\u00e9dicament, " + okG + " fiche(s) guideline, " + okD + " document(s) mesures." + (skipped ? " " + skipped + " fichier(s) inchang\u00e9(s) non ret\u00e9l\u00e9charg\u00e9(s)." : "") + (ignored ? " " + ignored + " fichier(s) sans tag reconnu ignor\u00e9(s)." : ""));
+  if ((okM + okG + okD) > 0 && !silent) toast("\ud83d\udd04 " + (okM + okG + okD) + " fiche(s) synchronis\u00e9e(s)");
   render();
 }
 
@@ -2395,7 +2343,7 @@ function renderGuidelines() {
   if (!guides.length) {
     html += '<div class="card" style="text-align:center"><div class="page-title">Guidelines</div>' +
       "<div class='empty'>Aucune fiche guideline pour le moment.<br/>" +
-      "Utilisez <a href='#/reglages/import'>Réglages → Importer / Synchroniser</a> pour télécharger le dossier « _4.fichesguidelines » du dépôt Compendium.</div></div>";
+      "Utilisez <a href='#/reglages/import'>R\u00e9glages \u2192 Importer / Synchroniser</a> : les fiches tagu\u00e9es \u00ab guidelines \u00bb du d\u00e9p\u00f4t Compendium appara\u00eetront ici.</div></div>";
     view.innerHTML = html; return;
   }
   html += sqChipHtml("gl");
@@ -3875,7 +3823,7 @@ html += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;marg
     "<div><label>Utilisateur GitHub</label><input type='text' id='gh-user' value='" + esc(cfg.user) + "'/></div>" +
     "<div><label>Dépôt</label><input type='text' id='gh-repo' value='" + esc(cfg.repo) + "'/></div>" +
     "<div><label>Branche</label><input type='text' id='gh-branch' value='" + esc(cfg.branch) + "'/></div>" +
-    "<div><label>Dossier des fiches m\u00e9dicaments (laisser vide importe TOUT le d\u00e9p\u00f4t !)</label><input type='text' id='gh-folder' value='" + esc(cfg.folder) + "' placeholder='ex : _5.fiches_medicaments (nom exact du dossier du d\u00e9p\u00f4t)'/></div>" /* v0.3.12 : etiquette claire */ +
+    "<div><label>Filtre dossier fiches m\u00e9dicaments (optionnel \u2014 le tri se fait par tags)</label><input type='text' id='gh-folder' value='" + esc(cfg.folder) + "' placeholder='ex : _5.fiches_medicaments (nom exact du dossier du d\u00e9p\u00f4t)'/></div>" /* v0.3.12 : etiquette claire */ +
     "</div>";
   html += "<label>Jeton GitHub (requis pour un dépôt privé — lecture seule)</label>" +
     "<input type='password' id='gh-token' value='" + esc(cfg.token) + "' placeholder='github_pat_…'/>";
