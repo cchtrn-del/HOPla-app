@@ -113,12 +113,12 @@
   @keyframes sync-flash {
     50% { background: var(--g2); }
   }
-  main { max-width: 1160px; margin: 0 auto; padding: 16px 16px 16px; } /* v0.3.6 : le pied de page en flux assure la marge basse */
+  main { max-width: 1160px; margin: 0 auto; padding: 6px 16px 12px; } /* v0.3.8 : contenu remonte sous la barre de recherche */
   /* iOS Safari zoome automatiquement au focus d'un input < 16px → forcer 16px */
   input, select, textarea { font-size: 16px !important; }
   input { max-width: 100%; }
   @media (max-width: 480px) {
-    main { padding: 12px 10px 12px; } /* v0.3.6 */
+    main { padding: 6px 10px 10px; } /* v0.3.8 */
     h1 { font-size: 20px; }
     .card { padding: 12px; }
     .nm-band { padding: 6px 10px !important; }
@@ -375,7 +375,7 @@
   html.t-minimal .topbar { flex-direction: column; align-items: stretch; padding: 10px 12px 0; }
   html.t-minimal .topbar > * { max-width: none; margin: 0; }
   html.t-minimal .sq-row { flex-wrap: wrap; gap: 10px; }
-  html.t-minimal .sq-topline { padding: 8px 0 10px; }
+  html.t-minimal .sq-topline { padding: 8px 0 4px; } /* v0.3.8 */
   @media (min-width: 1100px) {
     html.t-minimal .topbar { flex-direction: row; align-items: center; gap: 12px; padding: 10px max(16px, calc((100% - 1160px) / 2)); }
     /* v0.2.6 : les enfants de .sq-row participent directement a la ligne ; la recherche occupe l'espace
@@ -491,8 +491,9 @@
     background: #0f172a; color: #fff; font-size: 13.5px; font-weight: 600;
     padding: 10px 18px; border-radius: 999px; z-index: 60; display: none;
   }
-  footer { text-align: center; color: var(--muted); font-size: 11.5px; padding: 10px 16px 2px;
-    border-top: 1px solid var(--border); margin-top: 6px; background: var(--bg); } /* v0.3.6 : compact et separe */
+  footer { text-align: center; color: var(--muted); font-size: 11.5px; padding: 10px 16px 12px;
+    border-top: 1px solid var(--border); margin-top: 6px; background: var(--bg); } /* v0.3.8 : compact, separe, version incluse */
+  footer .vline { display: block; font-size: 10.5px; margin-top: 3px; }
   .disclaimer { background: #fff; border: 1px solid #fecaca; color: #7f1d1d; border-radius: 10px; padding: 10px 14px; font-size: 12.5px; margin: 18px 0; }
   @media print {
     .topbar, .back, .actions, footer, .fiche-actions { display: none !important; }
@@ -620,8 +621,8 @@
 </div>
 
 <main id="view"></main>
-<footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.</footer>
-<div style="text-align:center;font-size:11px;color:var(--muted);padding:2px 16px calc(env(safe-area-inset-bottom, 0px) + 12px)">version 0.3.6 — 2026 — copyright cchtrn</div>
+<footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
+<span class="vline">version 0.3.8 — 2026 — copyright cchtrn</span></footer>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -630,8 +631,8 @@
 /* ================================================================
    État et persistance
 ================================================================ */
-var LS = { diag: "fmp.diag.v1", fiches: "fmp.fiches.v2", cfg: "fmp.github.v2", fav: "fmp.fav.v2", rec: "fmp.recents.v2", theme: "fmp.theme.v1", docs: "fmp.docs.v1", bin: "fmp.bin.v1", dark: "fmp.dark.v1", font: "fmp.font.v1", liaison: "fmp.liaison.v1", glass: "fmp.glass.v1", glassAuto: "fmp.glassauto.v1", glassPrev: "fmp.glassprev.v1", exportAt: "fmp.export.v1",
-  gl: "fmp.guides.v1", glfav: "fmp.glfav.v1", glrec: "fmp.glrec.v1", glfolder: "fmp.glfolder.v1", shas: "fmp.shas.v1", favtop: "fmp.favtop.v1" };
+var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
+  gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v1", favtop: "hop.favtop.v1" };
 
 function loadLs(key, fallback) {
   try { var v = window.localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
@@ -714,14 +715,14 @@ var curTheme = loadLs(LS.theme, "corail");
 /* v0.2.9 : migration des anciens themes vers la gamme Minimal */
 if (!THEMES[curTheme]) curTheme = ({ snow: "bleu", prisme: "corail", soleil: "magenta", magenta: "magenta", verger: "vert", minimal: "corail", aqua: "sarcelle", encre: "bleu", bleu: "bleu", forêt: "vert", emeraude: "vert" })[curTheme] || "corail";
 var liaisonMode = loadLs(LS.liaison, false);
-var hemaMode = loadLs("fmp.hema.v1", false);
-var oncoMode = loadLs("fmp.onco.v1", false);
+var hemaMode = loadLs("hop.hema.v1", false);
+var oncoMode = loadLs("hop.onco.v1", false);
 function setLiaison(v) { liaisonMode = !!v; saveLs(LS.liaison, liaisonMode); render(); }
 /* v0.3.3 : option « favoris en tete de liste » (defaut : non) */
 var favTopMode = loadLs(LS.favtop, false);
 function setFavTop(v) { favTopMode = !!v; saveLs(LS.favtop, favTopMode); render(); }
-function setHema(v) { hemaMode = !!v; saveLs("fmp.hema.v1", hemaMode); render(); }
-function setOnco(v) { oncoMode = !!v; saveLs("fmp.onco.v1", oncoMode); render(); }
+function setHema(v) { hemaMode = !!v; saveLs("hop.hema.v1", hemaMode); render(); }
+function setOnco(v) { oncoMode = !!v; saveLs("hop.onco.v1", oncoMode); render(); }
 function tagMatch(tags, key) {
   var a = (Array.isArray(tags) ? tags : (tags ? [String(tags)] : []));
   for (var i = 0; i < a.length; i++) { if (normKey(String(a[i])).indexOf(key) >= 0) return true; }
@@ -849,7 +850,7 @@ function repairStorage() {
   fiches.forEach(hydrateFiche);
   persistFiches(); persistCfg(); saveLs(LS.fav, favs); saveLs(LS.rec, recents);
   try {
-    window.localStorage.setItem("fmp.test", "1"); window.localStorage.removeItem("fmp.test");
+    window.localStorage.setItem("hop.test", "1"); window.localStorage.removeItem("hop.test");
     lsErrShown = false;
     toast("\u2705 Stockage compact\u00e9 \u2014 " + Math.round(lsBytes() / 1024) + " Ko utilis\u00e9s");
   } catch (e) { toast("\u274c Stockage toujours satur\u00e9 \u2014 exportez (Importer) puis effacez les donn\u00e9es."); }
@@ -1222,7 +1223,7 @@ var _binDb = null;
 function binDb() {
   if (_binDb) return _binDb;
   _binDb = new Promise(function (res, rej) {
-    var rq = indexedDB.open("zenobe-bin", 1);
+    var rq = indexedDB.open("hopla-bin", 1);
     rq.onupgradeneeded = function () { try { rq.result.createObjectStore("files"); } catch (e) {} };
     rq.onsuccess = function () { res(rq.result); };
     rq.onerror = function () { rej(rq.error || new Error("IndexedDB indisponible")); };
@@ -1935,7 +1936,7 @@ function renderHome() {
     }
   }
   if (list.length) {
-    html += "<p style='font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:2px 0 6px'>" + esc(label) + " \u00b7 " + list.length + "</p>"; /* v0.3.6 : espace reduit avant la liste */
+    html += "<p style='font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:0 0 4px'>" + esc(label) + " \u00b7 " + list.length + "</p>"; /* v0.3.8 : colle la liste */
     if (q) {
       html += '<div class="anlist">' + list.map(function (f) { return anRowHtml(f); }).join("") + "</div>";
     } else {
@@ -2411,7 +2412,7 @@ function renderGuidelines() {
   if (q) list = list.slice().sort(function (a, b) { return searchRelevance(b, q, glTags(b)) - searchRelevance(a, q, glTags(a)); });
   var label = glUi.tag || (q ? "🔎 Résultats" : "Toutes les guidelines");
   if (list.length) {
-    html += "<p style='font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:2px 0 6px'>" + esc(label) + " \u00b7 " + list.length + "</p>"; /* v0.3.6 : espace reduit avant la liste */
+    html += "<p style='font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:0 0 4px'>" + esc(label) + " \u00b7 " + list.length + "</p>"; /* v0.3.8 : colle la liste */
     html += q ? '<div class="anlist">' + list.map(glRowHtml).join("") + "</div>" : glSectoredList(list); /* v0.3.4 : plus de section Favoris en tete */
   } else if (!glUi.tab || glUi.tab === "cats") {
     html += '<div class="empty">' + (q || glUi.tag ? "Aucune fiche guideline ne correspond." : "Aucune fiche guideline.") + "</div>";
@@ -4061,7 +4062,7 @@ var WHO_LMS = {
     F: [[0,-0.0631,13.3363,0.09272],[7,0.6319,13.2113,0.09887],[14,0.5082,13.4501,0.09741],[21,0.4263,13.9505,0.09647],[28,0.3637,14.4208,0.09577],[35,0.3124,14.8157,0.0952],[42,0.2688,15.138,0.09472],[49,0.2306,15.4063,0.09431],[56,0.1966,15.6311,0.09394],[63,0.1658,15.8232,0.09361],[70,0.1377,15.9874,0.09332],[77,0.1118,16.1277,0.09304],[84,0.0877,16.2485,0.09279],[91,0.0652,16.3531,0.09255],[122,-0.0197,16.6722,0.09166],[152,-0.086,16.8379,0.09096],[183,-0.1436,16.9086,0.09035],[213,-0.1915,16.9021,0.08984],[244,-0.2351,16.839,0.08938],[274,-0.2726,16.7404,0.08898],[304,-0.3064,16.62,0.08862],[335,-0.3382,16.4867,0.08827],[365,-0.3665,16.3578,0.08797],[396,-0.3934,16.2298,0.08768],[426,-0.4176,16.1132,0.08741],[457,-0.441,16.0013,0.08716],[487,-0.4623,15.9017,0.08693],[517,-0.4823,15.8108,0.08671],[548,-0.5018,15.726,0.0865],[578,-0.5197,15.6524,0.08631],[609,-0.5374,15.585,0.08611],[639,-0.5536,15.5281,0.08594],[670,-0.5697,15.4782,0.08576],[700,-0.5846,15.4381,0.0856],[730,-0.5989,15.4052,0.08545],[761,-0.5684,15.6589,0.08452],[791,-0.5684,15.6311,0.08449],[822,-0.5684,15.6036,0.08446],[852,-0.5684,15.5779,0.08444],[883,-0.5684,15.5521,0.08443],[913,-0.5684,15.5277,0.08444],[944,-0.5684,15.503,0.08448],[974,-0.5684,15.4798,0.08455],[1004,-0.5684,15.4575,0.08467],[1035,-0.5684,15.4355,0.08484],[1065,-0.5684,15.4157,0.08506],[1096,-0.5684,15.3966,0.08535],[1126,-0.5684,15.3797,0.08569],[1157,-0.5684,15.3636,0.08609],[1187,-0.5684,15.3493,0.08654],[1218,-0.5684,15.3356,0.08704],[1248,-0.5684,15.3233,0.08757],[1278,-0.5684,15.3117,0.08813],[1309,-0.5684,15.3006,0.08872],[1339,-0.5684,15.2906,0.08931],[1370,-0.5684,15.2813,0.08992],[1400,-0.5684,15.2732,0.0905],[1431,-0.5684,15.266,0.0911],[1461,-0.5684,15.2602,0.09168],[1491,-0.5684,15.2557,0.09227],[1522,-0.5684,15.2523,0.09287],[1552,-0.5684,15.2503,0.09345],[1583,-0.5684,15.2496,0.09404],[1613,-0.5684,15.2502,0.0946],[1644,-0.5684,15.2519,0.09516],[1674,-0.5684,15.2543,0.09567],[1704,-0.5684,15.2575,0.09617],[1735,-0.5684,15.2612,0.09665],[1765,-0.5684,15.2653,0.09708],[1796,-0.5684,15.2698,0.0975],[1826,-0.5684,15.2747,0.09789]],
   },
 };
-var PERC_LS = "fmp.perc.v1";
+var PERC_LS = "hop.perc.v1";
 var percState = { dob: "", dom: "", sexe: "", poids: "", taille: "", pc: "", tailleDebout: true };
 try { window.localStorage.removeItem(PERC_LS); } catch (e) {} /* remise à zéro à chaque démarrage */
 
