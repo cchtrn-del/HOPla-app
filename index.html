@@ -586,15 +586,19 @@
   html.dark .gl-sector { background: var(--bg); color: #9CA3AF; }
   html.dark .gl-sector::before { color: var(--accent-lt); }
   html.dark .gl-group.fold.open > .gl-sector { color: #EDEDED; box-shadow: inset 0 -2px 0 var(--accent-lt); }
-  /* v0.3.20 : soulignement des titres de categories ouverts limite a 70 % de la largeur (comme les ##) */
-  .gl-group.fold.open > .gl-sector {
-    box-shadow: none;
-    background-image: linear-gradient(var(--accent), var(--accent));
+  /* v0.3.21 : soulignement des titres de categories ouverts a 70 % — selecteurs renforces
+     (html.t-minimal explicite) car la regle background du theme Minimal (specificite (0,4,1))
+     effacait le fond dessine : le filet etait invisible sur Safari et les autres navigateurs */
+  html.t-minimal .gl-group.fold.open > .gl-sector {
+    box-shadow: none !important;
+    background-color: var(--bg);
+    background-image: linear-gradient(var(--accent), var(--accent)) !important;
     background-repeat: no-repeat; background-size: 70% 2px; background-position: left bottom;
   }
-  html.dark .gl-group.fold.open > .gl-sector {
-    box-shadow: none;
-    background-image: linear-gradient(var(--accent-lt), var(--accent-lt));
+  html.t-minimal.dark .gl-group.fold.open > .gl-sector {
+    box-shadow: none !important;
+    background-color: var(--bg);
+    background-image: linear-gradient(var(--accent-lt), var(--accent-lt)) !important;
     background-repeat: no-repeat; background-size: 70% 2px; background-position: left bottom;
   } /* v0.3.6 : compacité */
   html.dark .gl-sector { background: var(--bg); color: var(--accent-lt); }
@@ -647,7 +651,7 @@
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.3.20 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.3.21 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -657,7 +661,7 @@
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.3.20"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.3.21"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v1", favtop: "hop.favtop.v1" };
 
