@@ -574,8 +574,10 @@
   .gl-count { font-size: 13px; font-weight: 700; color: var(--muted); }
   html.dark .gl-count { color: #9CA3AF; }
   .gl-chipsbar { display: none !important; } /* v0.3.4 : boutons de saut retires */
-  .tagchip.tagcat { cursor: pointer; border: 1px solid var(--accent); color: var(--accent); background: var(--accent-soft); }
-  html.dark .tagchip.tagcat { color: var(--accent-lt); }
+  /* v0.3.5 : tag de catégorie = texte souligné dans la couleur du thème (même design que les onglets actifs) */
+  .tagchip.tagcat { cursor: pointer; background: none; border: none; color: inherit; font-weight: 600;
+    box-shadow: inset 0 -2px 0 var(--accent); padding: 1px 1px 3px; border-radius: 0; }
+  html.dark .tagchip.tagcat { color: #EDEDED; box-shadow: inset 0 -2px 0 var(--accent-lt); }
   /* v0.3.4 : titres ## ouverts = soulignement TOUJOURS visible (jour et nuit), tiret et chevron dans la couleur du theme */
   html.t-minimal:not(.dark):not(.glass) .fold.open > h2.picto-head, html.t-minimal:not(.dark):not(.glass) .fold.open > h3.picto-head { box-shadow: inset 0 -3px 0 var(--accent); padding-bottom: 5px; }
   html.t-minimal.dark .fold.open > h2.picto-head, html.t-minimal.dark .fold.open > h3.picto-head { box-shadow: inset 0 -3px 0 var(--accent-lt); padding-bottom: 5px; }
@@ -610,7 +612,7 @@
       <button type="button" class="sq-burger" id="sq-burger" onmousedown="sqHoldStart(event)" ontouchstart="sqHoldStart(event)" title="Favoris, secteurs, récents"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <div class="sq-menu" id="sq-menu">
         <div class="sq-mi" id="sq-mi-fav" data-key="fav" onmouseenter="sqHover('fav')" onmousemove="sqHover('fav')" ontouchmove="sqTouchMove(event)" onmouseup="sqCommit('fav',event)"><span class="sq-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></svg></span>Favoris</div>
-        <div class="sq-mi" id="sq-mi-cats" data-key="cats" onmouseenter="sqHover('cats')" onmousemove="sqHover('cats')" ontouchmove="sqTouchMove(event)" onmouseup="sqCommit('cats',event)"><span class="sq-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.4" fill="currentColor" stroke="none"/></svg></span>Secteurs</div>
+        <div class="sq-mi" id="sq-mi-cats" data-key="cats" onmouseenter="sqHover('cats')" onmousemove="sqHover('cats')" ontouchmove="sqTouchMove(event)" onmouseup="sqCommit('cats',event)"><span class="sq-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.4" fill="currentColor" stroke="none"/></svg></span><span id="sq-mi-cats-lbl">Secteurs</span></div>
         <div class="sq-mi" id="sq-mi-recent" data-key="recent" onmouseenter="sqHover('recent')" onmousemove="sqHover('recent')" ontouchmove="sqTouchMove(event)" onmouseup="sqCommit('recent',event)"><span class="sq-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>Récents</div>
       </div>
     </div><div id="search-sugg" class="sugg" style="display:none"></div></div></div>
@@ -618,7 +620,7 @@
 
 <main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.</footer>
-<div style="text-align:center;font-size:11px;color:var(--muted);padding:0 16px 14px">version 0.3.4 — 2026 — copyright cchtrn</div>
+<div style="text-align:center;font-size:11px;color:var(--muted);padding:0 16px 14px">version 0.3.5 — 2026 — copyright cchtrn</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -2137,7 +2139,7 @@ function updateSearchSugg() {
   var visTags = allTags().filter(function (t) { return norm(t).indexOf(q) >= 0; }).slice(0, 3);
   html += visTags.map(function (t) {
     var n = fiches.filter(function (f) { return f.tags.map(norm).indexOf(norm(t)) >= 0; }).length;
-    return '<div class="sitem" onclick="suggTag(\'' + esc(t) + '\')">' + TAG_PICTO + ' Catégorie : ' + esc(t) + '<span style="float:right;color:var(--muted);font-weight:400;font-size:12px">' + n + ' fiche(s)</span></div>';
+    return '<div class="sitem" onclick="suggTag(\'' + esc(t) + '\')">' + TAG_PICTO + ' Secteur : ' + esc(t) + '<span style="float:right;color:var(--muted);font-weight:400;font-size:12px">' + n + ' fiche(s)</span></div>';
   }).join("");
   var byTitle = fiches.filter(function (f) { return norm(f.title).indexOf(q) >= 0; }).slice(0, 6);
   html += byTitle.map(function (f) { return '<div class="sitem" onclick="suggPick(\'' + f.slug + '\')">' + MED_PICTO + ' ' + esc(f.title) + '</div>'; }).join("");
@@ -2349,8 +2351,10 @@ function glSectoredList(list) {
   });
   order.sort(function (a, b) { return a - b; });
   var html = '<div class="anlist">';
-  order.forEach(function (i) {
-    var items = groups[i].items.slice().sort(function (a, b) { return a.title.localeCompare(b.title, "fr"); });
+  /* v0.3.5 : toutes les catégories sont affichées, même sans fiche (compteur (0)) */
+  var shown = (!glUi.q && !glUi.tag) ? GL_SECTORS.map(function (_, i) { return i; }) : order;
+  shown.forEach(function (i) {
+    var items = (groups[i] ? groups[i].items : []).slice().sort(function (a, b) { return a.title.localeCompare(b.title, "fr"); });
     var open = glUi.cat === i;
     html += '<div class="gl-group fold' + (open ? " open" : "") + '" id="glsec-' + i + '">' +
       '<div class="gl-sector" onclick="glToggleSector(' + i + ')"><span>' + esc(GL_SECTORS[i].nom) +
@@ -2557,6 +2561,8 @@ function sqHoldStart(ev) {
   /* v0.4.60 : preventDefault aussi a la souris (pas de selection de texte pendant le glisse) */
   if (ev && ev.preventDefault) ev.preventDefault();
   sqHold = true; sqOpen = true; sqHoverKey = "";
+  var sqLbl = document.getElementById("sq-mi-cats-lbl"); /* v0.3.5 : Catégories dans Guidelines, Secteurs ailleurs */
+  if (sqLbl) sqLbl.textContent = sqCorpus() === "gl" ? "Cat\u00e9gories" : "Secteurs";
   sqApply();
 }
 function sqDocMove(ev) {
@@ -2659,7 +2665,7 @@ function sqSyncBar() {
   if (s) {
     var v = c === "normes" ? nmUi.q : (gl ? glUi.q : ui.q);
     if (s.value !== v) s.value = v;
-    s.placeholder = gl ? "Rechercher une guideline, un secteur, un sujet…" : c === "normes" ? "Rechercher un score, une norme\u2026" : "Rechercher un médicament, une indication, une dose…";
+    s.placeholder = gl ? "Rechercher une guideline, une cat\u00e9gorie, un sujet…" : c === "normes" ? "Rechercher un score, une norme\u2026" : "Rechercher un médicament, une indication, une dose…";
   }
   var x = document.getElementById("sq-x");
   if (x) x.classList.toggle("show", !!(c === "normes" ? nmUi.q : (gl ? glUi.q : ui.q)));
@@ -2681,7 +2687,8 @@ function sqChipHtml(view) {
   var t = gl ? glUi.tab : ui.tab;
   if (!t || !SQ_MENUS[t]) return "";
   var m = SQ_MENUS[t];
-  return '<div class="sq-chipbar"><span class="sq-chip"><span class="sq-ico">' + m.icon + '</span>' + m.label +
+  var lbl = (t === "cats" ? (gl ? "Cat\u00e9gories" : "Secteurs") : m.label); /* v0.3.5 */
+  return '<div class="sq-chipbar"><span class="sq-chip"><span class="sq-ico">' + m.icon + '</span>' + lbl +
     '<button type="button" onclick="sqTabClear(\'' + view + '\')" title="Fermer cette section" aria-label="Fermer">' + SQ_X + '</button></span></div>';
 }
 function renderFiche(slug, from) {
