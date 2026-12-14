@@ -76,7 +76,6 @@
   .nav a:hover { background: rgba(255,255,255,.18); color: #fff; }
   .nav a.on { background: rgba(255,255,255,.24); color: #fff; }
   .top-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-  .vbadge { font-size: 10px; font-weight: 700; color: var(--muted); align-self: center; letter-spacing: .3px; } /* v0.3.9 */
   .count-pill {
     background: rgba(255,255,255,.2); color: #fff; font-weight: 700;
     font-size: 12px; padding: 4px 10px; border-radius: 999px;
@@ -571,7 +570,7 @@
   /* ===== v0.3.4 : page Guidelines = liste des categories (menus pliables) ===== */
   /* v0.3.15 : titres de categories = langage ## dynamique (variante C validee par maquette) :
      fermée = gris + tiret et flèche corail discrets ; ouverte = noir gras + soulignement corail */
-  .gl-sector { position: static; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  .gl-sector { position: static; display: flex; align-items: center; justify-content: flex-start; gap: 8px; /* v0.3.17 : titre et compteur alignés à gauche */
     background: var(--bg); color: #374151; font-size: 15px; font-weight: 600;
     padding: 9px 34px 9px 8px; letter-spacing: 0; text-transform: none;
     border-bottom: 1px solid var(--border); cursor: pointer; }
@@ -582,7 +581,7 @@
   html.dark .gl-sector::before { color: var(--accent-lt); }
   html.dark .gl-group.fold.open > .gl-sector { color: #EDEDED; box-shadow: inset 0 -2px 0 var(--accent-lt); } /* v0.3.6 : compacité */
   html.dark .gl-sector { background: var(--bg); color: var(--accent-lt); }
-  .gl-count { font-size: 12px; font-weight: 600; color: var(--muted); } /* v0.3.15 : accompagne le titre 15px */
+  .gl-count { font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 2px; } /* v0.3.17 : colle le compteur au titre */
   html.dark .gl-count { color: #9CA3AF; }
   .gl-chipsbar { display: none !important; } /* v0.3.4 : boutons de saut retires */
   /* v0.3.5 : tag de catégorie = texte souligné dans la couleur du thème (même design que les onglets actifs) */
@@ -611,7 +610,6 @@
     <a href="#/biometrie">Mesures</a>
   </nav>
   <div class="top-right">
-    <span class="vbadge" id="vbadge">v0.3.16</span> <!-- v0.3.9 : version toujours visible, diagnostic cache -->
     <a class="count-pill" href="#/reglages/import" id="sync-pill" onclick="syncFromTop();return false;" style="text-decoration:none;display:inline-flex;align-items:center" title="Synchroniser (GitHub)" aria-label="Synchroniser"><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 14.99 20 13.55 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 9.01 4 10.45 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></a>
     <a class="count-pill" href="#/calculateur" style="text-decoration:none;display:inline-flex;align-items:center" title="Calculateur de doses" aria-label="Calculateur de doses"><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 4v2h10V6H7zm0 5h3v3H7v-3zm5 0h3v3h-3v-3zm5 0h2v3h-2v-3zM7 16h3v3H7v-3zm5 0h3v3h-3v-3zm5 0h2v3h-2v-3z"/></svg></a>
     <a class="count-pill" href="#/reglages" style="text-decoration:none;display:inline-flex;align-items:center" title="Réglages" aria-label="Réglages"><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.63-.07.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></a>
@@ -632,7 +630,7 @@
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline">version 0.3.16 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.3.17 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -642,6 +640,7 @@
 /* ================================================================
    État et persistance
 ================================================================ */
+var APP_VERSION = "0.3.17"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v1", favtop: "hop.favtop.v1" };
 
@@ -804,8 +803,6 @@ function applyFont() {
     document.body.style.zoom = "";
     var zw = document.getElementById("zoomwrap");
     if (zw) zw.style.zoom = fontScale === 100 ? "" : fontScale / 100;
-    var vb = document.getElementById("vbadge");
-    if (vb) vb.textContent = "v0.3.16" + (fontScale !== 100 ? " \u00b7 " + fontScale + " %" : "");
   } catch (e) {}
 }
 function exportData() {
@@ -3581,7 +3578,7 @@ function renderAPropos() {
   html += '<div style="margin-top:16px">';
   html += '<div style="font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Version &amp; int\u00e9grit\u00e9</div>';
   html += '<div style="border:1px solid var(--border);border-radius:12px;padding:2px 12px">';
-  html += '<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:9px 0"><span style="color:var(--muted)">Version</span><b>0.3.3</b></div>';
+  html += '<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:9px 0"><span style="color:var(--muted)">Version</span><b>' + APP_VERSION + '</b></div>';
   html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0"><span style="color:var(--muted)">Empreinte d\u2019int\u00e9grit\u00e9</span><button class="btn" style="padding:4px 10px;font-size:12px" onclick="verifPrint()">V\u00e9rifier</button></div>';
   html += '<div id="print-out" style="font-size:12.5px;color:var(--muted);padding:0 2px 8px;word-break:break-all"></div>';
   html += "</div></div>";
@@ -5363,6 +5360,7 @@ document.addEventListener("keydown", function (e) {
 window.addEventListener("hashchange", render);
 applyTheme(curTheme);
 applyFont();
+try { document.getElementById("vline").textContent = "version " + APP_VERSION + " \u2014 2026 \u2014 copyright cchtrn"; } catch (e) {} /* v0.3.17 : version pilotee par APP_VERSION */
 /* v0.3.13 : mode diagnostic d'affichage — ajouter ?diag à l'URL :
    panneau de mesures réelles rendues par CE navigateur (positions, hauteurs, chevauchements). */
 (function () {
