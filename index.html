@@ -564,6 +564,27 @@
 .sq-chip { display: inline-flex; align-items: center; gap: 8px; background: var(--soft); color: var(--accent); border-radius: 999px; padding: 5px 7px 5px 13px; font-size: 13px; font-weight: 700; }
 .sq-chip .sq-ico { margin-right: 0; }
 .sq-chip button { border: 0; background: transparent; color: var(--accent); cursor: pointer; display: flex; padding: 2px; margin-left: 2px; }
+
+  /* ===== v0.3.4 : page Guidelines = liste des categories (menus pliables) ===== */
+  .gl-sector { position: static; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--bg); color: var(--accent); font-size: 15px; font-weight: 800;
+    padding: 13px 38px 13px 12px; letter-spacing: .2px; text-transform: none;
+    border-bottom: 1px solid var(--border); cursor: pointer; }
+  html.dark .gl-sector { background: var(--bg); color: var(--accent-lt); }
+  .gl-count { font-size: 13px; font-weight: 700; color: var(--muted); }
+  html.dark .gl-count { color: #9CA3AF; }
+  .gl-chipsbar { display: none !important; } /* v0.3.4 : boutons de saut retires */
+  .tagchip.tagcat { cursor: pointer; border: 1px solid var(--accent); color: var(--accent); background: var(--accent-soft); }
+  html.dark .tagchip.tagcat { color: var(--accent-lt); }
+  /* v0.3.4 : titres ## ouverts = soulignement TOUJOURS visible (jour et nuit), tiret et chevron dans la couleur du theme */
+  html.t-minimal:not(.dark):not(.glass) .fold.open > h2.picto-head, html.t-minimal:not(.dark):not(.glass) .fold.open > h3.picto-head { box-shadow: inset 0 -3px 0 var(--accent); padding-bottom: 5px; }
+  html.t-minimal.dark .fold.open > h2.picto-head, html.t-minimal.dark .fold.open > h3.picto-head { box-shadow: inset 0 -3px 0 var(--accent-lt); padding-bottom: 5px; }
+  html.t-minimal:not(.dark):not(.glass) .fold.open > h2.picto-head::before, html.t-minimal:not(.dark):not(.glass) .fold.open > h3.picto-head::before { color: var(--accent); }
+  html.t-minimal.dark .fold.open > h2.picto-head::before, html.t-minimal.dark .fold.open > h3.picto-head::before { color: var(--accent-lt); }
+  html.t-minimal:not(.dark):not(.glass) .fold > .picto-head::after { color: var(--accent); opacity: .75; }
+  html.t-minimal:not(.dark):not(.glass) .fold.open > .picto-head::after { color: var(--accent); opacity: 1; }
+  html.t-minimal.dark .fold > .picto-head::after { color: var(--accent-lt); opacity: .75; }
+  html.t-minimal.dark .fold.open > .picto-head::after { color: var(--accent-lt); opacity: 1; }
 </style>
 </head>
 <body>
@@ -597,7 +618,7 @@
 
 <main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.</footer>
-<div style="text-align:center;font-size:11px;color:var(--muted);padding:0 16px 14px">version 0.3.3 — 2026 — copyright cchtrn</div>
+<div style="text-align:center;font-size:11px;color:var(--muted);padding:0 16px 14px">version 0.3.4 — 2026 — copyright cchtrn</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -638,7 +659,7 @@ var glassMode = loadLs(LS.glass, false);
 var glassAuto = loadLs(LS.glassAuto, false); /* Glass activé automatiquement par le thème Twenty7 */
 var glassPrev = loadLs(LS.glassPrev, false); /* valeur Glass à restaurer en quittant Twenty7 */
 var fontScale = loadLs(LS.font, 100);
-var glUi = { q: "", tag: "", tab: "", catOpen: false };
+var glUi = { q: "", tag: "", tab: "", catOpen: false, cat: -1 }; /* v0.3.4 : cat = categorie ouverte */
 function glHydrate(g) {
   g.html = mdToHtml(g.md || "", true); /* v0.4.7 : bandeaux sur titres ## */
   g.text = g.text || norm(g.title + " " + (g.tags || []).join(" ") + " " + (g.md || ""));
@@ -2116,7 +2137,7 @@ function updateSearchSugg() {
   var visTags = allTags().filter(function (t) { return norm(t).indexOf(q) >= 0; }).slice(0, 3);
   html += visTags.map(function (t) {
     var n = fiches.filter(function (f) { return f.tags.map(norm).indexOf(norm(t)) >= 0; }).length;
-    return '<div class="sitem" onclick="suggTag(\'' + esc(t) + '\')">' + TAG_PICTO + ' Secteur : ' + esc(t) + '<span style="float:right;color:var(--muted);font-weight:400;font-size:12px">' + n + ' fiche(s)</span></div>';
+    return '<div class="sitem" onclick="suggTag(\'' + esc(t) + '\')">' + TAG_PICTO + ' Catégorie : ' + esc(t) + '<span style="float:right;color:var(--muted);font-weight:400;font-size:12px">' + n + ' fiche(s)</span></div>';
   }).join("");
   var byTitle = fiches.filter(function (f) { return norm(f.title).indexOf(q) >= 0; }).slice(0, 6);
   html += byTitle.map(function (f) { return '<div class="sitem" onclick="suggPick(\'' + f.slug + '\')">' + MED_PICTO + ' ' + esc(f.title) + '</div>'; }).join("");
@@ -2160,7 +2181,18 @@ function toggleGlFavStar(ev, slug) {
   render();
   window.scrollTo(0, sy);
 }
-function setGlTag(t) { glUi.tag = t || ""; glUi.catOpen = false; renderGuidelines(); }
+function glOpenCat(i) { /* v0.3.4 : ouvre la page Guidelines sur une categorie */
+  glUi.cat = (typeof i === "number" && i >= 0 && i < GL_SECTORS.length) ? i : -1;
+  glUi.tag = ""; glUi.tab = ""; glUi.catOpen = false;
+  if (window.location.hash.indexOf("#/guidelines") !== 0) { window.location.hash = "#/guidelines"; return; }
+  renderGuidelines();
+}
+function setGlTag(t) {
+  var ci = t ? glSectorIdxOfTags([t]) : -1;
+  glUi.catOpen = false;
+  if (ci >= 0) { glUi.tag = ""; glUi.cat = ci; } else { glUi.tag = t || ""; glUi.cat = -1; }
+  renderGuidelines();
+}
 function setGlTagTog(t) { setGlTag(t && glUi.tag === t ? "" : t); }
 function clearGlFilters() { glUi.q = ""; renderGuidelines(); }
 function glSuggTag(t) {
@@ -2181,7 +2213,7 @@ function updateGlSugg() {
   }); });
   sectors.sort().slice(0, 3).forEach(function (t) {
     var n = guides.filter(function (g) { return glTags(g).map(norm).indexOf(norm(t)) >= 0; }).length;
-    return html += '<div class="sitem" onclick="glSuggTag(\'' + esc(t) + '\')">' + TAG_PICTO + ' Secteur : ' + esc(t) + '<span style="float:right;color:var(--muted);font-weight:400;font-size:12px">' + n + ' fiche(s)</span></div>';
+    return html += '<div class="sitem" onclick="glSuggTag(\'' + esc(t) + '\')">' + TAG_PICTO + ' Catégorie : ' + esc(t) + '<span style="float:right;color:var(--muted);font-weight:400;font-size:12px">' + n + ' fiche(s)</span></div>';
   });
   var items = guides.filter(function (g) { return norm(g.title).indexOf(q) >= 0; }).slice(0, 6);
   html += items.map(function (g) { return '<div class="sitem" onclick="glSuggPick(\'' + esc(g.slug) + '\')">' + GL_PICTO + ' ' + esc(g.title) + '</div>'; }).join("");
@@ -2217,25 +2249,27 @@ function glPrioRank(name) {
   for (var i = 0; i < ranks.length; i++) if (ranks[i][1] && normKey(name).indexOf(ranks[i][0]) >= 0) return i;
   return -1;
 }
-var GL_SECTORS = [
-  { nom: "G\u00e9n\u00e9ralit\u00e9s", tags: ["pediatrie", "generalites"] },
+var GL_SECTORS = [ /* v0.3.4 : 20 categories (spec du 14/12/2026) */
+  { nom: "P\u00e9diatrie", tags: ["pediatrie"] },
   { nom: "H\u00e9matologie b\u00e9nigne", tags: ["hematologie"] },
-  { nom: "Supportif", tags: ["supportif"] },
-  { nom: "Soins palliatifs", tags: ["soinsspalliatifs", "liaison"] },
-  { nom: "Leuc\u00e9mie et lymphomes", tags: ["leucemie", "lymphome"] },
-  { nom: "Tumeurs SNC", tags: ["tumeurssnc"] },
-  { nom: "Neuroblastome", tags: ["neuroblastome"] },
+  { nom: "Oncologie-g\u00e9n\u00e9ralit\u00e9s", tags: ["generalites", "oncologiegenerale"] },
+  { nom: "Supportifs", tags: ["supportifs", "supportif"] },
+  { nom: "Soins palliatifs et liaison", tags: ["palliatifs", "soinsspalliatifs", "liaison"] },
+  { nom: "G\u00e9n\u00e9tique et pr\u00e9disposition", tags: ["genetique", "predisposition"] },
+  { nom: "Leuc\u00e9mies et lymphomes", tags: ["leucemies", "leucemie", "lymphomes", "lymphome"] },
+  { nom: "Tumeurs SNC et r\u00e9tinoblastome", tags: ["tumeursSNC", "tumeurssnc", "retinoblastome"] },
+  { nom: "Neuroblastome et tumeurs SNP", tags: ["neuroblastome", "tumeursSNP", "tumeurssnp"] },
   { nom: "Tumeurs r\u00e9nales", tags: ["tumeursrein"] },
   { nom: "Tumeurs h\u00e9patiques", tags: ["tumeursfoie"] },
-  { nom: "Tumeurs osseuses et sarcomes", tags: ["tumeursos", "sarcome"] },
-  { nom: "Tumeurs rares", tags: ["tumeursrare", "retinoblastome", "tumeursthyroides"] },
-  { nom: "Coagulation", tags: ["coagulation"] },
+  { nom: "Tumeurs osseuses et sarcomes", tags: ["tumeursos", "sarcomes", "sarcome"] },
+  { nom: "Tumeurs germinales et des gonades", tags: ["tumeursgerminales", "gonades"] },
+  { nom: "Tumeurs rares", tags: ["tumeursrares", "tumeursrare", "tumeursthyroides"] },
+  { nom: "Histiocytoses", tags: ["histiocytoses", "histiocytose"] },
   { nom: "Immunologie", tags: ["immunologie"] },
-  { nom: "Greffe de cellules souches et th\u00e9rapies cellulaires", tags: ["hsct", "rcell"] },
-  { nom: "G\u00e9n\u00e9tiques et pr\u00e9dispositions", tags: ["genetique"] },
+  { nom: "Coagulation", tags: ["coagulation"] },
+  { nom: "Greffe et th\u00e9rapies cellulaires", tags: ["hsct", "therapiescellulaires", "rcell"] },
   { nom: "Divers", tags: ["divers"] },
-  { nom: "\u00c0 valider", tags: ["avalider"] },
-  { nom: "En cours", tags: ["encours"] }
+  { nom: "\u00c0 valider", tags: ["avalider"] }
 ];
 /* v0.3 : secteur d'une fiche par ses tags, insensible a la casse et aux accents ; -1 = non presentee */
 function glTagKey(t) { return norm(t).replace(/[^a-z0-9]+/g, ""); }
@@ -2278,52 +2312,52 @@ function glShortSector(nom) {
   return M[nom] || nom;
 }
 function glSectorIdxList(tags) {
-  /* v0.3.2 : une fiche apparait dans TOUS les secteurs correspondant a ses tags (pas seulement le premier) */
+  /* v0.3.4 : une fiche apparait dans TOUTES les categories correspondant a ses tags,
+     SAUF la categorie 0 (Pediatrie) : elle n'inclut la fiche que si celle-ci porte le
+     tag pediatrie ET n'appartient a aucune autre categorie. */
   var out = [];
   for (var i = 0; i < GL_SECTORS.length; i++) {
     for (var j = 0; j < tags.length; j++) {
       var nk = glTagKey(tags[j]);
       for (var k = 0; k < GL_SECTORS[i].tags.length; k++)
-        if (nk === glTagKey(GL_SECTORS[i].tags[k])) { out.push(i); break; }
+        if (nk === glTagKey(GL_SECTORS[i].tags[k])) { if (out.indexOf(i) < 0) out.push(i); break; } /* v0.3.4 : dedoublonnage */
     }
   }
+  if (out.indexOf(0) >= 0 && out.length > 1) out = out.filter(function (x) { return x !== 0; });
   return out;
 }
 function glToggleSector(i) { var el = document.getElementById("glsec-" + i); if (el) el.classList.toggle("open"); }
 function glJump(i) {
   var el = document.getElementById("glsec-" + i);
   if (!el) return;
-  var off = (parseFloat(document.documentElement.style.getPropertyValue("--gl-top")) || 60) + 44;
+  var off = (parseFloat(document.documentElement.style.getPropertyValue("--gl-top")) || 60) + 10; /* v0.3.4 : plus de barre de puces */
   var y = el.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - off;
   anScrollTo(y);
 }
-function glSectoredList(list, favs) {
-  /* v0.3 : ordre canonique des 18 secteurs, fiches sans tag masquees, puces de saut, favoris en tete, secteurs pliables */
+function glSectoredList(list) {
+  /* v0.3.4 : la page Guidelines presente la liste des categories ; chaque titre est un
+     menu pliable qui ouvre les fiches de la categorie. Compteur entre parentheses.
+     Plus de barre de puces de saut ni de section Favoris en tete. */
   var groups = {}, order = [];
   list.forEach(function (g) {
     var idxs = glSectorIdxList(glTags(g));
-    if (!idxs.length) return; /* v0.3 : fiche sans tag de secteur -> non presentee */
+    if (!idxs.length) return; /* v0.3 : fiche sans categorie -> non presentee */
     for (var z = 0; z < idxs.length; z++) {
-      var nom = GL_SECTORS[idxs[z]].nom;
-      if (!groups[nom]) { groups[nom] = { idx: idxs[z], items: [] }; order.push(nom); }
-      if (groups[nom].items.indexOf(g) < 0) groups[nom].items.push(g);
+      if (!groups[idxs[z]]) { groups[idxs[z]] = { items: [] }; order.push(idxs[z]); }
+      if (groups[idxs[z]].items.indexOf(g) < 0) groups[idxs[z]].items.push(g);
     }
   });
-  order.sort(function (a, b) { return groups[a].idx - groups[b].idx; });
-  var html = '<div class="annwrap"><div class="gl-chipsbar" id="gl-chips">' +
-    order.map(function (nom, i) { return '<button class="gl-chip" id="glc-' + i + '" onclick="glJump(' + i + ')">' + esc(glShortSector(nom)) + "</button>"; }).join("") +
-    '</div><div class="anlist">';
-  if (favs && favs.length) {
-    /* v0.3.2 : titre Favoris en paragraphe style integre (affichage garanti sur tous ecrans) */
-    html += '<div class="gl-group" id="glsec-fav"><p style="font-size:12.5px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.4px;margin:10px 12px 4px">\u2605 Favoris \u00b7 ' + favs.length + ' fiche(s)</p>' +
-      favs.map(function (g) { return glRowHtml(g); }).join("") + "</div>";
-  }
-  order.forEach(function (nom, i) {
-    html += '<div class="gl-group fold open" id="glsec-' + i + '">';
-    html += '<div class="gl-sector" onclick="glToggleSector(' + i + ')">' + esc(nom) + " \u00b7 " + groups[nom].items.length + " fiche(s)</div>";
-    html += '<div class="fold-body">' + groups[nom].items.slice().sort(function (a, b) { return a.title.localeCompare(b.title, "fr"); }).map(function (g) { return glRowHtml(g); }).join("") + "</div></div>";
+  order.sort(function (a, b) { return a - b; });
+  var html = '<div class="anlist">';
+  order.forEach(function (i) {
+    var items = groups[i].items.slice().sort(function (a, b) { return a.title.localeCompare(b.title, "fr"); });
+    var open = glUi.cat === i;
+    html += '<div class="gl-group fold' + (open ? " open" : "") + '" id="glsec-' + i + '">' +
+      '<div class="gl-sector" onclick="glToggleSector(' + i + ')"><span>' + esc(GL_SECTORS[i].nom) +
+      '</span><span class="gl-count">(' + items.length + ')</span></div>' +
+      '<div class="fold-body">' + items.map(function (g) { return glRowHtml(g); }).join("") + "</div></div>";
   });
-  return html + "</div></div>";
+  return html + "</div>";
 }
 function renderGuidelines() {
   var view = document.getElementById("view");
@@ -2354,16 +2388,12 @@ function renderGuidelines() {
   }
   if (glUi.tab === "cats") {
     if (glUi.catOpen) {
-      var tags = [];
-      guides.forEach(function (g) { glTags(g).forEach(function (t) { if (isHiddenSecteurTag(t)) return; if (tags.indexOf(t) < 0) tags.push(t); }); });
-      tags.sort(function (a, b) { return a.localeCompare(b, "fr"); });
-      var rubs = GL_SECTORS.map(function (sc) { return sc.nom; }); /* v0.3 : secteurs canoniques */
-      var autres = tags.filter(function (t) { return glSectorIdxOfTags([t]) < 0; });
+      /* v0.3.4 : le menu liste les 20 categories canoniques, identiques a la page Guidelines */
       html += '<div class="droplist">';
-      rubs.concat(autres).forEach(function (t) {
-        html += '<div class="dropitem' + (glUi.tag === t ? " on" : "") + '" data-t="' + esc(t) + '" onclick="setGlTagTog(this.getAttribute(\'data-t\'))">' + esc(t) +
-          '<span class="m" style="float:right;margin-top:2px">' +
-          guides.filter(function (g) { return glTags(g).indexOf(t) >= 0; }).length + " fiche(s)</span></div>";
+      GL_SECTORS.forEach(function (sc, i) {
+        var n = guides.filter(function (g) { return glSectorIdxList(glTags(g)).indexOf(i) >= 0; }).length;
+        html += '<div class="dropitem' + (glUi.cat === i ? " on" : "") + '" onclick="glOpenCat(' + i + ')">' + esc(sc.nom) +
+          '<span class="m" style="float:right;margin-top:2px">' + n + " fiche(s)</span></div>";
       });
       html += "</div>";
     }
@@ -2377,13 +2407,17 @@ function renderGuidelines() {
   var label = glUi.tag || (q ? "🔎 Résultats" : "Toutes les guidelines");
   if (list.length) {
     html += "<p style='font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px'>" + esc(label) + " · " + list.length + "</p>";
-    html += q ? '<div class="anlist">' + list.map(glRowHtml).join("") + "</div>" : glSectoredList(list, (!q && !glUi.tag && favTopMode) ? list.filter(function (g) { return glFavs.indexOf(g.slug) >= 0; }) : null);
+    html += q ? '<div class="anlist">' + list.map(glRowHtml).join("") + "</div>" : glSectoredList(list); /* v0.3.4 : plus de section Favoris en tete */
   } else if (!glUi.tab || glUi.tab === "cats") {
     html += '<div class="empty">' + (q || glUi.tag ? "Aucune fiche guideline ne correspond." : "Aucune fiche guideline.") + "</div>";
   }
   view.innerHTML = html;
   updateGlSugg();
   anLayout();
+  if (glUi.cat >= 0 && !q) { /* v0.3.4 : categorie demandee -> ouverte et a l'ecran */
+    var elc = document.getElementById("glsec-" + glUi.cat);
+    if (elc) { elc.classList.add("open"); glJump(glUi.cat); }
+  }
 }
 function renderGuideView(slug) {
   var view = document.getElementById("view");
@@ -2398,7 +2432,12 @@ function renderGuideView(slug) {
   if (g.created) meta.push("Créée : " + esc(g.created));
   if (g.updated) meta.push("MAJ : " + esc(g.updated));
   var isAVg = (g.tags || []).some(function (t) { return normKey(t) === "a_valider"; }); /* v0.5.14 */
-  var tags = g.tags.map(function (t) { return normKey(t) === "a_valider" ? '<span class="tagchip" style="background:#b45309;color:#fff">À valider</span>' : '<span class="tagchip">' + esc(t) + "</span>"; }).join(" ");
+  var tags = g.tags.map(function (t) { /* v0.3.4 : un tag de categorie renvoie vers la liste de cette categorie */
+    if (normKey(t) === "a_valider") return '<span class="tagchip" style="background:#b45309;color:#fff">À valider</span>';
+    var ci = glSectorIdxOfTags([t]);
+    if (ci < 0) return '<span class="tagchip">' + esc(t) + "</span>";
+    return '<span class="tagchip tagcat" onclick="glOpenCat(' + ci + ')" title="Voir cette catégorie">' + esc(t) + "</span>";
+  }).join(" ");
   var html = "";
   html += '<div class="card">';
   html += '<div class="fiche-head"><h1>' + esc(g.title) + "</h1></div>";
@@ -2496,7 +2535,7 @@ var SQ_STAR = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" strok
 var SQ_TAG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.4" fill="currentColor" stroke="none"/></svg>';
 var SQ_CLOCK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
 var SQ_X = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-var SQ_MENUS = { fav: { label: "Favoris", icon: SQ_STAR }, cats: { label: "Secteurs", icon: SQ_TAG }, recent: { label: "Récents", icon: SQ_CLOCK } };
+var SQ_MENUS = { fav: { label: "Favoris", icon: SQ_STAR }, cats: { label: "Catégories", icon: SQ_TAG }, recent: { label: "Récents", icon: SQ_CLOCK } }; /* v0.3.4 : renomme */
 var sqHold = false, sqOpen = false, sqHoverKey = "";
 function sqCorpus() {
   var h = window.location.hash || "";
