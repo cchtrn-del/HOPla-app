@@ -96,15 +96,12 @@
     animation: sync-alert-pulse 2.4s ease-in-out infinite;
   }
   .count-pill.sync-alert svg { fill: #fff; }
+  /* v0.3.18 : le pulse alterne accent et accent fonce — le pictogramme blanc
+     reste lisible pendant tout le clignotement (fin du fond clair g2) */
   @keyframes sync-alert-pulse {
-    50% { background: var(--g2); }
+    50% { background: color-mix(in srgb, var(--accent) 70%, #111827); }
   }
-  @keyframes sync-alert-pulse-aqua {
-    50% { background: #5FD6CC; }
-  }
-  html.t-aqua .count-pill.sync-alert { background: #0E6E68; animation-name: sync-alert-pulse-aqua; }
   .edit-bronze { padding: 5px 8px; } /* v0.2.9 : meme format filaire que les autres boutons */
-  html.t-aqua .edit-bronze { background: #0E6E68; }
   .count-pill.syncing {
     background: #fff;
     animation: sync-flash 1.8s ease-in-out infinite;
@@ -358,13 +355,7 @@
   @media print { html.glass .topbar { background: linear-gradient(135deg, var(--g1), var(--accent)); -webkit-backdrop-filter: none; backdrop-filter: none; } }
   /* ---------- Twenty7 : BE menthe-aqua, badge PRO, bandeau Glass plus foncé ---------- */
   .be-accent { color: #E7C55A; }
-  html.t-aqua .be-accent { background: linear-gradient(135deg, #C9F7F0, #7FDFD0); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
   .pro-badge { background: #E7C55A; color: #123E7C; border-radius: 6px; vertical-align: middle; }
-  html.t-aqua .pro-badge { background: linear-gradient(135deg, #C9F7F0, #7FDFD0); color: #0B5450; }
-  html.glass.t-aqua .topbar {
-    background: linear-gradient(135deg, color-mix(in srgb, var(--g1) 72%, transparent), color-mix(in srgb, var(--accent) 68%, transparent));
-    border-bottom: 1px solid rgba(255,255,255,.35);
-  }
   /* ---------- SnowLight : tres blanc, sections colorees soulignees (v0.4.69) ---------- */
   html:not(.dark):not(.glass) .topbar { background: color-mix(in srgb, var(--accent) 5%, #FFFFFF); border-bottom: 1.5px solid color-mix(in srgb, var(--accent) 16%, #FFFFFF); box-shadow: 0 1px 5px rgba(15,23,42,.06); }
   /* v0.2.3 P2 : le contenu du bandeau s'aligne sur la colonne de 1160px des fiches */
@@ -495,6 +486,7 @@
     border-top: 1px solid var(--border); margin-top: 6px; background: var(--bg); clear: both; } /* v0.3.8 : compact, separe, version incluse */
   footer .vline { display: block; font-size: 10.5px; margin-top: 3px; }
   .disclaimer { background: #fff; border: 1px solid #fecaca; color: #7f1d1d; border-radius: 10px; padding: 10px 14px; font-size: 12.5px; margin: 18px 0; }
+  .prudence-note { font-style: italic; font-size: 11.5px; color: var(--muted); background: none; border: none; padding: 0; margin: 16px 2px 2px; } /* v0.3.18 : phrase de prudence discrete */
   @media print {
     .topbar, .back, .actions, footer, .fiche-actions { display: none !important; }
     body { background: #fff; }
@@ -630,7 +622,7 @@
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.3.17 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.3.18 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -640,7 +632,7 @@
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.3.17"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.3.18"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v1", favtop: "hop.favtop.v1" };
 
@@ -2423,15 +2415,11 @@ function renderGuideView(slug) {
     '<button class="act-btn" onclick="exportGuide(event,\'' + g.slug + '\')" title="Exporter la fiche" aria-label="Exporter">' + ACT_SVG.export + 'Export</button>' +
     "</div>";
   var gHtml = g.html || mdToHtml(g.md || "", true);
-  var glDupRe = /^<h1 id="fh-\d+">([\s\S]*?)<\/h1>/;
-  gHtml = gHtml.replace(glDupRe, function (wm, inner) { /* v0.4.69 : plus de titre duplique, comme les fiches medicaments */
-    var k = normKey(inner.replace(/<[^>]+>/g, "").trim());
-    var t = normKey(g.title || "");
-    if (k && (k === t || t.indexOf(k) === 0 || k.indexOf(t) === 0)) return "";
-    return wm;
-  });
+  /* v0.3.18 : le titre n'apparaît qu'une fois — tout h1 de tête est retiré,
+     le titre légitime étant déjà affiché dans l'en-tête de fiche (comme les fiches médicaments) */
+  gHtml = gHtml.replace(/^\s*<h1[^>]*>[\s\S]*?<\/h1>/, "");
   html += foldSections(gHtml);
-  html += '<div class="disclaimer">⚠️ Recommandations de pratique — le contexte clinique et les protocoles locaux priment. Destiné aux professionnels de santé.</div>';
+  html += '<div class="prudence-note">Les recommandations pratiques doivent tenir compte du contexte clinique et doivent intégrer les protocoles locaux.</div>';
   html += "</div>";
   view.innerHTML = html;
   glLinkFiches(g);
@@ -2713,7 +2701,7 @@ function foldSections(html) {
     var bodyEnd = (i + 1 < marks.length) ? marks[i + 1].start : html.length;
     var body = html.slice(mk.end, bodyEnd);
     var title = mk.tag.replace(/<[^>]+>/g, "");
-    var open = /quicknote/.test(norm(title));
+    var open = /(quicknote|carte\s*de\s*synthese)/.test(norm(title)); /* v0.3.18 : Carte de synthese ouverte par defaut, comme le QuickNote des medicaments */ /* v0.3.18 : Carte de synthèse ouverte par défaut, comme le QuickNote des médicaments */
     out += html.slice(pos, mk.start);
     out += '<div class="fold' + (open ? " open" : "") + '">' + mk.tag + '<div class="fold-body">' + body + "</div></div>";
     pos = bodyEnd;
