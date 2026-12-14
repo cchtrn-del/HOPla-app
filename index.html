@@ -162,6 +162,19 @@
   html.t-minimal.dark .fold > h2.picto-head::before, html.t-minimal.dark .fold > h3.picto-head::before { color: #6b7280; }
   html.t-minimal.dark .fold.open > h2.picto-head, html.t-minimal.dark .fold.open > h3.picto-head { color: #F5F5F5; box-shadow: inset 0 -2px 0 var(--accent-lt); padding-bottom: 5px; }
   html.t-minimal.dark .fold.open > h2.picto-head::before, html.t-minimal.dark .fold.open > h3.picto-head::before { color: var(--accent); }
+  /* v0.3.19 : soulignement des titres ## limité à 70 % de la largeur (choix maquette finitions) */
+  html.t-minimal .fold.open > h2.picto-head, html.t-minimal .fold.open > h3.picto-head {
+    box-shadow: none;
+    background-image: linear-gradient(var(--accent), var(--accent));
+    background-repeat: no-repeat; background-size: 70% 2px; background-position: left bottom;
+  }
+  html.t-minimal.dark .fold.open > h2.picto-head, html.t-minimal.dark .fold.open > h3.picto-head {
+    box-shadow: none;
+    background-image: linear-gradient(var(--accent-lt), var(--accent-lt));
+    background-repeat: no-repeat; background-size: 70% 2px; background-position: left bottom;
+  }
+  /* v0.3.19 : espace accru entre le titre ## et le début de son texte (choix maquette) */
+  html.t-minimal .fold > h2.picto-head, html.t-minimal .fold > h3.picto-head { margin-bottom: 14px; }
   @media print { .fold-body { display: block !important; } }
   h3 { font-size: 17px; margin: 18px 0 6px; }
   h4 { font-size: 14.5px; margin: 14px 0 6px; color: #334155; }
@@ -518,6 +531,7 @@
   .gl-group.fold > .gl-sector { cursor: pointer; position: relative; top: auto; padding-right: 34px; } /* v0.3.14 : top neutralise */
   .gl-group.fold > .gl-sector::after { content: "\203a"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%) rotate(90deg); font-size: 20px; color: var(--accent); opacity: 1; line-height: 1; transition: transform .18s, color .18s, opacity .18s; }
   .gl-group.fold:not(.open) > .gl-sector::after { transform: translateY(-50%); opacity: .75; } /* v0.3.15 : chevron corail discret fermé, plein ouvert */
+  .gl-group.fold.open > .fold-body { padding-bottom: 20px; } /* v0.3.19 : espace de rupture sous la liste de fiches d'une catégorie ouverte */
   html.dark .gl-group.fold > .gl-sector::after { color: var(--accent-lt); }
   /* v0.3 : surlignage des termes de recherche */
   mark { background: var(--accent-soft); color: inherit; padding: 0 1px; border-radius: 3px; }
@@ -622,7 +636,7 @@
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.3.18 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.3.19 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -632,7 +646,7 @@
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.3.18"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.3.19"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v1", favtop: "hop.favtop.v1" };
 
