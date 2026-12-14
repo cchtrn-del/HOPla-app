@@ -113,12 +113,12 @@
   @keyframes sync-flash {
     50% { background: var(--g2); }
   }
-  main { max-width: 1160px; margin: 0 auto; padding: 20px 16px 80px; }
+  main { max-width: 1160px; margin: 0 auto; padding: 16px 16px 16px; } /* v0.3.6 : le pied de page en flux assure la marge basse */
   /* iOS Safari zoome automatiquement au focus d'un input < 16px → forcer 16px */
   input, select, textarea { font-size: 16px !important; }
   input { max-width: 100%; }
   @media (max-width: 480px) {
-    main { padding: 14px 10px 60px; }
+    main { padding: 12px 10px 12px; } /* v0.3.6 */
     h1 { font-size: 20px; }
     .card { padding: 12px; }
     .nm-band { padding: 6px 10px !important; }
@@ -491,7 +491,8 @@
     background: #0f172a; color: #fff; font-size: 13.5px; font-weight: 600;
     padding: 10px 18px; border-radius: 999px; z-index: 60; display: none;
   }
-  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px; }
+  footer { text-align: center; color: var(--muted); font-size: 11.5px; padding: 10px 16px 2px;
+    border-top: 1px solid var(--border); margin-top: 6px; background: var(--bg); } /* v0.3.6 : compact et separe */
   .disclaimer { background: #fff; border: 1px solid #fecaca; color: #7f1d1d; border-radius: 10px; padding: 10px 14px; font-size: 12.5px; margin: 18px 0; }
   @media print {
     .topbar, .back, .actions, footer, .fiche-actions { display: none !important; }
@@ -567,11 +568,11 @@
 
   /* ===== v0.3.4 : page Guidelines = liste des categories (menus pliables) ===== */
   .gl-sector { position: static; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    background: var(--bg); color: var(--accent); font-size: 15px; font-weight: 800;
-    padding: 13px 38px 13px 12px; letter-spacing: .2px; text-transform: none;
-    border-bottom: 1px solid var(--border); cursor: pointer; }
+    background: var(--bg); color: var(--accent); font-size: 13px; font-weight: 800;
+    padding: 8px 34px 8px 10px; letter-spacing: .2px; text-transform: none;
+    border-bottom: 1px solid var(--border); cursor: pointer; } /* v0.3.6 : compacité */
   html.dark .gl-sector { background: var(--bg); color: var(--accent-lt); }
-  .gl-count { font-size: 13px; font-weight: 700; color: var(--muted); }
+  .gl-count { font-size: 11.5px; font-weight: 600; color: var(--muted); } /* v0.3.6 */
   html.dark .gl-count { color: #9CA3AF; }
   .gl-chipsbar { display: none !important; } /* v0.3.4 : boutons de saut retires */
   /* v0.3.5 : tag de catégorie = texte souligné dans la couleur du thème (même design que les onglets actifs) */
@@ -620,7 +621,7 @@
 
 <main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.</footer>
-<div style="text-align:center;font-size:11px;color:var(--muted);padding:0 16px 14px">version 0.3.5 — 2026 — copyright cchtrn</div>
+<div style="text-align:center;font-size:11px;color:var(--muted);padding:2px 16px calc(env(safe-area-inset-bottom, 0px) + 12px)">version 0.3.6 — 2026 — copyright cchtrn</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1934,7 +1935,7 @@ function renderHome() {
     }
   }
   if (list.length) {
-    html += "<p style='font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px'>" + esc(label) + " · " + list.length + "</p>";
+    html += "<p style='font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:2px 0 6px'>" + esc(label) + " \u00b7 " + list.length + "</p>"; /* v0.3.6 : espace reduit avant la liste */
     if (q) {
       html += '<div class="anlist">' + list.map(function (f) { return anRowHtml(f); }).join("") + "</div>";
     } else {
@@ -2410,7 +2411,7 @@ function renderGuidelines() {
   if (q) list = list.slice().sort(function (a, b) { return searchRelevance(b, q, glTags(b)) - searchRelevance(a, q, glTags(a)); });
   var label = glUi.tag || (q ? "🔎 Résultats" : "Toutes les guidelines");
   if (list.length) {
-    html += "<p style='font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px'>" + esc(label) + " · " + list.length + "</p>";
+    html += "<p style='font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:2px 0 6px'>" + esc(label) + " \u00b7 " + list.length + "</p>"; /* v0.3.6 : espace reduit avant la liste */
     html += q ? '<div class="anlist">' + list.map(glRowHtml).join("") + "</div>" : glSectoredList(list); /* v0.3.4 : plus de section Favoris en tete */
   } else if (!glUi.tab || glUi.tab === "cats") {
     html += '<div class="empty">' + (q || glUi.tag ? "Aucune fiche guideline ne correspond." : "Aucune fiche guideline.") + "</div>";
