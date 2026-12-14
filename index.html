@@ -433,8 +433,8 @@
   html.t-minimal.dark h2.f-section { background: none; border-radius: 0; border-left: none; color: #EDEDED; }
   html.t-minimal.dark h2.f-section::before { content: "\2014"; color: var(--accent-lt); font-weight: 800; margin-right: 8px; }
   /* v0.2.7 Minimal : secteurs et lettres typographiques (option A), plus de pastilles */
-  html.t-minimal:not(.dark):not(.glass) .gl-sector { background: var(--bg); color: var(--accent); border-bottom: 1px solid #F0F0EE; }
-  html.t-minimal.dark .gl-sector { background: var(--bg); color: var(--accent-lt); border-bottom: 1px solid #232323; }
+  html.t-minimal:not(.dark):not(.glass) .gl-sector { background: var(--bg); color: #374151; border-bottom: 1px solid #F0F0EE; } /* v0.3.15 : texte gris ferme (variante C) */
+  html.t-minimal.dark .gl-sector { background: var(--bg); color: #9CA3AF; border-bottom: 1px solid #232323; }
   html.t-minimal .anb { background: none; color: #6b7280; font-weight: 800; }
   html.t-minimal .anb.on { background: none; color: var(--accent); font-weight: 800; box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
   html.t-minimal.dark .anb { background: none; color: #9CA3AF; font-weight: 800; }
@@ -515,7 +515,7 @@
 .anrow .t { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 6px; min-width: 0; }
 .anrow .s { font-size: 11px; color: var(--accent); white-space: nowrap; }
 .anrow .anrow-r { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
-.gl-sector { position: sticky; top: calc(var(--gl-top, 84px) + 38px); z-index: 5; background: var(--bg); color: var(--accent); font-size: 14px; font-weight: 800; padding: 4px 12px; letter-spacing: .4px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+.gl-sector { position: static; top: auto; background: var(--bg); color: var(--accent); font-size: 14px; font-weight: 800; padding: 4px 12px; letter-spacing: .4px; text-transform: uppercase; border-bottom: 1px solid var(--border); } /* v0.3.14 : plus de top herite - un element relative avec top ~112px decalait toute la liste (ecart 114px mesure) */
   /* v0.3 : barre de puces de saut par secteur (guidelines) */
   .gl-chipsbar { position: sticky; top: var(--gl-top, 84px); z-index: 6; background: var(--bg); display: flex; gap: 4px; padding: 6px 8px; border-bottom: 1px solid var(--border); overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; transform: translateZ(0); }
   .gl-chipsbar::-webkit-scrollbar { display: none; }
@@ -524,10 +524,10 @@
   html.dark .gl-chip { background: #1C1C1C; border-color: #2A2A2A; color: #EDEDED; }
   html.dark .gl-chip.on { color: var(--accent-lt); border-color: var(--accent-lt); }
   /* v0.3 : secteurs pliables */
-  .gl-group.fold > .gl-sector { cursor: pointer; position: relative; padding-right: 34px; }
-  .gl-group.fold > .gl-sector::after { content: "\203a"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%) rotate(90deg); font-size: 20px; color: var(--accent); line-height: 1; transition: transform .18s, color .18s; }
-  .gl-group.fold:not(.open) > .gl-sector::after { transform: translateY(-50%); color: #9CA3AF; }
-  html.dark .gl-group.fold:not(.open) > .gl-sector::after { color: #6b7280; }
+  .gl-group.fold > .gl-sector { cursor: pointer; position: relative; top: auto; padding-right: 34px; } /* v0.3.14 : top neutralise */
+  .gl-group.fold > .gl-sector::after { content: "\203a"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%) rotate(90deg); font-size: 20px; color: var(--accent); opacity: 1; line-height: 1; transition: transform .18s, color .18s, opacity .18s; }
+  .gl-group.fold:not(.open) > .gl-sector::after { transform: translateY(-50%); opacity: .75; } /* v0.3.15 : chevron corail discret fermé, plein ouvert */
+  html.dark .gl-group.fold > .gl-sector::after { color: var(--accent-lt); }
   /* v0.3 : surlignage des termes de recherche */
   mark { background: var(--accent-soft); color: inherit; padding: 0 1px; border-radius: 3px; }
   html.dark mark { background: #3A3A3A; color: #F5F5F5; }
@@ -569,12 +569,20 @@
 .sq-chip button { border: 0; background: transparent; color: var(--accent); cursor: pointer; display: flex; padding: 2px; margin-left: 2px; }
 
   /* ===== v0.3.4 : page Guidelines = liste des categories (menus pliables) ===== */
+  /* v0.3.15 : titres de categories = langage ## dynamique (variante C validee par maquette) :
+     fermée = gris + tiret et flèche corail discrets ; ouverte = noir gras + soulignement corail */
   .gl-sector { position: static; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    background: var(--bg); color: var(--accent); font-size: 13px; font-weight: 800;
-    padding: 8px 34px 8px 10px; letter-spacing: .2px; text-transform: none;
-    border-bottom: 1px solid var(--border); cursor: pointer; } /* v0.3.6 : compacité */
+    background: var(--bg); color: #374151; font-size: 15px; font-weight: 600;
+    padding: 9px 34px 9px 8px; letter-spacing: 0; text-transform: none;
+    border-bottom: 1px solid var(--border); cursor: pointer; }
+  .gl-sector::before { content: "\2014"; color: var(--accent); opacity: .75; font-weight: 800; margin-right: 8px; flex: 0 0 auto; }
+  .gl-group.fold.open > .gl-sector { color: #111827; font-weight: 800; box-shadow: inset 0 -2px 0 var(--accent); padding-bottom: 7px; }
+  .gl-group.fold.open > .gl-sector::before { opacity: 1; }
+  html.dark .gl-sector { background: var(--bg); color: #9CA3AF; }
+  html.dark .gl-sector::before { color: var(--accent-lt); }
+  html.dark .gl-group.fold.open > .gl-sector { color: #EDEDED; box-shadow: inset 0 -2px 0 var(--accent-lt); } /* v0.3.6 : compacité */
   html.dark .gl-sector { background: var(--bg); color: var(--accent-lt); }
-  .gl-count { font-size: 11.5px; font-weight: 600; color: var(--muted); } /* v0.3.6 */
+  .gl-count { font-size: 12px; font-weight: 600; color: var(--muted); } /* v0.3.15 : accompagne le titre 15px */
   html.dark .gl-count { color: #9CA3AF; }
   .gl-chipsbar { display: none !important; } /* v0.3.4 : boutons de saut retires */
   /* v0.3.5 : tag de catégorie = texte souligné dans la couleur du thème (même design que les onglets actifs) */
@@ -603,7 +611,7 @@
     <a href="#/biometrie">Mesures</a>
   </nav>
   <div class="top-right">
-    <span class="vbadge" id="vbadge">v0.3.10</span> <!-- v0.3.9 : version toujours visible, diagnostic cache -->
+    <span class="vbadge" id="vbadge">v0.3.15</span> <!-- v0.3.9 : version toujours visible, diagnostic cache -->
     <a class="count-pill" href="#/reglages/import" id="sync-pill" onclick="syncFromTop();return false;" style="text-decoration:none;display:inline-flex;align-items:center" title="Synchroniser (GitHub)" aria-label="Synchroniser"><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 14.99 20 13.55 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 9.01 4 10.45 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg></a>
     <a class="count-pill" href="#/calculateur" style="text-decoration:none;display:inline-flex;align-items:center" title="Calculateur de doses" aria-label="Calculateur de doses"><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 4v2h10V6H7zm0 5h3v3H7v-3zm5 0h3v3h-3v-3zm5 0h2v3h-2v-3zM7 16h3v3H7v-3zm5 0h3v3h-3v-3zm5 0h2v3h-2v-3z"/></svg></a>
     <a class="count-pill" href="#/reglages" style="text-decoration:none;display:inline-flex;align-items:center" title="Réglages" aria-label="Réglages"><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.63-.07.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></a>
@@ -622,9 +630,10 @@
     </div><div id="search-sugg" class="sugg" style="display:none"></div></div></div>
 </div>
 
-<main id="view"></main>
+<div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline">version 0.3.10 — 2026 — copyright cchtrn</span></footer>
+<span class="vline">version 0.3.15 — 2026 — copyright cchtrn</span></footer>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -785,15 +794,18 @@ function applyTheme(id) {
 }
 function setDark(v) { darkMode = !!v; saveLs(LS.dark, darkMode); applyTheme(curTheme); render(); }
 function setGlass(v) { glassMode = !!v; saveLs(LS.glass, glassMode); applyTheme(curTheme); render(); }
-function setFont(v) { fontScale = v; saveLs(LS.font, v); applyFont(); render(); }
+function setFont(v) { fontScale = v; saveLs(LS.font, v); applyFont();
+ render(); }
 function applyFont() {
   /* v0.3.10 : plus JAMAIS de zoom sur <body> (bugs WebKit : peinture partielle, debordement sur le
      pied de page, barres collantes cassees). A 100 % : aucune propriete. A 110/120 % : le zoom
      s'applique uniquement au conteneur de contenu, bandeau et pied de page hors du zoom. */
   try {
-    var v = document.getElementById("view");
-    if (fontScale === 100) { document.body.style.zoom = ""; if (v) v.style.zoom = ""; }
-    else { document.body.style.zoom = ""; if (v) v.style.zoom = fontScale / 100; }
+    document.body.style.zoom = "";
+    var zw = document.getElementById("zoomwrap");
+    if (zw) zw.style.zoom = fontScale === 100 ? "" : fontScale / 100;
+    var vb = document.getElementById("vbadge");
+    if (vb) vb.textContent = "v0.3.15" + (fontScale !== 100 ? " \u00b7 " + fontScale + " %" : "");
   } catch (e) {}
 }
 function exportData() {
@@ -3863,7 +3875,7 @@ html += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;marg
     "<div><label>Utilisateur GitHub</label><input type='text' id='gh-user' value='" + esc(cfg.user) + "'/></div>" +
     "<div><label>Dépôt</label><input type='text' id='gh-repo' value='" + esc(cfg.repo) + "'/></div>" +
     "<div><label>Branche</label><input type='text' id='gh-branch' value='" + esc(cfg.branch) + "'/></div>" +
-    "<div><label>Dossier (vide = racine)</label><input type='text' id='gh-folder' value='" + esc(cfg.folder) + "' placeholder='ex : fiches'/></div>" +
+    "<div><label>Dossier des fiches m\u00e9dicaments (laisser vide importe TOUT le d\u00e9p\u00f4t !)</label><input type='text' id='gh-folder' value='" + esc(cfg.folder) + "' placeholder='ex : _5.fiches_medicaments (nom exact du dossier du d\u00e9p\u00f4t)'/></div>" /* v0.3.12 : etiquette claire */ +
     "</div>";
   html += "<label>Jeton GitHub (requis pour un dépôt privé — lecture seule)</label>" +
     "<input type='password' id='gh-token' value='" + esc(cfg.token) + "' placeholder='github_pat_…'/>";
@@ -5403,6 +5415,49 @@ document.addEventListener("keydown", function (e) {
 window.addEventListener("hashchange", render);
 applyTheme(curTheme);
 applyFont();
+/* v0.3.13 : mode diagnostic d'affichage — ajouter ?diag à l'URL :
+   panneau de mesures réelles rendues par CE navigateur (positions, hauteurs, chevauchements). */
+(function () {
+  try {
+    if (!/[?&]diag/.test(window.location.search)) return;
+    var p = document.createElement("div");
+    p.id = "diag-panel";
+    p.style.cssText = "position:fixed;left:8px;top:8px;z-index:99999;background:#fff;color:#111;border:2px solid #FF5A3C;border-radius:10px;padding:8px 10px;font:12px/1.6 Menlo,Consolas,monospace;white-space:pre;max-width:360px;max-height:85vh;overflow:auto;box-shadow:0 4px 18px rgba(0,0,0,.25)";
+    document.body.appendChild(p);
+    var tick = function () {
+      try {
+        var rect = function (el) { if (!el) return "absent"; var b = el.getBoundingClientRect(); var y = Math.round(b.top + (window.scrollY || 0)); return "haut " + y + " px, hauteur " + Math.round(b.height) + " px"; };
+        var tb = document.querySelector(".topbar");
+        var main = document.getElementById("view");
+        var sects = document.querySelectorAll(".gl-sector");
+        var fo = document.querySelector("footer");
+        var zw = document.getElementById("zoomwrap");
+        var lbl = document.querySelector("#view > p");
+        var foBug = "";
+        if (fo && sects.length) {
+          var fb = fo.getBoundingClientRect().top, lb = sects[sects.length - 1].getBoundingClientRect().bottom;
+          foBug = fb > lb + 2 ? "oui (normal)" : "NON ⚠️ RUPTURE DE FLUX"; /* v0.3.14 : verdict corrige (pied sous la derniere categorie = rupture) */
+        }
+        p.textContent = [
+          "DIAGNOSTIC v0.3.13",
+          "bandeau : " + rect(tb),
+          "libellé : " + rect(lbl),
+          "1re catégorie : " + rect(sects[0]),
+          "nb catégories : " + sects.length,
+          "dernière catégorie : " + rect(sects[sects.length - 1]),
+          "pied de page : " + rect(fo),
+          "pied APRÈS la liste ? " + (foBug || "indéterminé"),
+          "zoom : " + (zw ? (zw.style.zoom || "aucun") : "zoomwrap absent"),
+          "classes html : " + document.documentElement.className,
+          "taille police : " + fontScale + " %",
+          "défilement : " + Math.round(window.scrollY || 0) + " px"
+        ].join("\n");
+      } catch (e) { p.textContent = "erreur diag : " + e.message; }
+    };
+    tick();
+    setInterval(tick, 1000);
+  } catch (e) {}
+})();
 render();
 sqBoot();
 updateCount();
