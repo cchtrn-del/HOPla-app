@@ -677,7 +677,7 @@
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.3.29 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.3.30 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -687,7 +687,7 @@
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.3.29"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.3.30"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v1", favtop: "hop.favtop.v1" };
 
@@ -2516,7 +2516,12 @@ function renderGuideView(slug) {
   gHtml = gHtml.replace(/^\s*<h1[^>]*>[\s\S]*?<\/h1>/, "");
   /* v0.3.25 : sommaire des rubriques + layout B (smartphone : accordeon) / D (>= 900 px : lateral + lecture continue, gere en CSS) */
   var glToc = glBuildToc(gHtml);
-  var glBody = foldSections(gHtml).replace(/class="fold/g, 'class="fold glfold'); /* corps indente sous la fleche */
+  /* v0.3.30 : CORRECTIF MAJEUR - l'ancien remplacement /class="fold/g corrompait AUSSI
+     class="fold-body" en class="fold glfold-body" : plus aucune classe .fold-body valide,
+     corps des sections jamais masques (iOS : tout ouvert, titres fermes ; Mac : clic
+     sans effet sur le paragraphe). Le lookahead (?=[ "]) ne cible que <div class="fold">
+     et <div class="fold open", jamais "fold-body". */
+  var glBody = foldSections(gHtml).replace(/(<div class="fold)(?=[ "])/g, '$1 glfold'); /* corps indente sous la fleche */
   if (glToc) html += '<div class="gl-layout"><nav class="gltoc">' + glToc + '</nav><div class="gl-body">' + glBody + "</div></div>";
   else html += glBody;
   html += '<div class="prudence-note">Ces recommandations pratiques doivent tenir compte du contexte clinique et intégrer les protocoles locaux.</div>';
