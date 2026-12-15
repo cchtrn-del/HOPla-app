@@ -156,11 +156,11 @@
   /* v0.2.10 C1 : section pliable fermee = texte gris + tiret gris ; ouverte = noir, tiret et filet accent (comme les onglets actifs) */
   html.t-minimal .fold > h2.picto-head, html.t-minimal .fold > h3.picto-head { color: #374151; }
   html.t-minimal .fold > h2.picto-head::before, html.t-minimal .fold > h3.picto-head::before { color: #9CA3AF; }
-  html.t-minimal .fold.open > h2.picto-head, html.t-minimal .fold.open > h3.picto-head { color: #111827; box-shadow: inset 0 -2px 0 var(--accent); padding-bottom: 5px; }
+  html.t-minimal .fold.open > h2.picto-head, html.t-minimal .fold.open > h3.picto-head { color: #111827; padding-bottom: 5px; } /* v0.3.22 : soulignement gere par les regles 70 % */
   html.t-minimal .fold.open > h2.picto-head::before, html.t-minimal .fold.open > h3.picto-head::before { color: var(--accent); }
   html.t-minimal.dark .fold > h2.picto-head, html.t-minimal.dark .fold > h3.picto-head { color: #9CA3AF; }
   html.t-minimal.dark .fold > h2.picto-head::before, html.t-minimal.dark .fold > h3.picto-head::before { color: #6b7280; }
-  html.t-minimal.dark .fold.open > h2.picto-head, html.t-minimal.dark .fold.open > h3.picto-head { color: #F5F5F5; box-shadow: inset 0 -2px 0 var(--accent-lt); padding-bottom: 5px; }
+  html.t-minimal.dark .fold.open > h2.picto-head, html.t-minimal.dark .fold.open > h3.picto-head { color: #F5F5F5; padding-bottom: 5px; } /* v0.3.22 */
   html.t-minimal.dark .fold.open > h2.picto-head::before, html.t-minimal.dark .fold.open > h3.picto-head::before { color: var(--accent); }
   /* v0.3.19 : soulignement des titres ## limité à 70 % de la largeur (choix maquette finitions) */
   html.t-minimal .fold.open > h2.picto-head, html.t-minimal .fold.open > h3.picto-head {
@@ -610,8 +610,8 @@
     box-shadow: inset 0 -2px 0 var(--accent); padding: 1px 1px 3px; border-radius: 0; }
   html.dark .tagchip.tagcat { color: #EDEDED; box-shadow: inset 0 -2px 0 var(--accent-lt); }
   /* v0.3.4 : titres ## ouverts = soulignement TOUJOURS visible (jour et nuit), tiret et chevron dans la couleur du theme */
-  html.t-minimal:not(.dark):not(.glass) .fold.open > h2.picto-head, html.t-minimal:not(.dark):not(.glass) .fold.open > h3.picto-head { box-shadow: inset 0 -3px 0 var(--accent); padding-bottom: 5px; }
-  html.t-minimal.dark .fold.open > h2.picto-head, html.t-minimal.dark .fold.open > h3.picto-head { box-shadow: inset 0 -3px 0 var(--accent-lt); padding-bottom: 5px; }
+  html.t-minimal:not(.dark):not(.glass) .fold.open > h2.picto-head, html.t-minimal:not(.dark):not(.glass) .fold.open > h3.picto-head { box-shadow: none; background-color: var(--bg); background-image: linear-gradient(var(--accent), var(--accent)); background-repeat: no-repeat; background-size: 70% 2px; background-position: left bottom; padding-bottom: 5px; } /* v0.3.22 : soulignement toujours visible, a 70 % */
+  html.t-minimal.dark .fold.open > h2.picto-head, html.t-minimal.dark .fold.open > h3.picto-head { box-shadow: none; background-color: var(--bg); background-image: linear-gradient(var(--accent-lt), var(--accent-lt)); background-repeat: no-repeat; background-size: 70% 2px; background-position: left bottom; padding-bottom: 5px; } /* v0.3.22 : nuit, 70 % */
   html.t-minimal:not(.dark):not(.glass) .fold.open > h2.picto-head::before, html.t-minimal:not(.dark):not(.glass) .fold.open > h3.picto-head::before { color: var(--accent); }
   html.t-minimal.dark .fold.open > h2.picto-head::before, html.t-minimal.dark .fold.open > h3.picto-head::before { color: var(--accent-lt); }
   html.t-minimal:not(.dark):not(.glass) .fold > .picto-head::after { color: var(--accent); opacity: .75; }
@@ -651,7 +651,7 @@
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.3.21 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.3.22 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -661,7 +661,7 @@
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.3.21"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.3.22"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v1", favtop: "hop.favtop.v1" };
 
