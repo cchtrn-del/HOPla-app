@@ -146,13 +146,7 @@
   .picto-head svg.zpicto { width: 21px; height: 21px; flex: 0 0 auto; display: block; }
   .fold-body { display: none; }
   .fold.open > .fold-body { display: block; }
-  .fold > .picto-head { cursor: pointer; position: relative; padding-right: 32px; }
-  .fold > .picto-head::after {
-    content: "›"; position: absolute; right: 12px; top: 50%;
-    transform: translateY(-50%); font-size: 22px; color: #9CA3AF;
-    opacity: 1; transition: transform .18s, color .18s; line-height: 1;
-  }
-  .fold.open > .picto-head::after { transform: translateY(-50%) rotate(90deg); color: var(--accent); }
+  .fold > .picto-head { cursor: pointer; position: relative; } /* v0.3.25 : chevron de bord droit retire — la fleche est a gauche */
   /* v0.2.10 C1 : section pliable fermee = texte gris + tiret gris ; ouverte = noir, tiret et filet accent (comme les onglets actifs) */
   html.t-minimal .fold > h2.picto-head, html.t-minimal .fold > h3.picto-head { color: #374151; }
   html.t-minimal .fold > h2.picto-head::before, html.t-minimal .fold > h3.picto-head::before { color: #9CA3AF; }
@@ -162,16 +156,23 @@
   html.t-minimal.dark .fold > h2.picto-head::before, html.t-minimal.dark .fold > h3.picto-head::before { color: #6b7280; }
   html.t-minimal.dark .fold.open > h2.picto-head, html.t-minimal.dark .fold.open > h3.picto-head { color: #F5F5F5; padding-bottom: 5px; } /* v0.3.22 */
   html.t-minimal.dark .fold.open > h2.picto-head::before, html.t-minimal.dark .fold.open > h3.picto-head::before { color: var(--accent); }
+  /* v0.3.25 : fleche ouvrante a gauche de TOUS les titres ## pliables (remplace le tiret ; decision maquette hybride B/D) */
+  html.t-minimal .fold > h2.picto-head::before, html.t-minimal .fold > h3.picto-head::before {
+    content: "\203A"; font-size: 19px; font-weight: 800; line-height: 1;
+    display: inline-block; transform: rotate(0deg); transform-origin: 45% 55%;
+    transition: transform .18s ease; margin-right: 9px; vertical-align: -1.5px;
+  }
+  html.t-minimal .fold.open > h2.picto-head::before, html.t-minimal .fold.open > h3.picto-head::before { transform: rotate(90deg); }
   /* v0.3.19 : soulignement des titres ## limité à 70 % de la largeur (choix maquette finitions) */
   html.t-minimal .fold.open > h2.picto-head, html.t-minimal .fold.open > h3.picto-head {
     box-shadow: none;
     background-image: linear-gradient(var(--accent), var(--accent));
-    background-repeat: no-repeat; background-size: 70% 2px; background-position: left bottom;
+    background-repeat: no-repeat; background-size: 95% 2px; background-position: left bottom;
   }
   html.t-minimal.dark .fold.open > h2.picto-head, html.t-minimal.dark .fold.open > h3.picto-head {
     box-shadow: none;
     background-image: linear-gradient(var(--accent-lt), var(--accent-lt));
-    background-repeat: no-repeat; background-size: 70% 2px; background-position: left bottom;
+    background-repeat: no-repeat; background-size: 95% 2px; background-position: left bottom;
   }
   /* v0.3.19 : espace accru entre le titre ## et le début de son texte (choix maquette) */
   html.t-minimal .fold > h2.picto-head, html.t-minimal .fold > h3.picto-head { margin-bottom: 16px; } /* v0.3.20 : espace retenu a 16 px */
@@ -438,6 +439,29 @@
   /* v0.2.7 Minimal : secteurs et lettres typographiques (option A), plus de pastilles */
   html.t-minimal:not(.dark):not(.glass) .gl-sector { background: var(--bg); color: #374151; border-bottom: 1px solid #F0F0EE; } /* v0.3.15 : texte gris ferme (variante C) */
   html.t-minimal.dark .gl-sector { background: var(--bg); color: #9CA3AF; border-bottom: 1px solid #232323; }
+  /* v0.3.25 : sommaire des fiches guidelines — B : encadre en tete (petits ecrans) ; D : lateral fixe (>= 900 px) */
+  .gltoc { border: 1px solid var(--border); border-radius: 12px; padding: 4px 0; margin: 10px 0 6px; }
+  .gltoc a { display: flex; gap: 10px; padding: 7px 14px; font-size: 13px; color: inherit; text-decoration: none; border-bottom: 1px solid #F1F1EE; align-items: baseline; }
+  .gltoc a:last-child { border-bottom: none; }
+  .gltoc a:hover { background: var(--accent-soft); }
+  .gltoc .tnum { min-width: 17px; color: var(--accent); font-weight: 700; font-size: 11.5px; }
+  html.dark .gltoc { border-color: #2A2A2A; }
+  html.dark .gltoc a { border-bottom-color: #232323; color: #EDEDED; }
+  html.dark .gltoc .tnum { color: var(--accent-lt); }
+  .glfold > .fold-body { padding-left: 18px; } /* v0.3.25 : corps indente sous la fleche */
+  @media (min-width: 900px) {
+    /* v0.3.25 : mode D — sommaire lateral fixe + lecture continue (plus d'accordeon, plus de fleche) */
+    .gl-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; }
+    .gl-layout .gltoc { position: sticky; top: 10px; border: none; border-left: 2px solid var(--accent-soft); border-radius: 0; padding: 0 0 0 14px; margin: 0; }
+    .gl-layout .gltoc a { padding: 5px 0; border-bottom: none; font-size: 12.5px; color: #374151; }
+    .gl-layout .gltoc a:hover { background: none; color: var(--accent); }
+    .gl-layout .gltoc a.on { color: var(--accent); font-weight: 600; }
+    html.dark .gl-layout .gltoc a { color: #9CA3AF; }
+    .gl-layout .fold > .fold-body { display: block !important; }
+    .gl-layout .fold > .picto-head { cursor: default; }
+    .gl-layout .fold > .picto-head::before { display: none; }
+    .gl-layout .glfold > .fold-body { padding-left: 0; }
+  }
   html.t-minimal .anb { background: none; color: #6b7280; font-weight: 800; }
   html.t-minimal .anb.on { background: none; color: var(--accent); font-weight: 800; box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
   html.t-minimal.dark .anb { background: none; color: #9CA3AF; font-weight: 800; }
@@ -502,9 +526,14 @@
   .prudence-note { font-style: italic; font-size: 11.5px; color: var(--muted); background: none; border: none; padding: 0; margin: 16px 2px 2px; } /* v0.3.18 : phrase de prudence discrete */
   @media print {
     .topbar, .back, .actions, footer, .fiche-actions { display: none !important; }
+    #zenobe-export-menu { display: none !important; } /* v0.3.23 : ceinture de securite */
     body { background: #fff; }
     .card { border: none; box-shadow: none; padding: 0; }
     main { max-width: 100%; padding: 0; }
+    /* v0.3.23 : edition d'un vrai document — pas de coupure de ligne de tableau, pas de titre orphelin en bas de page */
+    tr { break-inside: avoid; }
+    h1, h2, h3, h4, .picto-head { break-after: avoid; }
+    table { break-inside: auto; }
   }
 
 /* --- Annuaire (v0.5.10) --- */
@@ -593,13 +622,13 @@
     box-shadow: none !important;
     background-color: var(--bg);
     background-image: linear-gradient(var(--accent), var(--accent)) !important;
-    background-repeat: no-repeat; background-size: 70% 2px; background-position: left bottom;
+    background-repeat: no-repeat; background-size: 95% 2px; background-position: left bottom;
   }
   html.t-minimal.dark .gl-group.fold.open > .gl-sector {
     box-shadow: none !important;
     background-color: var(--bg);
     background-image: linear-gradient(var(--accent-lt), var(--accent-lt)) !important;
-    background-repeat: no-repeat; background-size: 70% 2px; background-position: left bottom;
+    background-repeat: no-repeat; background-size: 95% 2px; background-position: left bottom;
   } /* v0.3.6 : compacité */
   html.dark .gl-sector { background: var(--bg); color: var(--accent-lt); }
   .gl-count { font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 2px; } /* v0.3.17 : colle le compteur au titre */
@@ -610,14 +639,10 @@
     box-shadow: inset 0 -2px 0 var(--accent); padding: 1px 1px 3px; border-radius: 0; }
   html.dark .tagchip.tagcat { color: #EDEDED; box-shadow: inset 0 -2px 0 var(--accent-lt); }
   /* v0.3.4 : titres ## ouverts = soulignement TOUJOURS visible (jour et nuit), tiret et chevron dans la couleur du theme */
-  html.t-minimal:not(.dark):not(.glass) .fold.open > h2.picto-head, html.t-minimal:not(.dark):not(.glass) .fold.open > h3.picto-head { box-shadow: none; background-color: var(--bg); background-image: linear-gradient(var(--accent), var(--accent)); background-repeat: no-repeat; background-size: 70% 2px; background-position: left bottom; padding-bottom: 5px; } /* v0.3.22 : soulignement toujours visible, a 70 % */
-  html.t-minimal.dark .fold.open > h2.picto-head, html.t-minimal.dark .fold.open > h3.picto-head { box-shadow: none; background-color: var(--bg); background-image: linear-gradient(var(--accent-lt), var(--accent-lt)); background-repeat: no-repeat; background-size: 70% 2px; background-position: left bottom; padding-bottom: 5px; } /* v0.3.22 : nuit, 70 % */
+  html.t-minimal:not(.dark):not(.glass) .fold.open > h2.picto-head, html.t-minimal:not(.dark):not(.glass) .fold.open > h3.picto-head { box-shadow: none; background-color: var(--bg); background-image: linear-gradient(var(--accent), var(--accent)); background-repeat: no-repeat; background-size: 95% 2px; background-position: left bottom; padding-bottom: 5px; } /* v0.3.22 : soulignement toujours visible, a 70 % */
+  html.t-minimal.dark .fold.open > h2.picto-head, html.t-minimal.dark .fold.open > h3.picto-head { box-shadow: none; background-color: var(--bg); background-image: linear-gradient(var(--accent-lt), var(--accent-lt)); background-repeat: no-repeat; background-size: 95% 2px; background-position: left bottom; padding-bottom: 5px; } /* v0.3.22 : nuit, 70 % */
   html.t-minimal:not(.dark):not(.glass) .fold.open > h2.picto-head::before, html.t-minimal:not(.dark):not(.glass) .fold.open > h3.picto-head::before { color: var(--accent); }
   html.t-minimal.dark .fold.open > h2.picto-head::before, html.t-minimal.dark .fold.open > h3.picto-head::before { color: var(--accent-lt); }
-  html.t-minimal:not(.dark):not(.glass) .fold > .picto-head::after { color: var(--accent); opacity: .75; }
-  html.t-minimal:not(.dark):not(.glass) .fold.open > .picto-head::after { color: var(--accent); opacity: 1; }
-  html.t-minimal.dark .fold > .picto-head::after { color: var(--accent-lt); opacity: .75; }
-  html.t-minimal.dark .fold.open > .picto-head::after { color: var(--accent-lt); opacity: 1; }
 </style>
 </head>
 <body>
@@ -651,7 +676,7 @@
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.3.22 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.3.25 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -661,7 +686,7 @@
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.3.22"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.3.25"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v1", favtop: "hop.favtop.v1" };
 
@@ -705,10 +730,11 @@ var glCur = null; /* slug de la guideline affichée (v0.4.4) */
 var glFavs = loadLs(LS.glfav, []);
 var glRecents = loadLs(LS.glrec, []);
 var glFolder = loadLs(LS.glfolder, "");
+var glViewFolder = ""; /* v0.3.24 : dossier de la guideline affichee (prioritaire sur glFolder) */
 function persistGuides() {
   saveLs(LS.gl, guides.map(function (g) { var c = {}; for (var k in g) c[k] = g[k]; c.html = ""; c.text = ""; return c; }));
 }
-function importGuide(filename, md) {
+function importGuide(filename, md, folder) { /* v0.3.24 : folder = dossier GitHub du .md, pour resoudre les images relatives */
   var parts = splitFiche(md);
   var fm = parts.fm, body = parts.body;
   var title = fm.titre || fm.title;
@@ -717,7 +743,7 @@ function importGuide(filename, md) {
   if ((!fm.titre && !fm.title) && h1 && typeof h1[1] === "string") title = h1[1].trim();
   var tags = Array.isArray(fm.tags) ? fm.tags.slice() : [];
   var g = {
-    slug: slugify(title), title: title, filename: filename,
+    slug: slugify(title), title: title, filename: filename, folder: folder || "",
     tags: tags, author: fm.author || "", created: fm.created || "", updated: fm.updated || "",
     md: body, html: mdToHtml(body, true), text: norm(title + " " + tags.join(" ") + " " + body)
   };
@@ -1513,7 +1539,7 @@ async function syncGitHub(logFn, silent) {
       var kinds = docKinds(fm);
       var isDoc = kinds.indexOf("scores") >= 0 || kinds.indexOf("labo") >= 0 ||
         nTg.some(function (t) { return t.indexOf("norme") >= 0; });
-      if (isGl) { importGuide(name, md); okG++; shaRemember(tree, p); }
+      if (isGl) { importGuide(name, md, p.split("/").slice(0, -1).join("/")); okG++; shaRemember(tree, p); } /* v0.3.24 : dossier passe a importGuide */
       else if (isMed) {
         if (prefix && p.indexOf(prefix) !== 0) { ignored++; logFn("\u21b7 " + name + " : m\u00e9dicament hors du filtre dossier"); }
         else { importMd(name, md); okM++; shaRemember(tree, p); }
@@ -2418,6 +2444,7 @@ function renderGuideView(slug) {
   var view = document.getElementById("view");
   var g = guides.find(function (x) { return x.slug === slug; });
   if (g) glCur = g.slug;
+  glViewFolder = (g && g.folder) || glFolder || ""; /* v0.3.24 */
   if (!g) { view.innerHTML = '<div class="empty">Fiche guideline introuvable. <a href="#/guidelines">Retour</a></div>'; return; }
   glRecents = [g.slug].concat(glRecents.filter(function (x) { return x !== g.slug; })).slice(0, 6);
   saveLs(LS.glrec, glRecents);
@@ -2447,13 +2474,55 @@ function renderGuideView(slug) {
   /* v0.3.18 : le titre n'apparaît qu'une fois — tout h1 de tête est retiré,
      le titre légitime étant déjà affiché dans l'en-tête de fiche (comme les fiches médicaments) */
   gHtml = gHtml.replace(/^\s*<h1[^>]*>[\s\S]*?<\/h1>/, "");
-  html += foldSections(gHtml);
-  html += '<div class="prudence-note">Les recommandations pratiques doivent tenir compte du contexte clinique et doivent intégrer les protocoles locaux.</div>';
+  /* v0.3.25 : sommaire des rubriques + layout B (smartphone : accordeon) / D (>= 900 px : lateral + lecture continue, gere en CSS) */
+  var glToc = glBuildToc(gHtml);
+  var glBody = foldSections(gHtml).replace(/class="fold/g, 'class="fold glfold'); /* corps indente sous la fleche */
+  if (glToc) html += '<div class="gl-layout"><nav class="gltoc">' + glToc + '</nav><div class="gl-body">' + glBody + "</div></div>";
+  else html += glBody;
+  html += '<div class="prudence-note">Ces recommandations pratiques doivent tenir compte du contexte clinique et intégrer les protocoles locaux.</div>';
   html += "</div>";
   view.innerHTML = html;
   glLinkFiches(g);
   glHydrateImages();
+  glTocSync(); /* v0.3.25 : rubrique active du sommaire */
 }
+function glBuildToc(html) { /* v0.3.25 : sommaire = tous les titres ## de la fiche (numerotes) */
+  var re = /<h2 class="picto-head" id="(fh-\d+)">[\s\S]*?<span>([\s\S]*?)<\/span><\/h2>/g;
+  var items = [], m;
+  while ((m = re.exec(html)) !== null) items.push({ id: m[1], title: m[2].replace(/<[^>]+>/g, "").trim() });
+  if (items.length < 2) return "";
+  return items.map(function (it, i) {
+    return '<a href="#' + it.id + '" data-glt="' + it.id + '"><span class="tnum">' + (i + 1) + "</span>" + esc(it.title) + "</a>";
+  }).join("");
+}
+function glTocSync() { /* v0.3.25 : rubrique active du sommaire (suivi du defilement) */
+  var layout = document.querySelector(".gl-layout");
+  if (!layout) return;
+  var links = layout.querySelectorAll(".gltoc a[data-glt]");
+  if (!links.length) return;
+  var ref = window.scrollY + 90, cur = 0;
+  for (var i = 0; i < links.length; i++) {
+    var el = document.getElementById(links[i].getAttribute("data-glt"));
+    if (el && el.getBoundingClientRect().top + window.scrollY <= ref) cur = i;
+  }
+  for (var j = 0; j < links.length; j++) links[j].classList[j === cur ? "add" : "remove"]("on");
+}
+var glTocTick = false;
+window.addEventListener("scroll", function () { /* v0.3.25 : scrollspy legerement differe */
+  if (glTocTick) return;
+  glTocTick = true;
+  setTimeout(function () { glTocTick = false; glTocSync(); }, 120);
+}, { passive: true });
+document.addEventListener("click", function (e) { /* v0.3.25 : clic sommaire = ouvrir la section (mode B) + defiler */
+  var a = e.target && e.target.closest ? e.target.closest(".gltoc a[data-glt]") : null;
+  if (!a) return;
+  e.preventDefault();
+  var el = document.getElementById(a.getAttribute("data-glt"));
+  if (!el) return;
+  var fold = el.closest ? el.closest(".fold") : null;
+  if (fold) fold.classList.add("open");
+  setTimeout(function () { try { el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (err) {} }, 30);
+});
 function glLinkKey(x, nk) {
   return normKey(x.slug) === nk || normKey(x.title) === nk ||
     normKey(String(x.filename || "").split("/").pop().replace(/\.md$/i, "")) === nk ||
@@ -2487,14 +2556,35 @@ function glLinkFiches(g) {
   });
 }
 function glHydrateImages() {
+  /* v0.3.24 : les images relatives sont resolues par rapport au dossier de la guideline
+     affichee (glViewFolder, mémorisé à la synchro), avec repli cache local (sync Obsidian)
+     puis chemin nu du dépôt. Avant, seul glFolder (jamais défini dans HOPLa) était utilisé :
+     assets/x.jpeg était cherché à la racine du dépôt -> images invisibles. */
   var imgs = document.querySelectorAll("#view img[data-glsrc]") || [];
   Array.prototype.forEach.call(imgs, function (im) {
     var p = im.getAttribute("data-glsrc");
     if (!p) return;
-    var url = /^https?:/i.test(p) ? p : null;
-    var preq = url ? fetch(url) : ghFetch((glFolder ? glFolder + "/" : "") + p);
-    preq
-      .then(function (r) { return r && r.ok ? r.blob() : null; })
+    if (/^https?:/i.test(p)) {
+      fetch(p)
+        .then(function (r) { return r && r.ok ? r.blob() : null; })
+        .then(function (b) { if (b) { im.src = URL.createObjectURL(b); } im.removeAttribute("data-glsrc"); })
+        .catch(function () { im.removeAttribute("data-glsrc"); });
+      return;
+    }
+    binLookup(p)
+      .then(function (c) {
+        if (c) { im.src = URL.createObjectURL(c.blob); im.removeAttribute("data-glsrc"); return null; }
+        var cands = [];
+        var base = glViewFolder || glFolder;
+        if (base && p.indexOf("/") !== 0) cands.push(base.replace(/\/+$/, "") + "/" + p);
+        cands.push(p.replace(/^\/+/, ""));
+        return (function tryNext(k) {
+          if (k >= cands.length) return null;
+          return ghFetch(cands[k])
+            .then(function (r) { if (r && r.ok) return r.blob(); return tryNext(k + 1); })
+            .catch(function () { return tryNext(k + 1); });
+        })(0);
+      })
       .then(function (b) { if (b) { im.src = URL.createObjectURL(b); } im.removeAttribute("data-glsrc"); })
       .catch(function () { im.removeAttribute("data-glsrc"); });
   });
@@ -2879,6 +2969,24 @@ function zenobePdfBytes(title, md, meta) {
   var tg = (meta.tags || []).slice(0, 6).join("  |  ");
   if (tg) txtOp(M, yTop - 86, 9, false, "0.45 g", pdfLatin(tg));
   y = yTop - 96;
+  if (meta.plan) { /* v0.3.25 : plan de la fiche en tete (facon B), sections ## numerotees */
+    var secs = [];
+    String(md || "").split(/\r?\n/).forEach(function (ln) {
+      var hm = /^##\s+(.+)$/.exec(ln.trim());
+      if (hm) secs.push(String(hm[1]).replace(/[*_]/g, "").trim());
+    });
+    if (secs.length > 1) {
+      var lead = 12, pad2 = 9, boxH = secs.length * lead + pad2 * 2;
+      if (y - boxH < M + 40) closePage();
+      ops.push("0.85 G 0.7 w " + n2(M) + " " + n2(y - boxH) + " " + n2(W - 2 * M) + " " + n2(boxH) + " re S");
+      var py = y - pad2;
+      for (var si = 0; si < secs.length; si++) {
+        py -= lead;
+        txtOp(M + 12, py + 2.5, 9.5, false, "0.25 g", pdfLatin((si + 1) + "  " + secs[si]));
+      }
+      y -= boxH + 12;
+    }
+  }
   function drawTable(rows) {
     var sz = 9, pad = 7, lead = 11.5, avail = W - 2 * M;
     var ncols = 0;
@@ -2938,7 +3046,7 @@ function zenobePdfBytes(title, md, meta) {
       drawRow(r);
     }
   }
-  var bi = 0;
+  var bi = 0, h2n = 0; /* v0.3.25 : h2n numerote les sections quand le plan est affiche */
   while (bi < blocks.length) {
     var blk = blocks[bi];
     if (blk.tbl) {
@@ -2949,6 +3057,7 @@ function zenobePdfBytes(title, md, meta) {
       continue;
     }
     var txt = pdfLatin(mdInlineTxt(blk.t));
+    if (meta.plan && blk.h === 2) { h2n++; txt = h2n + " \u00b7 " + txt; } /* v0.3.25 : numerotation coherente avec le plan */
     if (!txt.trim()) { bi++; continue; }
     var st = styleOf(blk.h);
     var maxChars = Math.floor((W - 2 * M) / (st.sz * 0.52));
@@ -2997,6 +3106,11 @@ function zenobePdfBytes(title, md, meta) {
 }
 
 function sharePdf(title, md, filename, meta) {
+  /* v0.3.23 : si le contenu commence par un h1 identique au titre, on ne l'affiche qu'une fois */
+  try {
+    var mh = /^\s*#\s+(.+?)\s*$/m.exec(md || "");
+    if (mh && normKey(mh[1]) === normKey(title || "")) md = md.replace(/^\s*#[^\n]*\n?/, "");
+  } catch (e) {}
   try {
     var u8 = zenobePdfBytes(title, md, meta);
     var blob = new Blob([u8], { type: "application/pdf" });
@@ -3044,7 +3158,7 @@ function exportFiche(ev, slug) {
     b.className = "btn";
     b.style.cssText = "text-align:left;justify-content:flex-start;border:none;background:transparent;width:100%";
     b.textContent = label;
-    b.onclick = function () { fn(); if (div.parentNode) div.remove(); };
+    b.onclick = function () { if (div.parentNode) div.remove(); fn(); }; /* v0.3.23 : menu retire AVANT l'action — sinon il reste dans la page imprimee (window.print bloque) */
     div.appendChild(b);
   }
   item("📧 Partager par e-mail (fiche complète)", function () {
@@ -3102,7 +3216,7 @@ function exportGuide(ev, slug) {
     b.className = "btn";
     b.style.cssText = "text-align:left;justify-content:flex-start;border:none;background:transparent;width:100%";
     b.textContent = label;
-    b.onclick = function () { fn(); if (div.parentNode) div.remove(); };
+    b.onclick = function () { if (div.parentNode) div.remove(); fn(); }; /* v0.3.23 : menu retire AVANT l'action — sinon il reste dans la page imprimee (window.print bloque) */
     div.appendChild(b);
   }
   item("📧 Partager par e-mail (fiche complète)", function () {
@@ -3117,7 +3231,7 @@ function exportGuide(ev, slug) {
     }
     window.location.href = href;
   });
-  item("📤 Partager / PDF", function () { sharePdf(g.title, g.md || ("# " + g.title), (g.slug || "guideline") + ".pdf", { sub: "Recommandation de pratique", author: g.author, created: g.created, updated: g.updated, tags: g.tags, pro: true }); });
+  item("📤 Partager / PDF", function () { sharePdf(g.title, g.md || ("# " + g.title), (g.slug || "guideline") + ".pdf", { sub: "Recommandation de pratique", author: g.author, created: g.created, updated: g.updated, tags: g.tags, pro: true, plan: true }); /* v0.3.25 : plan en tete */ });
   item("🖨️ Imprimer / PDF", function () { zenobePrint(); });
   item("📋 Copier la fiche (Markdown)", function () {
     var md = g.md || ("# " + g.title);
