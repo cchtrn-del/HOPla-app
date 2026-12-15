@@ -460,9 +460,9 @@
     .gl-layout .gltoc a:hover { background: none; color: var(--accent); }
     .gl-layout .gltoc a.on { color: var(--accent); font-weight: 600; }
     html.dark .gl-layout .gltoc a { color: #9CA3AF; }
-    .gl-layout .fold > .fold-body { display: block !important; }
-    .gl-layout .fold > .picto-head { cursor: default; }
-    .gl-layout .fold > .picto-head::before { display: none; }
+    /* v0.3.28 : plus de forçage CSS — en grand écran les sections sont ouvertes PAR DÉFAUT via la
+       classe .open (glWideSync) : flèche vers le bas + soulignement accent, et un clic sur le
+       titre referme le paragraphe. Le style du titre suit toujours l'état d'ouverture. */
     .gl-layout .glfold > .fold-body { padding-left: 0; }
   }
   html.t-minimal .anb { background: none; color: #6b7280; font-weight: 800; }
@@ -560,11 +560,8 @@
   html.dark .gl-chip { background: #1C1C1C; border-color: #2A2A2A; color: #EDEDED; }
   html.dark .gl-chip.on { color: var(--accent-lt); border-color: var(--accent-lt); }
   /* v0.3 : secteurs pliables */
-  .gl-group.fold > .gl-sector { cursor: pointer; position: relative; top: auto; padding-right: 34px; } /* v0.3.14 : top neutralise */
-  .gl-group.fold > .gl-sector::after { content: "\203a"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%) rotate(90deg); font-size: 20px; color: var(--accent); opacity: 1; line-height: 1; transition: transform .18s, color .18s, opacity .18s; }
-  .gl-group.fold:not(.open) > .gl-sector::after { transform: translateY(-50%); opacity: .75; } /* v0.3.15 : chevron corail discret fermé, plein ouvert */
+  .gl-group.fold > .gl-sector { cursor: pointer; position: relative; top: auto; } /* v0.3.14 : top neutralise ; v0.3.28 : chevron de bord droit retiré, la flèche est à gauche */
   .gl-group.fold.open > .fold-body { padding-bottom: 20px; } /* v0.3.19 : espace de rupture sous la liste de fiches d'une catégorie ouverte */
-  html.dark .gl-group.fold > .gl-sector::after { color: var(--accent-lt); }
   /* v0.3 : surlignage des termes de recherche */
   mark { background: var(--accent-soft); color: inherit; padding: 0 1px; border-radius: 3px; }
   html.dark mark { background: #3A3A3A; color: #F5F5F5; }
@@ -612,9 +609,9 @@
     background: var(--bg); color: #374151; font-size: 15px; font-weight: 600;
     padding: 9px 34px 9px 8px; letter-spacing: 0; text-transform: none;
     border-bottom: 1px solid var(--border); cursor: pointer; }
-  .gl-sector::before { content: "\2014"; color: var(--accent); opacity: .75; font-weight: 800; margin-right: 8px; flex: 0 0 auto; }
+  .gl-sector::before { content: "\203A"; color: var(--accent); opacity: .75; font-weight: 800; font-size: 17px; margin-right: 9px; flex: 0 0 auto; display: inline-block; transform: rotate(0deg); transform-origin: 45% 55%; transition: transform .18s ease, opacity .18s ease; } /* v0.3.28 : flèche ouvrante à la place du tiret */
   .gl-group.fold.open > .gl-sector { color: #111827; font-weight: 800; box-shadow: inset 0 -2px 0 var(--accent); padding-bottom: 7px; }
-  .gl-group.fold.open > .gl-sector::before { opacity: 1; }
+  .gl-group.fold.open > .gl-sector::before { opacity: 1; transform: rotate(90deg); } /* v0.3.28 */
   html.dark .gl-sector { background: var(--bg); color: #9CA3AF; }
   html.dark .gl-sector::before { color: var(--accent-lt); }
   html.dark .gl-group.fold.open > .gl-sector { color: #EDEDED; box-shadow: inset 0 -2px 0 var(--accent-lt); }
@@ -679,7 +676,7 @@
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.3.27 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.3.28 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -689,7 +686,7 @@
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.3.27"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.3.28"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v1", favtop: "hop.favtop.v1" };
 
@@ -1476,6 +1473,35 @@ async function ghListDirViaContents(dir, branch, logFn) {
   }
   return out;
 }
+async function ghListRepoAll(dir, branch, logFn, depth) {
+  /* v0.3.28 : listage RECURSIF complet du dépôt via l'API contents. L'ancien repli ne listait que le
+     dossier configuré (médicaments) : quand l'arbre git/trees est tronqué (dépôt volumineux), les
+     guidelines situées ailleurs n'étaient jamais récupérées -> fiches perdues après effacement du
+     cache. On parcourt maintenant tous les dossiers (profondeur 6 max ; .obsidian/.git exclus). */
+  var out = [], page = 1;
+  if ((depth || 0) > 6) return out;
+  while (page <= 30) {
+    var u = "https://api.github.com/repos/" + encodeURIComponent(cfg.user || "") + "/" + encodeURIComponent(cfg.repo || "") +
+      "/contents/" + (dir ? dir.split("/").map(encodeURIComponent).join("/") + "/" : "") +
+      "?ref=" + encodeURIComponent(branch || cfg.branch || "main") + "&per_page=100&page=" + page;
+    var rr;
+    try { rr = await fetchTimeout(u, { headers: ghHeaders(true) }); }
+    catch (e) { if (logFn) logFn("Listage direct interrompu (réseau)."); break; }
+    if (!rr.ok) { if (logFn) logFn("Listage direct impossible (" + (dir || "racine") + ", erreur " + rr.status + ")."); break; }
+    var arr = await rr.json();
+    if (!Array.isArray(arr)) { if (arr && arr.path) out.push({ path: arr.path, type: "blob", sha: arr.sha }); break; }
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i].type === "dir") {
+        if (/(^|\/)(\.obsidian|\.git)(\/|$)/.test(arr[i].path)) continue;
+        var sub = await ghListRepoAll(arr[i].path, branch, logFn, (depth || 0) + 1);
+        out = out.concat(sub);
+      } else out.push({ path: arr[i].path, type: "blob", sha: arr[i].sha }); /* v0.3.28 : contents dit "file", l'arbre dit "blob" — on normalise en "blob" */
+    }
+    if (arr.length < 100) break;
+    page++;
+  }
+  return out;
+}
 async function syncGitHub(logFn, silent) {
   var user = (cfg.user || "").trim(), repo = (cfg.repo || "").trim();
   var branch = (cfg.branch || "main").trim(), folder = (cfg.folder || "").trim();
@@ -1502,8 +1528,9 @@ async function syncGitHub(logFn, silent) {
   /* v0.2.10 : GitHub tronque silencieusement l'arbre recursive des gros depots (reponse "truncated")
      -> l'app ne voyait qu'une partie des fiches (ex. seulement les "A"). Repli : listage direct du dossier. */
   if (j.truncated) {
-    logFn("Depot trop volumineux pour l'arbre GitHub (reponse tronquee) - listage direct du dossier en cours...");
-    tree = await ghListDirViaContents(folder, branch, logFn);
+    logFn("Depot trop volumineux pour l'arbre GitHub (reponse tronquee) - listage recursif complet du depot en cours (v0.3.28)...");
+    tree = await ghListRepoAll("", branch, logFn);
+    logFn("Listage recursif : " + tree.length + " entree(s) trouvee(s) dans le depot.");
   }
   /* v0.3.16 : tri par TAGS (les dossiers ne sont qu'une organisation Obsidian).
      Un seul passage sur TOUS les .md du d\u00e9p\u00f4t ; chaque fichier est lu une fois et
@@ -2497,7 +2524,28 @@ function renderGuideView(slug) {
   glLinkFiches(g);
   glHydrateImages();
   glTocSync(); /* v0.3.25 : rubrique active du sommaire */
+  glWideSync(); /* v0.3.28 : grand écran = tout ouvert (fermable) ; petit écran = QuickNote seul */
 }
+var glWideMode = ((typeof window !== "undefined" && window.innerWidth) || 0) >= 900; /* v0.3.28 */
+function glFoldDefaultOpen(fold) { /* v0.3.28 : sections ouvertes par défaut en mode B */
+  var h = fold.querySelector(".picto-head");
+  var t = h ? normKey(h.textContent || "") : "";
+  return t.indexOf("quicknote") >= 0 || t.indexOf("carte de synthese") >= 0;
+}
+function glWideSync() { /* v0.3.28 : applique l'état d'ouverture selon la largeur d'écran */
+  glWideMode = ((typeof window !== "undefined" && window.innerWidth) || 0) >= 900;
+  var layout = document.querySelector(".gl-layout");
+  if (!layout) return;
+  var folds = layout.querySelectorAll(".fold");
+  for (var i = 0; i < folds.length; i++) {
+    var open = glWideMode ? true : glFoldDefaultOpen(folds[i]);
+    folds[i].classList[open ? "add" : "remove"]("open");
+  }
+}
+window.addEventListener("resize", function () { /* v0.3.28 : rotation / redimensionnement */
+  var w = ((typeof window !== "undefined" && window.innerWidth) || 0) >= 900;
+  if (w !== glWideMode) glWideSync();
+});
 function glBuildToc(html) { /* v0.3.25 : sommaire = tous les titres ## de la fiche (numerotes) */
   var re = /<h2 class="picto-head" id="(fh-\d+)">[\s\S]*?<span>([\s\S]*?)<\/span><\/h2>/g;
   var items = [], m;
