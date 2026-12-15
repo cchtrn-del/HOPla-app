@@ -156,13 +156,16 @@
   html.t-minimal.dark .fold > h2.picto-head::before, html.t-minimal.dark .fold > h3.picto-head::before { color: #6b7280; }
   html.t-minimal.dark .fold.open > h2.picto-head, html.t-minimal.dark .fold.open > h3.picto-head { color: #F5F5F5; padding-bottom: 5px; } /* v0.3.22 */
   html.t-minimal.dark .fold.open > h2.picto-head::before, html.t-minimal.dark .fold.open > h3.picto-head::before { color: var(--accent); }
-  /* v0.3.25 : fleche ouvrante a gauche de TOUS les titres ## pliables (remplace le tiret ; decision maquette hybride B/D) */
-  html.t-minimal .fold > h2.picto-head::before, html.t-minimal .fold > h3.picto-head::before {
+  /* v0.3.25 : fleche ouvrante a gauche de TOUS les titres ## pliables (remplace le tiret) */
+  /* v0.3.27 : specificite renforcee (0,4,2) jour / (0,3,2) nuit — les regles du tiret "4" (0,3,2) gagnaient avant */
+  html.t-minimal:not(.dark):not(.glass) .fold > h2.picto-head::before, html.t-minimal:not(.dark):not(.glass) .fold > h3.picto-head::before,
+  html.t-minimal.dark .fold > h2.picto-head::before, html.t-minimal.dark .fold > h3.picto-head::before {
     content: "\203A"; font-size: 19px; font-weight: 800; line-height: 1;
     display: inline-block; transform: rotate(0deg); transform-origin: 45% 55%;
     transition: transform .18s ease; margin-right: 9px; vertical-align: -1.5px;
   }
-  html.t-minimal .fold.open > h2.picto-head::before, html.t-minimal .fold.open > h3.picto-head::before { transform: rotate(90deg); }
+  html.t-minimal:not(.dark):not(.glass) .fold.open > h2.picto-head::before, html.t-minimal:not(.dark):not(.glass) .fold.open > h3.picto-head::before,
+  html.t-minimal.dark .fold.open > h2.picto-head::before, html.t-minimal.dark .fold.open > h3.picto-head::before { transform: rotate(90deg); }
   /* v0.3.19 : soulignement des titres ## limité à 70 % de la largeur (choix maquette finitions) */
   html.t-minimal .fold.open > h2.picto-head, html.t-minimal .fold.open > h3.picto-head {
     box-shadow: none;
@@ -676,7 +679,7 @@
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.3.25 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.3.27 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -686,7 +689,7 @@
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.3.25"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.3.27"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v1", favtop: "hop.favtop.v1" };
 
@@ -1521,7 +1524,16 @@ async function syncGitHub(logFn, silent) {
     var known = fiches.some(function (f) { return f.filename === name; }) ||
       guides.some(function (g) { return g.filename === name; }) ||
       !!(DOCS_CACHE.files && DOCS_CACHE.files[name]);
-    if (shaUnchanged(tree, p, known)) { skipped++; continue; }
+    if (shaUnchanged(tree, p, known)) {
+      /* v0.3.26 : fichier inchangé — on mémorise quand même son dossier sur la guideline
+         existante : les fiches synchronisées avant la v0.3.24 n'ont pas de dossier (g.folder)
+         et leurs images restaient introuvables (cherchées à la racine du dépôt). */
+      var dir9 = p.split("/").slice(0, -1).join("/");
+      for (var gi = 0; gi < guides.length; gi++) {
+        if (guides[gi].filename === name && !guides[gi].folder) { guides[gi].folder = dir9; persistGuides(); }
+      }
+      skipped++; continue;
+    }
     logFn("\u23f3 " + name);
     var rr;
     try { rr = await ghFetch(p, branch); }
@@ -2577,9 +2589,14 @@ function glHydrateImages() {
         var cands = [];
         var base = glViewFolder || glFolder;
         if (base && p.indexOf("/") !== 0) cands.push(base.replace(/\/+$/, "") + "/" + p);
+        if (base !== "Guidelines" && p.indexOf("guidelines/") !== 0)
+          cands.push("Guidelines/" + p.replace(/^\/+/, "")); /* v0.3.26 : repli convention HOPLa si dossier inconnu */
         cands.push(p.replace(/^\/+/, ""));
         return (function tryNext(k) {
-          if (k >= cands.length) return null;
+          if (k >= cands.length) { /* v0.3.27 : diagnostic — image introuvable apres tous les essais */
+            try { console.warn("HOPLa image introuvable : " + p + " (essais : " + cands.join(" ; ") + ")"); } catch (e3) {}
+            return null;
+          }
           return ghFetch(cands[k])
             .then(function (r) { if (r && r.ok) return r.blob(); return tryNext(k + 1); })
             .catch(function () { return tryNext(k + 1); });
