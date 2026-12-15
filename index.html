@@ -15,6 +15,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" /> <!-- v0.3.29 : Safari servait l'ancienne version d'index.html depuis son cache apres remplacement sur GitHub -->
 <meta name="theme-color" content="#1d4ed8" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%220%200%20512%20512%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20role%3D%22img%22%20aria-label%3D%22Logo%20HOPLa%22%3E%3Crect%20x%3D%2216%22%20y%3D%2216%22%20width%3D%22480%22%20height%3D%22480%22%20rx%3D%22108%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23E4E4E1%22%20stroke-width%3D%2210%22%2F%3E%3Ctext%20x%3D%22256%22%20y%3D%22285%22%20text-anchor%3D%22middle%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%22185%22%20font-weight%3D%22900%22%3E%3Ctspan%20fill%3D%22%23111827%22%20transform%3D%22rotate%28-5%20256%20285%29%22%3EH%3C%2Ftspan%3E%3Ctspan%20fill%3D%22%23FF5A3C%22%20font-size%3D%221.15em%22%3EO%3C%2Ftspan%3E%3Ctspan%20fill%3D%22%23111827%22%20transform%3D%22rotate%28-3%20256%20285%29%22%3EP%3C%2Ftspan%3E%3C%2Ftext%3E%3Ctext%20x%3D%22256%22%20y%3D%22410%22%20text-anchor%3D%22middle%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%22105%22%20font-weight%3D%22800%22%3E%3Ctspan%20fill%3D%22%23111827%22%20transform%3D%22rotate%283%20256%20410%29%22%3ELa%3C%2Ftspan%3E%3Ctspan%20fill%3D%22%23111827%22%20transform%3D%22rotate%289%20256%20410%29%22%3E%20%21%3C%2Ftspan%3E%3C%2Ftext%3E%3C%2Fsvg%3E"/>
 <link rel="apple-touch-icon" href="hopla-icon.png"/>
@@ -676,7 +677,7 @@
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.3.28 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.3.29 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -686,7 +687,7 @@
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.3.28"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.3.29"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v1", favtop: "hop.favtop.v1" };
 
@@ -2546,6 +2547,8 @@ window.addEventListener("resize", function () { /* v0.3.28 : rotation / redimens
   var w = ((typeof window !== "undefined" && window.innerWidth) || 0) >= 900;
   if (w !== glWideMode) glWideSync();
 });
+try { window.addEventListener("load", function () { setTimeout(glWideSync, 150); }); } catch (e) {} /* v0.3.29 : largeur fiable après chargement complet */
+try { window.addEventListener("orientationchange", function () { setTimeout(glWideSync, 300); }); } catch (e) {} /* v0.3.29 : rotation iOS */
 function glBuildToc(html) { /* v0.3.25 : sommaire = tous les titres ## de la fiche (numerotes) */
   var re = /<h2 class="picto-head" id="(fh-\d+)">[\s\S]*?<span>([\s\S]*?)<\/span><\/h2>/g;
   var items = [], m;
@@ -2581,7 +2584,16 @@ document.addEventListener("click", function (e) { /* v0.3.25 : clic sommaire = o
   if (!el) return;
   var fold = el.closest ? el.closest(".fold") : null;
   if (fold) fold.classList.add("open");
-  setTimeout(function () { try { el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (err) {} }, 30);
+  setTimeout(function () { /* v0.3.29 : défilement avec décalage — le titre de la section reste visible SOUS la barre du haut */
+    try {
+      var top = el.getBoundingClientRect().top + ((typeof window !== "undefined" && window.scrollY) || window.pageYOffset || 0);
+      var off = 18;
+      var tb = document.querySelector(".topbar");
+      if (tb && tb.getBoundingClientRect) off += tb.getBoundingClientRect().height;
+      if (window.scrollTo) window.scrollTo({ top: Math.max(0, top - off), behavior: "smooth" });
+      else el.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (err) { try { el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e2) {} }
+  }, 30);
 });
 function glLinkKey(x, nk) {
   return normKey(x.slug) === nk || normKey(x.title) === nk ||
