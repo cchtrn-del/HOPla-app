@@ -677,7 +677,7 @@
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.4.6 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.4.8 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -687,9 +687,9 @@
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.4.6"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.4.8"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
-  gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v1", favtop: "hop.favtop.v1" };
+  gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v2" /* v0.4.8 : nouvelle clé — invalide les SHA mémorisés pendant la crise du quota (fiches non enregistrées marquées "déjà vues") : la première synchro retélécharge tout une fois */, favtop: "hop.favtop.v1" };
 
 function loadLs(key, fallback) {
   try { var v = window.localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
@@ -1631,12 +1631,15 @@ async function syncGitHub(logFn, silent) {
       var kinds = docKinds(fm);
       var isDoc = kinds.indexOf("scores") >= 0 || kinds.indexOf("labo") >= 0 ||
         nTg.some(function (t) { return t.indexOf("norme") >= 0; });
-      if (isGl) { importGuide(name, md, p.split("/").slice(0, -1).join("/")); okG++; shaRemember(tree, p); } /* v0.3.24 : dossier passe a importGuide */
+      /* v0.4.8 : le SHA n'est mémorisé QUE si la persistance locale a réussi — sinon la
+         synchro suivante retélécharge (corrige le piège : fiche importée en mémoire mais
+         non enregistrée (quota) + SHA mémorisé -> version à jamais sautée) */
+      if (isGl) { importGuide(name, md, p.split("/").slice(0, -1).join("/")); okG++; if (persistGuides()) shaRemember(tree, p); else { logFn("\u26a0\ufe0f " + name + " : guidelines non enregistr\u00e9es (stockage) \u2014 sera ret\u00e9l\u00e9charg\u00e9"); } }
       else if (isMed) {
         if (prefix && p.indexOf(prefix) !== 0) { ignored++; logFn("\u21b7 " + name + " : m\u00e9dicament hors du filtre dossier"); }
-        else { importMd(name, md); okM++; shaRemember(tree, p); }
+        else { var fNew = importMd(name, md); okM++; if (fNew && fNew.fiche && isSommaireFiche(fNew.fiche)) logFn("\u2605 Fiche-sommaire : " + name); if (persistFiches()) shaRemember(tree, p); else { logFn("\u26a0\ufe0f " + name + " : fiche non enregistr\u00e9e (stockage) \u2014 sera ret\u00e9l\u00e9charg\u00e9e \u00e0 la prochaine synchro"); } }
       }
-      else if (isDoc) { dNew[name] = { path: p, md: md }; okD++; shaRemember(tree, p); }
+      else if (isDoc) { dNew[name] = { path: p, md: md }; okD++; if (docsPersist()) shaRemember(tree, p); }
       else { ignored++; logFn("\u21b7 " + name + " : aucun tag reconnu (medicament / guidelines / normes-scores)"); }
     } catch (e) { logFn("\u26a0\ufe0f Fichier ignor\u00e9 \u2014 " + name + " (" + ((e && e.message) || "erreur d'analyse") + ")"); }
   }
@@ -1898,6 +1901,7 @@ var MED_SECTEURS = [
   { nom: "Algologie", al: ["algologie", "analgesie", "douleur"] },
   { nom: "Allergologie", al: ["allergologie"] },
   { nom: "Cardiologie", al: ["cardiologie"] },
+  { nom: "Chimiothérapie", al: ["chimiotherapie", "chimio"] }, /* v0.4.7 : secteur demandé par le Dr Chantrain — la fiche-sommaire des chimios (tag Chimio) y apparaît en tête */
   { nom: "Dermatologie", al: ["dermatologie"] },
   { nom: "Endocrinologie", al: ["endocrinologie"] },
   { nom: "Gastro-entérologie", al: ["gastro", "gastro_enterologie", "gastroenterologie"] },
@@ -5045,7 +5049,7 @@ var HL_CBC = [
    description.
 ================================================================ */
 var DOCS_CACHE = loadLs(LS.docs, { folder: null, files: {}, ts: 0 });
-function docsPersist() { kvPut("docs", DOCS_CACHE); saveLs(LS.docs, DOCS_CACHE); } /* v0.4.6 : copie de secours IndexedDB */
+function docsPersist() { kvPut("docs", DOCS_CACHE); return saveLs(LS.docs, DOCS_CACHE); } /* v0.4.6 : copie de secours IndexedDB ; v0.4.8 : retourne le résultat */
 function docsNorm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, ""); }
 function docsPartie(fm) { var v = fm && fm.partie; return Array.isArray(v) ? normKey(String(v[0] || "")) : normKey(String(v || "")); }
 /* v0.3.32 audit : docDouleurOf supprimee (code mort, 0 reference) */
