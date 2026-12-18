@@ -600,14 +600,18 @@
 .sq-mi { display: flex; align-items: center; padding: 10px 11px; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; }
 .sq-ico { color: var(--accent); display: inline-flex; margin-right: 9px; flex: 0 0 auto; }
 .sq-mi:hover, .sq-mi:active, .sq-mi.hov { background: var(--soft); color: var(--accent); }
-/* v0.4.10 : menu ☰ à 2 niveaux — la liste des secteurs/catégories s'ouvre SOUS les 3 choix
-   tant que le doigt/curseur reste sur « Secteurs » ou dans la liste (aucun clic requis pour refermer) */
-.sq-l2 { display: none; max-height: min(58vh, 430px); overflow-y: auto; border-top: 1px solid var(--border); margin-top: 4px; padding-top: 2px; }
+/* v0.4.10 : menu ☰ à 2 niveaux — v0.4.11 : la liste s'ouvre en PANNEAU LATÉRAL À GAUCHE du titre
+   « Secteurs », collée au menu : le pointeur glisse du titre vers la liste sans quitter la zone (aucun clic requis pour refermer) */
+.sq-l2 { display: none; position: absolute; top: -1px; right: 100%; width: 232px; max-height: min(62vh, 460px); overflow-y: auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 8px 24px rgba(15,23,42,.18); padding: 5px; touch-action: pan-y; }
 .sq-menu.l2 .sq-l2 { display: block; }
 .sq-l2-t { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; padding: 6px 11px 4px; }
 .sq-si { font-size: 13px; padding: 8px 11px; }
 .sq-si .m { font-size: 11px; color: var(--muted); font-weight: 500; }
 .sq-retour { font-size: 12.5px; color: var(--muted); }
+@media (max-width: 599px) { /* v0.4.11 : petit écran — le panneau recouvre le menu (transitoire) : pas de place à gauche ; tap Secteurs puis tap secteur */
+  .sq-l2 { top: -6px; right: -6px; left: -6px; width: auto; }
+  .sq-si .m { display: none; }
+}
 .sq-chipbar { padding: 0 0 10px; }
 .sq-chip { display: inline-flex; align-items: center; gap: 8px; background: var(--soft); color: var(--accent); border-radius: 999px; padding: 5px 7px 5px 13px; font-size: 13px; font-weight: 700; }
 .sq-chip .sq-ico { margin-right: 0; }
@@ -690,7 +694,7 @@
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.4.10 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.4.11 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -700,7 +704,7 @@
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.4.10"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.4.11"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v2" /* v0.4.8 : nouvelle clé — invalide les SHA mémorisés pendant la crise du quota (fiches non enregistrées marquées "déjà vues") : la première synchro retélécharge tout une fois */, favtop: "hop.favtop.v1" };
 
@@ -1947,19 +1951,17 @@ function medTagCmp(a, b) { var x = norm(a), y = norm(b); return x < y ? -1 : (x 
 function isHiddenSecteurTag(t) { return HIDDEN_SECTEUR_TAGS.some(function (h) { return normKey(t) === normKey(h); }); }
 
 var sqPrevCorpus = ""; /* v0.4.70 : memoire de la partie courante pour detecter les changements */
-var sqLastFiche = { med: "", gl: "" }; /* v0.4.71 : derniere fiche ouverte par partie (Medicaments / Guidelines) */
+/* v0.4.71 supprimé (bugfix v0.4.11) : plus de mémorisation de la dernière fiche ouverte —
+   revenir dans une partie affiche toujours la liste complète (Guidelines / Drogues) */
 function render() {
   var sqCC = sqCorpus();
   var sqH = window.location.hash || "";
-  if (sqH.indexOf("#/fiche/") === 0) sqLastFiche.med = sqH; /* v0.4.71 : memorise la derniere fiche ouverte */
-  else if (sqH.indexOf("#/guideline/") === 0) sqLastFiche.gl = sqH; /* v0.4.71 */
   if (sqPrevCorpus && sqPrevCorpus !== sqCC) { /* v0.4.70 : retour dans une partie = recherche remise à zéro, plus de suggestions qui envahissent l'écran */
+    /* v0.4.11 (bugfix Dr Chantrain) : plus de renvoi vers la dernière fiche ouverte — revenir dans une partie affiche la LISTE COMPLETE (Guidelines / Drogues) */
     if (sqCC === "gl") glUi.q = ""; else if (sqCC === "normes") nmUi.q = ""; else ui.q = "";
     var sb0 = document.getElementById("search"); if (sb0 && sb0.value) sb0.value = "";
     var sx0 = document.getElementById("sq-x"); if (sx0) sx0.classList.remove("show");
     var sg0 = document.getElementById("search-sugg"); if (sg0) { sg0.innerHTML = ""; sg0.style.display = "none"; }
-    var sqBack = (sqCC === "med" && sqLastFiche.med) || (sqCC === "gl" && sqLastFiche.gl); /* v0.4.71 : retour dans une partie = derniere fiche ouverte */
-    if (sqBack && sqBack !== sqH) { sqPrevCorpus = sqCC; window.location.hash = sqBack; return; } /* v0.4.71 : pas de boucle si on vient d'ouvrir cette fiche */
   }
   sqPrevCorpus = sqCC;
   if (sqCC === "normes") nmUi.q = ""; /* v0.4.65 : la recherche Mesures ne persiste pas entre les pages */
