@@ -424,6 +424,8 @@
   html.t-minimal.dark .anlist { background: transparent; border: none; border-radius: 0; box-shadow: none; }
   html.t-minimal.dark .anrow { border-bottom: 1px solid #232323; }
   /* v0.2.7 Minimal : titres ## en tiret corail (T2), plus de filet vertical */
+  /* v0.4.10 : tiret des titres H2 NON pliables CONSERVÉ après retour du Dr Chantrain ;
+     la flèche › reste réservée aux titres pliables ; les H3 sont inchangés */
   html.t-minimal:not(.dark):not(.glass) h2.picto-head, html.t-minimal:not(.dark):not(.glass) h3.picto-head {
     background: none; box-shadow: none; border-radius: 0; color: #111827; border-left: none; padding: 0;
   }
@@ -593,11 +595,19 @@
 .sq-x.show { display: flex; }
 .sq-burger { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border: 0; background: transparent; color: #fff; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; touch-action: none; } /* v0.4.63 : iOS ne revendique pas le geste comme defilement */
 .sq-burger.held { background: rgba(255,255,255,.32); }
-.sq-menu { position: absolute; top: calc(100% + 6px); right: 0; min-width: 190px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 8px 24px rgba(15,23,42,.18); padding: 5px; display: none; z-index: 80; touch-action: none; }
+.sq-menu { position: absolute; top: calc(100% + 6px); right: 0; min-width: 190px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 8px 24px rgba(15,23,42,.18); padding: 5px; display: none; z-index: 80; touch-action: pan-y; } /* v0.4.10 : pan-y pour pouvoir faire défiler la liste des secteurs au doigt (le glissé maintenu reste géré par preventDefault) */
 .sq-menu.open { display: block; }
 .sq-mi { display: flex; align-items: center; padding: 10px 11px; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; }
 .sq-ico { color: var(--accent); display: inline-flex; margin-right: 9px; flex: 0 0 auto; }
 .sq-mi:hover, .sq-mi:active, .sq-mi.hov { background: var(--soft); color: var(--accent); }
+/* v0.4.10 : menu ☰ à 2 niveaux — la liste des secteurs/catégories s'ouvre SOUS les 3 choix
+   tant que le doigt/curseur reste sur « Secteurs » ou dans la liste (aucun clic requis pour refermer) */
+.sq-l2 { display: none; max-height: min(58vh, 430px); overflow-y: auto; border-top: 1px solid var(--border); margin-top: 4px; padding-top: 2px; }
+.sq-menu.l2 .sq-l2 { display: block; }
+.sq-l2-t { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; padding: 6px 11px 4px; }
+.sq-si { font-size: 13px; padding: 8px 11px; }
+.sq-si .m { font-size: 11px; color: var(--muted); font-weight: 500; }
+.sq-retour { font-size: 12.5px; color: var(--muted); }
 .sq-chipbar { padding: 0 0 10px; }
 .sq-chip { display: inline-flex; align-items: center; gap: 8px; background: var(--soft); color: var(--accent); border-radius: 999px; padding: 5px 7px 5px 13px; font-size: 13px; font-weight: 700; }
 .sq-chip .sq-ico { margin-right: 0; }
@@ -668,16 +678,19 @@
       <button type="button" class="sq-x" id="sq-x" onclick="sqClear()" title="Réinitialiser la recherche" aria-label="Effacer la recherche"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <button type="button" class="sq-burger" id="sq-burger" onmousedown="sqHoldStart(event)" ontouchstart="sqHoldStart(event)" title="Favoris, secteurs, récents"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <div class="sq-menu" id="sq-menu">
+        <div class="sq-l1" id="sq-l1">
         <div class="sq-mi" id="sq-mi-fav" data-key="fav" onmouseenter="sqHover('fav')" onmousemove="sqHover('fav')" ontouchmove="sqTouchMove(event)" onmouseup="sqCommit('fav',event)"><span class="sq-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></svg></span>Favoris</div>
-        <div class="sq-mi" id="sq-mi-cats" data-key="cats" onmouseenter="sqHover('cats')" onmousemove="sqHover('cats')" ontouchmove="sqTouchMove(event)" onmouseup="sqCommit('cats',event)"><span class="sq-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.4" fill="currentColor" stroke="none"/></svg></span><span id="sq-mi-cats-lbl">Secteurs</span></div>
+        <div class="sq-mi" id="sq-mi-cats" data-key="cats" onmouseenter="sqHover('cats')" onmousemove="sqHover('cats')" ontouchmove="sqTouchMove(event)" onmouseup="sqCatsUp(event)"><span class="sq-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.4" fill="currentColor" stroke="none"/></svg></span><span id="sq-mi-cats-lbl">Secteurs</span></div>
         <div class="sq-mi" id="sq-mi-recent" data-key="recent" onmouseenter="sqHover('recent')" onmousemove="sqHover('recent')" ontouchmove="sqTouchMove(event)" onmouseup="sqCommit('recent',event)"><span class="sq-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>Récents</div>
+        </div>
+        <div class="sq-l2" id="sq-l2"></div>
       </div>
     </div><div id="search-sugg" class="sugg" style="display:none"></div></div></div>
 </div>
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.4.8 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.4.10 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -687,7 +700,7 @@
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.4.8"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.4.10"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v2" /* v0.4.8 : nouvelle clé — invalide les SHA mémorisés pendant la crise du quota (fiches non enregistrées marquées "déjà vues") : la première synchro retélécharge tout une fois */, favtop: "hop.favtop.v1" };
 
@@ -933,7 +946,7 @@ function persistFiches() {
     return true;
   }
   lsErrShown = true;
-  toast("\u274c Stockage local insuffisant pour les fiches (" + Math.round(lsBytes() / 1024) + " Ko utilis\u00e9s) \u2014 supprimez des fiches ou nettoyez \u2699\ufe0f R\u00e9glages.");
+  toast("\u26a0\ufe0f Stockage rapide local plein (" + Math.round(lsBytes() / 1024) + " Ko) \u2014 les fiches sont conserv\u00e9es dans le stockage interne (recharg\u00e9es \u00e0 chaque ouverture). Pensez \u00e0 \u2699\ufe0f Nettoyer le stockage pour compacter.");
   kvPut("fiches", data); /* v0.4.6 : copie de secours IndexedDB même en échec localStorage */
   return false;
 }
@@ -1433,7 +1446,7 @@ function kvGet(key) {
         for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
         binPut(k, new Blob([arr], { type: o.mime }));
       });
-      saveLs(LS.bin, { files: {} });
+      try { window.localStorage.removeItem(LS.bin); } catch (e) {} /* v0.4.9 : removeItem (saveLs pouvait échouer sur quota -> le vieux cache base64 restait et saturait tout) */
     }
   } catch (e) {}
 })();
@@ -1523,6 +1536,7 @@ function shaRemember(tree, path) {
   var t = tree.filter(function (x) { return x.path === path; })[0];
   if (!t || !t.sha) return;
   var c = shaCache(); c[path] = t.sha; saveLs(LS.shas, c);
+  kvPut("shas", c); /* v0.4.9 : les SHA survivent aussi via IndexedDB (localStorage peut être plein -> synchro qui re-télécharge tout à chaque fois) */
 }
 /* v0.2.10 : listage direct d'un dossier via l'API contents (repli quand l'arbre git/trees est tronque) */
 /* v0.3.31 audit : ghListDirViaContents supprime (remplace par ghListRepoAll, v0.3.28) */
@@ -1634,12 +1648,12 @@ async function syncGitHub(logFn, silent) {
       /* v0.4.8 : le SHA n'est mémorisé QUE si la persistance locale a réussi — sinon la
          synchro suivante retélécharge (corrige le piège : fiche importée en mémoire mais
          non enregistrée (quota) + SHA mémorisé -> version à jamais sautée) */
-      if (isGl) { importGuide(name, md, p.split("/").slice(0, -1).join("/")); okG++; if (persistGuides()) shaRemember(tree, p); else { logFn("\u26a0\ufe0f " + name + " : guidelines non enregistr\u00e9es (stockage) \u2014 sera ret\u00e9l\u00e9charg\u00e9"); } }
+      if (isGl) { importGuide(name, md, p.split("/").slice(0, -1).join("/")); okG++; var okPg = persistGuides(); if (!okPg) okPg = await kvPut("guides", guides.map(function (g) { var c = {}; for (var k in g) c[k] = g[k]; c.html = ""; c.text = ""; return c; })); if (okPg) shaRemember(tree, p); else { logFn("\u26a0\ufe0f " + name + " : guidelines non enregistr\u00e9es \u2014 sera ret\u00e9l\u00e9charg\u00e9"); } }
       else if (isMed) {
         if (prefix && p.indexOf(prefix) !== 0) { ignored++; logFn("\u21b7 " + name + " : m\u00e9dicament hors du filtre dossier"); }
-        else { var fNew = importMd(name, md); okM++; if (fNew && fNew.fiche && isSommaireFiche(fNew.fiche)) logFn("\u2605 Fiche-sommaire : " + name); if (persistFiches()) shaRemember(tree, p); else { logFn("\u26a0\ufe0f " + name + " : fiche non enregistr\u00e9e (stockage) \u2014 sera ret\u00e9l\u00e9charg\u00e9e \u00e0 la prochaine synchro"); } }
+        else { var fNew = importMd(name, md); okM++; if (fNew && fNew.fiche && isSommaireFiche(fNew.fiche)) logFn("\u2605 Fiche-sommaire : " + name); var okPm = persistFiches(); if (!okPm) okPm = await kvPut("fiches", fiches.map(slimFiche)); if (okPm) shaRemember(tree, p); else { logFn("\u26a0\ufe0f " + name + " : fiche non enregistr\u00e9e \u2014 sera ret\u00e9l\u00e9charg\u00e9e \u00e0 la prochaine synchro"); } }
       }
-      else if (isDoc) { dNew[name] = { path: p, md: md }; okD++; if (docsPersist()) shaRemember(tree, p); }
+      else if (isDoc) { dNew[name] = { path: p, md: md }; okD++; var okPd = docsPersist(); if (!okPd) okPd = await kvPut("docs", DOCS_CACHE); if (okPd) shaRemember(tree, p); }
       else { ignored++; logFn("\u21b7 " + name + " : aucun tag reconnu (medicament / guidelines / normes-scores)"); }
     } catch (e) { logFn("\u26a0\ufe0f Fichier ignor\u00e9 \u2014 " + name + " (" + ((e && e.message) || "erreur d'analyse") + ")"); }
   }
@@ -1931,11 +1945,6 @@ function medActiveSecteurIdx() { /* v0.3.32 : secteur sélectionné (-1 si le fi
 }
 function medTagCmp(a, b) { var x = norm(a), y = norm(b); return x < y ? -1 : (x > y ? 1 : 0); } /* v0.3.32 : tri alphabétique normalisé */
 function isHiddenSecteurTag(t) { return HIDDEN_SECTEUR_TAGS.some(function (h) { return normKey(t) === normKey(h); }); }
-function allTags() {
-  var seen = {}, out = [];
-  fiches.forEach(function (f) { f.tags.forEach(function (t) { if (isHiddenSecteurTag(t)) return; if (!seen[t]) { seen[t] = 1; out.push(t); } }); });
-  return out.sort();
-}
 
 var sqPrevCorpus = ""; /* v0.4.70 : memoire de la partie courante pour detecter les changements */
 var sqLastFiche = { med: "", gl: "" }; /* v0.4.71 : derniere fiche ouverte par partie (Medicaments / Guidelines) */
@@ -2063,19 +2072,8 @@ function renderHome() {
     }
   }
 
-  /* --- Liste déroulante des catégories (uniquement si l'onglet est actif et ouvert) --- */
-  if (ui.tab === "cats") {
-    if (ui.catOpen) {
-      var tags = allTags();
-      html += '<div class="droplist">'; /* v0.3.32 : secteurs canoniques (liste fixe, ordre alphabétique, état actif souligné) */
-      MED_SECTEURS.forEach(function (sc, i) {
-        var n = fiches.filter(function (f) { return medFicheInSecteur(f, i); }).length;
-        html += '<div class="dropitem' + (norm(ui.tag) === norm(sc.nom) ? " on" : "") + '" onclick="medSetSecteur(' + i + ')">' +
-          esc(sc.nom) + '<span class="m" style="float:right;margin-top:2px">' + n + " fiche(s)</span></div>";
-      });
-      html += "</div>";
-    }
-  }
+  /* v0.4.10 : droplist permanente supprimée — le choix des secteurs se fait dans le menu ☰ (niveau 2) ;
+     le filtre actif s'affiche en pastille « Secteur : … » (sqChipHtml) avec un ✕ pour le retirer */
 
   /* --- Liste principale : toutes les fiches (filtrée par catégorie si sélectionnée) --- */
   var list = fiches.filter(function (f) {
@@ -2253,14 +2251,10 @@ function setTag(t) { ui.tag = t || ""; ui.catOpen = false; renderHome(); }
 function setTagTog(t) { setTag(t && norm(ui.tag) === norm(t) ? "" : t); }
 function medOpenSecteur(i) { /* v0.3.32 : depuis une fiche, ouvrir la liste du secteur */
   if (!(i >= 0 && MED_SECTEURS[i])) return;
-  ui.tag = MED_SECTEURS[i].nom; ui.tab = "cats"; ui.catOpen = true;
+  ui.tag = MED_SECTEURS[i].nom; ui.tab = "cats"; ui.catOpen = false;
   if ((window.location.hash || "") !== "#/drogues") window.location.hash = "#/drogues"; else renderHome();
 }
-function medSetSecteur(i) { /* v0.3.32 : active/désactive un secteur canonique (liste ouverte, comme les catégories guidelines) */
-  ui.tab = "cats"; ui.catOpen = true;
-  ui.tag = (i >= 0 && MED_SECTEURS[i] && norm(ui.tag) === norm(MED_SECTEURS[i].nom)) ? "" : (MED_SECTEURS[i] ? MED_SECTEURS[i].nom : "");
-  renderHome();
-}
+/* v0.4.10 audit : medSetSecteur et allTags supprimées (droplist permanente retirée, plus aucune référence) */
 /* v0.3.32 audit : clearFilters supprimee (code mort, 0 reference) */
 function hlMark(text, q) {
   /* v0.3 : surligne la premiere occurrence du terme recherche (insensible casse/accents) */
@@ -2542,16 +2536,7 @@ function renderGuidelines() {
       : sect("Récemment consultées", '<div class="empty">Aucune fiche guideline consultée récemment.</div>');
   }
   if (glUi.tab === "cats") {
-    if (glUi.catOpen) {
-      /* v0.3.4 : le menu liste les 20 categories canoniques, identiques a la page Guidelines */
-      html += '<div class="droplist">';
-      GL_SECTORS.forEach(function (sc, i) {
-        var n = guides.filter(function (g) { return glSectorIdxList(glTags(g)).indexOf(i) >= 0; }).length;
-        html += '<div class="dropitem' + (glUi.cat === i ? " on" : "") + '" onclick="glOpenCat(' + i + ')">' + esc(sc.nom) +
-          '<span class="m" style="float:right;margin-top:2px">' + n + " fiche(s)</span></div>";
-      });
-      html += "</div>";
-    }
+    /* v0.4.10 : droplist permanente supprimée — le choix des catégories se fait dans le menu ☰ (niveau 2) */
   }
   var list = guides.filter(function (g) {
     if (glUi.tag && glTags(g).indexOf(glUi.tag) < 0) return false;
@@ -2795,17 +2780,44 @@ var SQ_TAG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke
 var SQ_CLOCK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
 var SQ_X = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 var SQ_MENUS = { fav: { label: "Favoris", icon: SQ_STAR }, cats: { label: "Catégories", icon: SQ_TAG }, recent: { label: "Récents", icon: SQ_CLOCK } }; /* v0.3.4 : renomme */
-var sqHold = false, sqOpen = false, sqHoverKey = "";
+var sqHold = false, sqOpen = false, sqHoverKey = "", sqLvl = false, sqMenuCorpus = "med"; /* v0.4.10 : sqLvl = niveau 2 ouvert ; sqMenuCorpus = corpus mémorisé à l'ouverture du menu (☐ drogues / guidelines) */
 function sqCorpus() {
   var h = window.location.hash || "";
   if (h.indexOf("#/guideline") === 0) return "gl";
   if (h.indexOf("#/laboratoire") === 0 || h.indexOf("#/scores") === 0 || h.indexOf("#/douleur") === 0 || h.indexOf("#/biometrie") === 0 || h.indexOf("#/protocoles") === 0) return "normes";
   return "med";
 }
+function sqLvl2Html() { /* v0.4.10 : niveau 2 du menu — un seul titre (variante 1), liste + compteurs, item Retour */
+  var c = sqMenuCorpus;
+  if (c === "gl") {
+    var hg = '<div class="sq-l2-t">Cat\u00e9gories</div>';
+    hg += '<div class="sq-mi sq-retour" data-retour="1">\u2190 Retour</div>';
+    GL_SECTORS.forEach(function (sc, i) {
+      var n = guides.filter(function (g) { return glSectorIdxList(glTags(g)).indexOf(i) >= 0; }).length;
+      hg += '<div class="sq-mi sq-si' + (glUi.cat === i ? ' hov' : '') + '" data-sec="' + i + '">' + esc(sc.nom) +
+        '<span class="m" style="float:right;margin-top:2px">' + n + ' fiche(s)</span></div>';
+    });
+    return hg;
+  }
+  var h = '<div class="sq-l2-t">Secteurs</div>';
+  h += '<div class="sq-mi sq-retour" data-retour="1">\u2190 Retour</div>';
+  MED_SECTEURS.forEach(function (sc, i) {
+    var n = fiches.filter(function (f) { return medFicheInSecteur(f, i); }).length;
+    h += '<div class="sq-mi sq-si' + (norm(ui.tag) === norm(sc.nom) ? ' hov' : '') + '" data-sec="' + i + '">' + esc(sc.nom) +
+      '<span class="m" style="float:right;margin-top:2px">' + n + ' fiche(s)</span></div>';
+  });
+  return h;
+}
+function sqLvlSet(v) { /* v0.4.10 : ouvre/ferme le niveau 2 (contenu régénéré à l'ouverture : compteurs et état à jour) */
+  if (!!v === sqLvl) return;
+  sqLvl = !!v;
+  if (sqLvl) { var l2 = document.getElementById("sq-l2"); if (l2) l2.innerHTML = sqLvl2Html(); }
+  sqApply();
+}
 function sqApply() {
   var m = document.getElementById("sq-menu");
   var b = document.getElementById("sq-burger");
-  if (m) m.classList.toggle("open", sqOpen);
+  if (m) { m.classList.toggle("open", sqOpen); m.classList.toggle("l2", sqLvl); }
   if (b) b.classList.toggle("held", sqHold);
   ["fav", "cats", "recent"].forEach(function (k) {
     var el = document.getElementById("sq-mi-" + k);
@@ -2816,36 +2828,74 @@ function sqHoldStart(ev) {
   /* v0.4.60 : preventDefault aussi a la souris (pas de selection de texte pendant le glisse) */
   if (ev && ev.preventDefault) ev.preventDefault();
   sqHold = true; sqOpen = true; sqHoverKey = "";
+  sqMenuCorpus = sqCorpus(); /* v0.4.10 : corpus mémorisé — le niveau 2 et le commit restent cohérents avec la page où le menu a été ouvert */
   var sqLbl = document.getElementById("sq-mi-cats-lbl"); /* v0.3.5 : Catégories dans Guidelines, Secteurs ailleurs */
   if (sqLbl) sqLbl.textContent = sqCorpus() === "gl" ? "Cat\u00e9gories" : "Secteurs";
   sqApply();
 }
+function sqPoint(el) { /* v0.4.10 : règle unique des 2 niveaux — la liste reste ouverte ssi le pointeur est sur « Secteurs » ou DANS la liste ; sinon elle se referme toute seule (aucun clic requis) */
+  var inL2 = el && el.closest && el.closest(".sq-l2");
+  var mi = el && el.closest ? el.closest(".sq-mi") : null;
+  var key = mi ? (mi.getAttribute("data-key") || "") : "";
+  sqLvlSet(key === "cats" || !!inL2);
+  if (sqHoverKey !== key) sqHoverKey = key;
+  var si = el && el.closest ? el.closest(".sq-si") : null;
+  var l2 = document.getElementById("sq-l2");
+  if (l2 && l2.querySelectorAll) {
+    var items = l2.querySelectorAll(".sq-si");
+    for (var k = 0; k < items.length; k++) { if (items[k] === si) items[k].classList.add("hov"); else if (items[k].classList && items[k].classList.remove) items[k].classList.remove("hov"); }
+  }
+  sqApply();
+}
 function sqDocMove(ev) {
   /* v0.4.60 : suivi du curseur pendant la pression maintenue (meme logique que le doigt) */
-  if (!sqHold) return;
   if (!ev || ev.clientX === undefined || !document.elementFromPoint) return;
   var el = document.elementFromPoint(ev.clientX, ev.clientY);
-  var mi = el && el.closest ? el.closest(".sq-mi") : null;
-  if (mi) sqHover(mi.getAttribute("data-key"));
-  else if (sqHoverKey) { sqHoverKey = ""; sqApply(); }
+  if (sqHold) { sqPoint(el); return; }
+  /* v0.4.10 : menu ouvert au clic — le niveau 2 suit le survol souris (ouverture ET fermeture sans clic) */
+  if (sqOpen && sqLvl && (ev.type === "mousemove" || ev.type === "pointermove")) sqPoint(el);
 }
 function sqHover(key) {
-  if (!sqHold || sqHoverKey === key) return;
-  sqHoverKey = key; sqApply();
+  if (sqHold) {
+    if (sqHoverKey === key) return;
+    sqHoverKey = key; sqLvlSet(key === "cats"); sqApply(); return;
+  }
+  /* v0.4.10 : mode clic — survoler « Secteurs » ouvre la liste, survoler un autre choix la referme */
+  if (sqOpen) { sqLvlSet(key === "cats"); sqApply(); }
 }
 function sqTouchMove(ev) {
   if (!sqHold) return;
   if (ev.preventDefault) ev.preventDefault();
   var t = ev.touches && ev.touches[0];
   if (!t || !document.elementFromPoint) return;
-  var el = document.elementFromPoint(t.clientX, t.clientY);
-  var mi = el && el.closest ? el.closest(".sq-mi") : null;
-  if (mi) sqHover(mi.getAttribute("data-key"));
-  else if (sqHoverKey) { sqHoverKey = ""; sqApply(); }
+  sqPoint(document.elementFromPoint(t.clientX, t.clientY));
+}
+function sqCatsUp(ev) { /* v0.4.10 : appui sur « Secteurs » = ouvre la liste en niveau 2 ; nouvel appui = retour aux 3 choix (la fermeture est sinon automatique dès qu'on quitte la zone) */
+  if (ev) { if (ev.stopPropagation) ev.stopPropagation(); if (ev.preventDefault) ev.preventDefault(); }
+  sqLvlSet(!sqLvl);
+}
+function sqCommitSec(i) { /* v0.4.10 : choisit un secteur (ou une catégorie guideline) depuis le niveau 2 du menu */
+  i = parseInt(i, 10);
+  if (isNaN(i) || i < 0) return;
+  sqHold = false; sqOpen = false; sqLvl = false; sqHoverKey = ""; sqApply();
+  if (sqMenuCorpus === "normes") return;
+  if (sqMenuCorpus === "gl") {
+    if (!GL_SECTORS[i]) return;
+    glUi.cat = i; glUi.tag = ""; glUi.tab = ""; glUi.catOpen = false;
+    var h = window.location.hash || "";
+    if (h.indexOf("#/guidelines") !== 0) window.location.hash = "#/guidelines";
+    renderGuidelines();
+    return;
+  }
+  if (!MED_SECTEURS[i]) return;
+  ui.tab = "cats"; ui.tag = MED_SECTEURS[i].nom; ui.catOpen = false;
+  var h2 = window.location.hash || "";
+  if (h2 !== "#/drogues" && h2 !== "#") window.location.hash = "#/drogues";
+  renderHome();
 }
 function sqCommit(key, ev) {
   if (ev) { if (ev.stopPropagation) ev.stopPropagation(); if (ev.preventDefault) ev.preventDefault(); }
-  sqHold = false; sqOpen = false; sqHoverKey = "";
+  sqHold = false; sqOpen = false; sqLvl = false; sqHoverKey = "";
   sqApply();
   if (sqCorpus() === "normes") return; /* v0.4.65 : menus Favoris/Secteurs/Récents = corpus médicaments uniquement */
   if (sqCorpus() === "gl") {
@@ -2871,16 +2921,29 @@ function sqDocUp(ev) {
   if (sqHold) {
     var pt = null;
     if (ev.clientX !== undefined && document.elementFromPoint) { try { pt = document.elementFromPoint(ev.clientX, ev.clientY); } catch (e) {} }
-    var mi = (t && t.closest ? t.closest(".sq-mi") : null) || (pt && pt.closest ? pt.closest(".sq-mi") : null);
+    var pick = function (sel) { return (t && t.closest ? t.closest(sel) : null) || (pt && pt.closest ? pt.closest(sel) : null); };
+    var si = pick(".sq-si"), rt = pick(".sq-retour"), l2el = pick(".sq-l2");
+    var mi = pick(".sq-mi");
     sqHold = false; sqHoverKey = "";
+    if (si && ev.type !== "touchcancel") { sqLvlSet(false); sqApply(); sqCommitSec(si.getAttribute("data-sec")); return; } /* v0.4.10 : relâcher sur un secteur le sélectionne */
+    if (rt && ev.type !== "touchcancel") { sqLvlSet(false); sqApply(); return; } /* Retour : retour aux 3 choix, menu reste ouvert */
+    if (l2el && ev.type !== "touchcancel") { sqLvlSet(false); sqApply(); return; } /* relâché dans la liste hors item : la liste se referme, menu reste ouvert */
     if (mi && ev.type !== "touchcancel") { sqApply(); sqCommit(mi.getAttribute("data-key"), null); return; }
     /* v0.4.60 : activation au relachement, souris ET tactile ; tap court sur le burger = menu reste ouvert (clic classique ensuite) */
     var inside = (t && t.closest && (t.closest(".sq-menu") || t.closest(".sq-burger"))) || (pt && pt.closest && (pt.closest(".sq-menu") || pt.closest(".sq-burger")));
     if (!inside || ev.type === "touchcancel") sqOpen = false;
     sqApply();
   } else if (sqOpen) {
+    /* v0.4.10 : mode clic — un secteur de la liste se choisit d'un simple appui ; « Retour » ou un appui ailleurs referme la liste (jamais de clic dédié pour désactiver) */
+    var si2 = t && t.closest ? t.closest(".sq-si") : null;
+    var rt2 = t && t.closest ? t.closest(".sq-retour") : null;
+    var cr2 = t && t.closest ? t.closest("#sq-mi-cats") : null;
+    if (si2) { sqCommitSec(si2.getAttribute("data-sec")); return; }
+    if (rt2) { sqLvlSet(false); sqApply(); return; }
+    if (cr2) return; /* géré par sqCatsUp (bascule du niveau 2) */
     var inside2 = t && t.closest && (t.closest(".sq-menu") || t.closest(".sq-burger") || t.closest(".sq-topline"));
-    if (!inside2) { sqOpen = false; sqApply(); }
+    if (!inside2) { sqOpen = false; sqLvlSet(false); sqApply(); }
+    else if (sqLvl && !(t && t.closest && t.closest(".sq-l2"))) { sqLvlSet(false); sqApply(); }
   }
 }
 document.addEventListener("mousemove", sqDocMove); /* v0.4.60 : glisse souris suivi comme le doigt */
@@ -2933,16 +2996,20 @@ function sqBoot() {
   if (s) s.addEventListener("input", function () { sqInput(this.value); });
   sqSyncBar();
 }
-function sqTabClear(view) {
-  if (view === "gl") { glUi.tab = ""; glUi.catOpen = false; renderGuidelines(); }
-  else { ui.tab = ""; ui.catOpen = false; renderHome(); }
+function sqTabClear(view) { /* v0.4.10 : le ✕ retire aussi le filtre secteur/catégorie actif */
+  if (view === "gl") { glUi.tab = ""; glUi.tag = ""; glUi.catOpen = false; renderGuidelines(); }
+  else { ui.tab = ""; ui.tag = ""; ui.catOpen = false; renderHome(); }
 }
 function sqChipHtml(view) {
   var gl = view === "gl";
   var t = gl ? glUi.tab : ui.tab;
   if (!t || !SQ_MENUS[t]) return "";
   var m = SQ_MENUS[t];
-  var lbl = (t === "cats" ? (gl ? "Cat\u00e9gories" : "Secteurs") : m.label); /* v0.3.5 */
+  /* v0.4.10 : pastille « Secteur : … » / « Catégorie : … » quand un filtre est actif */
+  var lbl = (t === "cats")
+    ? (gl ? (glUi.cat >= 0 && GL_SECTORS[glUi.cat] ? "Cat\u00e9gorie : " + esc(GL_SECTORS[glUi.cat].nom) : "Cat\u00e9gories")
+          : (ui.tag ? "Secteur : " + esc(ui.tag) : "Secteurs"))
+    : m.label;
   return '<div class="sq-chipbar"><span class="sq-chip"><span class="sq-ico">' + m.icon + '</span>' + lbl +
     '<button type="button" onclick="sqTabClear(\'' + view + '\')" title="Fermer cette section" aria-label="Fermer">' + SQ_X + '</button></span></div>';
 }
@@ -5697,6 +5764,9 @@ function idbRestore() {
   });
   if (!DOCS_CACHE.files || !Object.keys(DOCS_CACHE.files).length) kvGet("docs").then(function (d) {
     if (d && d.files && Object.keys(d.files).length) { DOCS_CACHE = d; docsPersist(); render(); }
+  });
+  if (!Object.keys(loadLs(LS.shas, {})).length) kvGet("shas").then(function (d) {
+    if (d && Object.keys(d).length) saveLs(LS.shas, d); /* v0.4.9 : SHA restaurés depuis IndexedDB -> synchro différentielle préservée même si localStorage a été vidé/saturé */
   });
 }
 try { idbRestore(); } catch (e) {}
