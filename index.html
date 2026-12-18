@@ -677,7 +677,7 @@
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.4.4 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.4.6 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -687,7 +687,7 @@
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.4.4"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.4.6"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v1", favtop: "hop.favtop.v1" };
 
@@ -701,8 +701,9 @@ function lsFullError() {
   toast("\u26a0\ufe0f Stockage local satur\u00e9 \u2014 rien n'est enregistr\u00e9. Ouvrez \u2699\ufe0f R\u00e9glages \u2192 Nettoyer le stockage.");
 }
 function saveLs(key, val) {
-  try { window.localStorage.setItem(key, JSON.stringify(val)); return true; }
-  catch (e) { lsFullError(); return false; }
+  if (lsSet(key, val)) return true;
+  lsFullError();
+  return false;
 }
 
 function slimFiche(f) { var c = {}; for (var k in f) c[k] = f[k]; c.html = ""; c.text = ""; return c; }
@@ -733,7 +734,14 @@ var glRecents = loadLs(LS.glrec, []);
 var glFolder = loadLs(LS.glfolder, "");
 var glViewFolder = ""; /* v0.3.24 : dossier de la guideline affichee (prioritaire sur glFolder) */
 function persistGuides() {
-  saveLs(LS.gl, guides.map(function (g) { var c = {}; for (var k in g) c[k] = g[k]; c.html = ""; c.text = ""; return c; }));
+  var data = guides.map(function (g) { var c = {}; for (var k in g) c[k] = g[k]; c.html = ""; c.text = ""; return c; });
+  kvPut("guides", data); /* v0.4.6 : copie de secours IndexedDB */
+  if (lsSet(LS.gl, data)) { lsErrShown = false; return true; }
+  var freed = lsClear(LS.bin);
+  freed += lsClear(LS.docs);
+  if (lsSet(LS.gl, data)) { lsErrShown = true; toast("\u26a0\ufe0f Stockage : caches lib\u00e9r\u00e9s (" + Math.round(freed / 1024) + " Ko) pour sauvegarder les guidelines."); return true; }
+  lsErrShown = true;
+  return false;
 }
 function importGuide(filename, md, folder) { /* v0.3.24 : folder = dossier GitHub du .md, pour resoudre les images relatives */
   var parts = splitFiche(md);
@@ -904,7 +912,31 @@ function importDataText(raw) {
   } catch (e) { toast("❌ Sauvegarde invalide — vérifiez le fichier ou le contenu collé."); }
 }
 
-function persistFiches() { saveLs(LS.fiches, fiches.map(slimFiche)); updateCount(); }
+function lsSet(key, val) { try { window.localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; } }
+function lsClear(key) { var n = 0; try { n = (window.localStorage.getItem(key) || "").length * 2; window.localStorage.removeItem(key); } catch (e) {} return n; }
+/* v0.4.5 : PERSISTANCE PRIORITAIRE des fiches — si le quota localStorage est dépassé,
+   les caches (images base64 LS.bin, docs LS.docs) sont évincés pour libérer la place,
+   puis la sauvegarde des fiches est retentée. Cause du bug signalé : la synchro écrivait
+   les fiches (gros objet) APRÈS que les caches d'images eurent saturé le quota -> échec
+   silencieux (toast unique souvent raté) -> à la réouverture, guidelines présentes (petit
+   objet, écriture qui passe) mais AUCUNE fiche médicament. */
+function persistFiches() {
+  var data = fiches.map(slimFiche);
+  kvPut("fiches", data); /* v0.4.6 : copie de secours IndexedDB (quota large) */
+  if (lsSet(LS.fiches, data)) { lsErrShown = false; updateCount(); return true; }
+  var freed = lsClear(LS.bin);
+  freed += lsClear(LS.docs);
+  if (lsSet(LS.fiches, data)) {
+    lsErrShown = true;
+    toast("\u26a0\ufe0f Stockage presque plein : caches d'images/Documents lib\u00e9r\u00e9s (" + Math.round(freed / 1024) + " Ko) pour sauvegarder les " + fiches.length + " fiches.");
+    updateCount();
+    return true;
+  }
+  lsErrShown = true;
+  toast("\u274c Stockage local insuffisant pour les fiches (" + Math.round(lsBytes() / 1024) + " Ko utilis\u00e9s) \u2014 supprimez des fiches ou nettoyez \u2699\ufe0f R\u00e9glages.");
+  kvPut("fiches", data); /* v0.4.6 : copie de secours IndexedDB même en échec localStorage */
+  return false;
+}
 function persistCfg() { saveLs(LS.cfg, cfg); }
 function lsBytes() {
   var t = 0;
@@ -1301,8 +1333,8 @@ var _binDb = null;
 function binDb() {
   if (_binDb) return _binDb;
   _binDb = new Promise(function (res, rej) {
-    var rq = indexedDB.open("hopla-bin", 1);
-    rq.onupgradeneeded = function () { try { rq.result.createObjectStore("files"); } catch (e) {} };
+    var rq = indexedDB.open("hopla-bin", 2);
+    rq.onupgradeneeded = function () { try { rq.result.createObjectStore("files"); } catch (e) {} try { rq.result.createObjectStore("kv"); } catch (e) {} };
     rq.onsuccess = function () { res(rq.result); };
     rq.onerror = function () { rej(rq.error || new Error("IndexedDB indisponible")); };
   });
@@ -1361,6 +1393,33 @@ async function binLookup(path) {
             keys.filter(function (k) { return ("/" + k.toLowerCase()).endsWith("/" + lp); })[0];
   if (hit) { var v2 = await binGet(hit); if (v2) return { blob: v2.blob, mime: v2.blob.type, name: hit }; }
   return null;
+}
+/* v0.4.6 : STORE CLÉ-VALEUR IndexedDB — copie intégrale des fiches/guidelines/docs.
+   localStorage est plafonné (~5 Mo Safari/iOS) : c'est lui qui saturait et perdait les
+   fiches. IndexedDB offre un quota très supérieur : chaque persistFiches/persistGuides/
+   docsPersist y écrit une copie de secours, et idbRestore() la recharge au démarrage si
+   localStorage est vide/vidé -> l'app reste PLEINEMENT fonctionnelle hors-ligne, même
+   après une éviction de cache ou un nettoyage du stockage local. */
+function kvPut(key, val) {
+  return binDb().then(function (db) {
+    return new Promise(function (res) {
+      var tx = db.transaction("kv", "readwrite");
+      tx.objectStore("kv").put(val, key);
+      tx.oncomplete = function () { res(true); };
+      tx.onerror = function () { res(false); };
+      tx.onabort = function () { res(false); };
+    });
+  }).catch(function () { return false; });
+}
+function kvGet(key) {
+  return binDb().then(function (db) {
+    return new Promise(function (res) {
+      var tx = db.transaction("kv", "readonly");
+      var rq = tx.objectStore("kv").get(key);
+      rq.onsuccess = function () { res(rq.result || null); };
+      rq.onerror = function () { res(null); };
+    });
+  }).catch(function () { return null; });
 }
 /* Migration de l'ancien cache localStorage (v0.4.49, fm.bin.v1) vers IndexedDB */
 (function binMigrate() {
@@ -4266,7 +4325,7 @@ function wipeAll() {
   if (!confirm("Effacer toutes les fiches et réglages de cet appareil ?")) return;
   fiches = []; favs = []; recents = [];
   cfg.token = "";
-  persistFiches(); persistCfg(); saveLs(LS.fav, favs); saveLs(LS.rec, recents);
+  persistFiches(); persistGuides(); kvPut("fiches", []); kvPut("guides", []); kvPut("docs", { files: {} }); persistCfg(); saveLs(LS.fav, favs); saveLs(LS.rec, recents);
   toast("Données effacées");
   render();
 }
@@ -4986,7 +5045,7 @@ var HL_CBC = [
    description.
 ================================================================ */
 var DOCS_CACHE = loadLs(LS.docs, { folder: null, files: {}, ts: 0 });
-function docsPersist() { saveLs(LS.docs, DOCS_CACHE); }
+function docsPersist() { kvPut("docs", DOCS_CACHE); saveLs(LS.docs, DOCS_CACHE); } /* v0.4.6 : copie de secours IndexedDB */
 function docsNorm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, ""); }
 function docsPartie(fm) { var v = fm && fm.partie; return Array.isArray(v) ? normKey(String(v[0] || "")) : normKey(String(v || "")); }
 /* v0.3.32 audit : docDouleurOf supprimee (code mort, 0 reference) */
@@ -5622,6 +5681,21 @@ try { document.getElementById("vline").textContent = "version " + APP_VERSION + 
   } catch (e) {}
 })();
 render();
+/* v0.4.6 : RESTAURATION IndexedDB — si localStorage est vide ou a été vidé (quota
+   saturé, nettoyage), les fiches/guidelines/docs sont rechargés depuis la copie
+   IndexedDB -> accès complet hors-ligne préservé, sans nouvelle synchronisation. */
+function idbRestore() {
+  if (!fiches.length) kvGet("fiches").then(function (d) {
+    if (d && d.length) { fiches = d.map(hydrateFiche); persistFiches(); render(); updateCount(); }
+  });
+  if (!guides.length) kvGet("guides").then(function (d) {
+    if (d && d.length) { guides = d.map(glHydrate); persistGuides(); render(); }
+  });
+  if (!DOCS_CACHE.files || !Object.keys(DOCS_CACHE.files).length) kvGet("docs").then(function (d) {
+    if (d && d.files && Object.keys(d.files).length) { DOCS_CACHE = d; docsPersist(); render(); }
+  });
+}
+try { idbRestore(); } catch (e) {}
 sqBoot();
 updateCount();
 updateSyncPill();
