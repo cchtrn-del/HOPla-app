@@ -611,6 +611,13 @@
 .sq-menu.l2 .sq-l2 { display: block; }
 .sq-l2-t { font-size: 11px; line-height: 1.1; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; padding: 4px 10px 3px; }
 .sq-si { font-size: 13px; line-height: 1.2; padding: 4px 10px; } /* v0.4.16 : interligne réduit, secteurs ET catégories */
+/* v0.4.17 : grand écran — encart large, titres sur une ligne et hauteur utile augmentée.
+   En dessous de 900 px, les règles compactes existantes restent inchangées ; sous 599 px,
+   le panneau recouvre toujours le menu pour que tout reste visible sur smartphone. */
+@media (min-width: 900px) {
+  .sq-l2 { width: 420px; max-width: calc(100vw - 280px); max-height: min(84vh, 720px); }
+  .sq-l2 .sq-si, .sq-l2 .sq-l2-t { white-space: nowrap; }
+}
 @media (max-width: 599px) { /* v0.4.11 : petit écran — le panneau recouvre le menu (transitoire) : pas de place à gauche ; tap Secteurs puis tap secteur */
   .sq-l2 { top: -6px; right: -6px; left: -6px; width: auto; }
 }
@@ -696,7 +703,7 @@
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.4.16 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.4.17 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -706,9 +713,9 @@
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.4.16"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.4.17"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
-  gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v4" /* v0.4.16 : nouvel index local ET IndexedDB — une relecture complète répare les collections partiellement écrasées */, favtop: "hop.favtop.v1" };
+  gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v5" /* v0.4.17 : relecture complète après suppression du filtre Dossier, puis synchros différentielles */, favtop: "hop.favtop.v1" };
 
 function loadLs(key, fallback) {
   try { var v = window.localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
@@ -1541,7 +1548,7 @@ async function ghFetch(path, branch) {
 }
 
 var shaMem = {}; /* mémoire de session quand localStorage est plein */
-var SHA_IDB_KEY = "shas.v4"; /* v0.4.16 : ne jamais restaurer l'ancien index dans le nouveau */
+var SHA_IDB_KEY = "shas.v5"; /* v0.4.17 : ne jamais restaurer l'ancien index dans le nouveau */
 function shaCache() {
   var c = loadLs(LS.shas, {});
   Object.keys(shaMem).forEach(function (k) { c[k] = shaMem[k]; }); /* la mémoire récente gagne sur une vieille copie locale */
@@ -1629,8 +1636,10 @@ async function syncGitHub(logFn, silent) {
      Un seul passage sur TOUS les .md du d\u00e9p\u00f4t ; chaque fichier est lu une fois et
      class\u00e9 selon ses tags : Guidelines (tag guideline) > Drogues (tag medicament) >
      Mesures (tags scores / normes / labo). Les fichiers sans tag reconnu sont ignor\u00e9s.
-     Le champ Dossier devient un filtre optionnel pour les seules fiches m\u00e9dicaments. */
-  var prefix = folder ? folder.replace(/^\/+|\/+$/g, "") + "/" : "";
+     v0.4.17 : le champ Dossier ne filtre PLUS les fiches. Un ancien réglage pouvait exclure
+     toutes les fiches alors que le sommaire en double appartenance passait outre. Le tri par tags
+     redevient la seule règle, comme demandé pour retrouver la liste Drogues complète. */
+  if (folder) logFn("\u2139\ufe0f Le champ Dossier ne filtre plus les fiches : toutes les fiches taguées medicament sont importées.");
   var files = tree.filter(function (t) {
     return t.type === "blob" && /\.md$/i.test(t.path) &&
       !/(^|\/)\.obsidian\//.test(t.path) && !/(^|\/)\.git\//.test(t.path);
@@ -1677,17 +1686,20 @@ async function syncGitHub(logFn, silent) {
          synchro suivante retélécharge (corrige le piège : fiche importée en mémoire mais
          non enregistrée (quota) + SHA mémorisé -> version à jamais sautée) */
       /* v0.4.14 : DOUBLE APPARTENANCE (demande du Dr Chantrain) — un fichier tagué à la fois
-         « guidelines » et « medicament » est importé dans les DEUX parties : Guidelines ET Drogues
-         (ex. la fiche « Chimiothérapies par familles », visible en guideline et comme sommaire des
-         secteurs). Un fichier double-appartenance passe outre le filtre « Dossier ». */
+         « guidelines » et « medicament » est importé dans les DEUX parties : Guidelines ET Drogues.
+         v0.4.17 : il n'existe plus de filtre Dossier qui puisse le favoriser injustement. */
       var done = 0, shaOk = true;
       if (isGl) { importGuide(name, md, p.split("/").slice(0, -1).join("/")); okG++; done++; var okPg = persistGuides(); if (!okPg) okPg = await kvPut("guides", guides.map(slimGuide)); if (!okPg) { shaOk = false; logFn("\u26a0\ufe0f " + name + " : guidelines non enregistr\u00e9es \u2014 sera ret\u00e9l\u00e9charg\u00e9"); } }
       if (isMed) {
-        if (prefix && p.indexOf(prefix) !== 0 && !isGl) { ignored++; logFn("\u21b7 " + name + " : m\u00e9dicament hors du filtre dossier"); }
-        else { var fNew = importMd(name, md); okM++; done++; if (isGl) logFn("\u2605 Double appartenance : " + name + " (guidelines + m\u00e9dicaments)"); if (fNew && fNew.fiche && isSommaireFiche(fNew.fiche)) logFn("\u2605 Fiche-sommaire \u00e9pingl\u00e9e : " + name); var okPm = persistFiches(); if (!okPm) okPm = await kvPut("fiches", fiches.map(slimFiche)); if (!okPm) { shaOk = false; logFn("\u26a0\ufe0f " + name + " : fiche non enregistr\u00e9e \u2014 sera ret\u00e9l\u00e9charg\u00e9e \u00e0 la prochaine synchro"); } }
+        var fNew = importMd(name, md); okM++; done++;
+        if (isGl) logFn("\u2605 Double appartenance : " + name + " (guidelines + m\u00e9dicaments)");
+        if (fNew && fNew.fiche && isSommaireFiche(fNew.fiche)) logFn("\u2605 Fiche-sommaire \u00e9pingl\u00e9e : " + name);
+        var okPm = persistFiches();
+        if (!okPm) okPm = await kvPut("fiches", fiches.map(slimFiche));
+        if (!okPm) { shaOk = false; logFn("\u26a0\ufe0f " + name + " : fiche non enregistr\u00e9e \u2014 sera ret\u00e9l\u00e9charg\u00e9e \u00e0 la prochaine synchro"); }
       }
       if (!done && isDoc) { dNew[name] = { path: p, md: md }; okD++; done++; var okPd = docsPersist(); if (!okPd) okPd = await kvPut("docs", DOCS_CACHE); if (!okPd) { shaOk = false; logFn("\u26a0\ufe0f " + name + " : document non enregistr\u00e9 \u2014 sera ret\u00e9l\u00e9charg\u00e9"); } }
-      else if (!done) { ignored++; logFn("\u21b7 " + name + " : aucun tag reconnu (medicament / guidelines / normes-scores)"); }
+      if (!done) { ignored++; logFn("\u21b7 " + name + " : aucun tag reconnu (medicament / guidelines / normes-scores)"); }
       /* v0.4.15 : jamais de SHA « déjà vu » si une des deux destinations a échoué. */
       if (done && shaOk) shaRemember(tree, p);
     } catch (e) { logFn("\u26a0\ufe0f Fichier ignor\u00e9 \u2014 " + name + " (" + ((e && e.message) || "erreur d'analyse") + ")"); }
@@ -4329,7 +4341,7 @@ html += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;marg
     "<div><label>Utilisateur GitHub</label><input type='text' id='gh-user' value='" + esc(cfg.user) + "'/></div>" +
     "<div><label>Dépôt</label><input type='text' id='gh-repo' value='" + esc(cfg.repo) + "'/></div>" +
     "<div><label>Branche</label><input type='text' id='gh-branch' value='" + esc(cfg.branch) + "'/></div>" +
-    "<div><label>Filtre dossier fiches m\u00e9dicaments (optionnel \u2014 le tri se fait par tags)</label><input type='text' id='gh-folder' value='" + esc(cfg.folder) + "' placeholder='ex : _5.fiches_medicaments (nom exact du dossier du d\u00e9p\u00f4t)'/></div>" /* v0.3.12 : etiquette claire */ +
+    "<div><label>Dossier de référence pour les documents liés (optionnel \u2014 ne filtre plus les fiches)</label><input type='text' id='gh-folder' value='" + esc(cfg.folder) + "' placeholder='ex : _5.fiches_medicaments'/></div>" /* v0.3.12 : etiquette claire */ +
     "</div>";
   html += "<label>Jeton GitHub (requis pour un dépôt privé — lecture seule)</label>" +
     "<input type='password' id='gh-token' value='" + esc(cfg.token) + "' placeholder='github_pat_…'/>";
