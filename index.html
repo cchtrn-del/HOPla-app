@@ -607,10 +607,10 @@
 .sq-mi:hover, .sq-mi:active, .sq-mi.hov { background: var(--soft); color: var(--accent); }
 /* v0.4.10 : menu ☰ à 2 niveaux — v0.4.11 : la liste s'ouvre en PANNEAU LATÉRAL À GAUCHE du titre
    « Secteurs », collée au menu : le pointeur glisse du titre vers la liste sans quitter la zone (aucun clic requis pour refermer) */
-.sq-l2 { display: none; position: absolute; top: -1px; right: 100%; width: 232px; max-height: min(62vh, 460px); overflow-y: auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 8px 24px rgba(15,23,42,.18); padding: 5px; touch-action: pan-y; }
+.sq-l2 { display: none; position: absolute; top: -1px; right: 100%; width: 232px; max-height: min(72vh, 560px); overflow-y: auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 8px 24px rgba(15,23,42,.18); padding: 5px; touch-action: pan-y; }
 .sq-menu.l2 .sq-l2 { display: block; }
-.sq-l2-t { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; padding: 6px 11px 4px; }
-.sq-si { font-size: 13px; padding: 8px 11px; }
+.sq-l2-t { font-size: 11px; line-height: 1.1; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; padding: 4px 10px 3px; }
+.sq-si { font-size: 13px; line-height: 1.2; padding: 4px 10px; } /* v0.4.16 : interligne réduit, secteurs ET catégories */
 @media (max-width: 599px) { /* v0.4.11 : petit écran — le panneau recouvre le menu (transitoire) : pas de place à gauche ; tap Secteurs puis tap secteur */
   .sq-l2 { top: -6px; right: -6px; left: -6px; width: auto; }
 }
@@ -624,10 +624,10 @@
      fermée = gris + tiret et flèche corail discrets ; ouverte = noir gras + soulignement corail */
   .gl-sector { position: static; display: flex; align-items: center; justify-content: flex-start; gap: 8px; /* v0.3.17 : titre et compteur alignés à gauche */
     background: var(--bg); color: #374151; font-size: 15px; font-weight: 600;
-    padding: 9px 34px 9px 8px; letter-spacing: 0; text-transform: none;
+    padding: 5px 34px 5px 8px; line-height: 1.2; letter-spacing: 0; text-transform: none;
     border-bottom: 1px solid var(--border); cursor: pointer; }
   .gl-sector::before { content: "\203A"; color: var(--accent); opacity: .75; font-weight: 800; font-size: 17px; margin-right: 9px; flex: 0 0 auto; display: inline-block; transform: rotate(0deg); transform-origin: 45% 55%; transition: transform .18s ease, opacity .18s ease; } /* v0.3.28 : flèche ouvrante à la place du tiret */
-  .gl-group.fold.open > .gl-sector { color: #111827; font-weight: 800; box-shadow: inset 0 -2px 0 var(--accent); padding-bottom: 7px; }
+  .gl-group.fold.open > .gl-sector { color: #111827; font-weight: 800; box-shadow: inset 0 -2px 0 var(--accent); padding-bottom: 4px; }
   .gl-group.fold.open > .gl-sector::before { opacity: 1; transform: rotate(90deg); } /* v0.3.28 */
   html.dark .gl-sector { background: var(--bg); color: #9CA3AF; }
   html.dark .gl-sector::before { color: var(--accent-lt); }
@@ -696,7 +696,7 @@
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.4.15 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.4.16 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -706,9 +706,9 @@
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.4.15"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.4.16"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
-  gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v3" /* v0.4.15 : invalide une fois les SHA des anciennes classifications — la prochaine synchro relit les tags et répare les doubles appartenances */, favtop: "hop.favtop.v1" };
+  gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v4" /* v0.4.16 : nouvel index local ET IndexedDB — une relecture complète répare les collections partiellement écrasées */, favtop: "hop.favtop.v1" };
 
 function loadLs(key, fallback) {
   try { var v = window.localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
@@ -968,7 +968,7 @@ async function repairStorage() {
   lsClear(LS.bin); lsClear(LS.docs);
   var writes = await Promise.all([
     kvPut("fiches", fiches.map(slimFiche)), kvPut("guides", guides.map(slimGuide)),
-    kvPut("docs", DOCS_CACHE), kvPut("shas", shaCache())
+    kvPut("docs", DOCS_CACHE), kvPut(SHA_IDB_KEY, shaCache())
   ]);
   if (writes.every(function (ok) { return !!ok; })) {
     /* Le stockage interne est vérifié : les anciennes copies du cache rapide ne doivent
@@ -1540,7 +1540,8 @@ async function ghFetch(path, branch) {
     "/git/blobs/" + encodeURIComponent(sha), { headers: ghHeaders(true) }, 45000);
 }
 
-var shaMem = {}; /* v0.4.15 : mémoire de session indispensable quand localStorage est plein */
+var shaMem = {}; /* mémoire de session quand localStorage est plein */
+var SHA_IDB_KEY = "shas.v4"; /* v0.4.16 : ne jamais restaurer l'ancien index dans le nouveau */
 function shaCache() {
   var c = loadLs(LS.shas, {});
   Object.keys(shaMem).forEach(function (k) { c[k] = shaMem[k]; }); /* la mémoire récente gagne sur une vieille copie locale */
@@ -1550,7 +1551,7 @@ function shaCache() {
 function shaSave(c) {
   shaMem = c;
   saveLs(LS.shas, c); /* meilleur effort : la mémoire et IndexedDB restent utilisables si le cache rapide est plein */
-  kvPut("shas", c);
+  kvPut(SHA_IDB_KEY, c);
 }
 function shaUnchanged(tree, path, hasLocal) {
   var c = shaCache();
@@ -1594,6 +1595,7 @@ async function ghListRepoAll(dir, branch, logFn, depth) {
   return out;
 }
 async function syncGitHub(logFn, silent) {
+  if (!hopStorageReady) await idbRestore(); /* v0.4.16 : restauration terminée avant tout test SHA */
   var user = (cfg.user || "").trim(), repo = (cfg.repo || "").trim();
   var branch = (cfg.branch || "main").trim(), folder = (cfg.folder || "").trim();
   if (!user || !repo) { if (!silent) logFn("⚠️ Renseignez au minimum l'utilisateur et le dépôt."); return; }
@@ -2028,7 +2030,9 @@ function reconcileCollections() {
   });
   return changed;
 }
+var hopStorageReady = false, hopRestoring = null; /* v0.4.16 : verrou de démarrage */
 function reconcilePersist(r) {
+  if (!hopStorageReady) return; /* ne jamais persister une collection partielle avant la restauration IDB */
   if (!r || (!r.med && !r.gl && !r.tags)) return;
   if (r.med || r.tags) persistFiches();
   if (r.gl || r.tags) persistGuides();
@@ -2044,7 +2048,10 @@ function render() {
      ce qui y était affiché en dernier ; le stockage se fait APRÈS le test de redirection,
      sinon l'entrée dans la partie effacerait la mémoire avant d'avoir été restaurée */
   if (sqPrevCorpus && sqPrevCorpus !== sqCC) { /* v0.4.70 : retour dans une partie = recherche remise à zéro, plus de suggestions qui envahissent l'écran */
-    if (sqCC === "gl") glUi.q = ""; else if (sqCC === "normes") nmUi.q = ""; else ui.q = "";
+    /* v0.4.16 : changer de partie réinitialise les filtres, pas le dernier affichage fiche/liste. */
+    if (sqCC === "gl") { glUi.q = ""; glUi.tag = ""; glUi.tab = ""; glUi.cat = -1; glUi.catOpen = false; }
+    else if (sqCC === "normes") nmUi.q = "";
+    else { ui.q = ""; ui.tag = ""; ui.tab = ""; ui.catOpen = false; }
     var sb0 = document.getElementById("search"); if (sb0 && sb0.value) sb0.value = "";
     var sx0 = document.getElementById("sq-x"); if (sx0) sx0.classList.remove("show");
     var sg0 = document.getElementById("search-sugg"); if (sg0) { sg0.innerHTML = ""; sg0.style.display = "none"; }
@@ -2344,7 +2351,7 @@ function toggleFavStar(ev, slug) {
   render();
   window.scrollTo(0, sy);
 }
-function setTag(t) { ui.tag = t || ""; ui.catOpen = false; renderHome(); }
+function setTag(t) { ui.tab = "cats"; ui.tag = t || ""; ui.catOpen = false; renderHome(); }
 function setTagTog(t) { setTag(t && norm(ui.tag) === norm(t) ? "" : t); }
 function medOpenSecteur(i) { /* v0.3.32 : depuis une fiche, ouvrir la liste du secteur */
   if (!(i >= 0 && MED_SECTEURS[i])) return;
@@ -3002,10 +3009,12 @@ function sqCommit(key, ev) {
   if (sqCorpus() === "normes") return; /* v0.4.65 : menus Favoris/Secteurs/Récents = corpus médicaments uniquement */
   if (sqCorpus() === "gl") {
     glUi.tab = key; glUi.catOpen = key === "cats";
+    if (key !== "cats") { glUi.tag = ""; glUi.cat = -1; } /* Favoris/Récents ne restent pas prisonniers d'un ancien filtre */
     var h = window.location.hash || "#/guidelines";
     if (h.indexOf("#/guidelines") !== 0) window.location.hash = "#/guidelines"; else renderGuidelines();
   } else {
     ui.tab = key; ui.catOpen = key === "cats";
+    if (key !== "cats") ui.tag = "";
     var h2 = window.location.hash || "#/drogues";
     if (h2 !== "#/drogues" && h2 !== "#") window.location.hash = "#/drogues"; else renderHome();
   }
@@ -3099,13 +3108,15 @@ function sqBoot() {
   sqSyncBar();
 }
 function sqTabClear(view) { /* v0.4.10 : le ✕ retire aussi le filtre secteur/catégorie actif */
-  if (view === "gl") { glUi.tab = ""; glUi.tag = ""; glUi.catOpen = false; renderGuidelines(); }
+  if (view === "gl") { glUi.tab = ""; glUi.tag = ""; glUi.cat = -1; glUi.catOpen = false; renderGuidelines(); }
   else { ui.tab = ""; ui.tag = ""; ui.catOpen = false; renderHome(); }
 }
 function sqChipHtml(view) {
   var gl = view === "gl";
   var t = gl ? glUi.tab : ui.tab;
-  if (!t || !SQ_MENUS[t]) return "";
+  var orphanFilter = gl ? (glUi.tag || glUi.cat >= 0) : ui.tag;
+  if ((!t || !SQ_MENUS[t]) && !orphanFilter) return "";
+  if (!SQ_MENUS[t]) t = "cats"; /* v0.4.16 : un filtre actif ne doit jamais être invisible */
   var m = SQ_MENUS[t];
   /* v0.4.10 : pastille « Secteur : … » / « Catégorie : … » quand un filtre est actif */
   var lbl = (t === "cats")
@@ -5870,38 +5881,51 @@ try { document.getElementById("vline").textContent = "version " + APP_VERSION + 
     setInterval(tick, 1000);
   } catch (e) {}
 })();
-reconcilePersist(reconcileCollections()); /* v0.4.15 : réparation immédiate des anciens caches */
-render();
-/* v0.4.6 : RESTAURATION IndexedDB — si localStorage est vide ou a été vidé (quota
-   saturé, nettoyage), les fiches/guidelines/docs sont rechargés depuis la copie
-   IndexedDB -> accès complet hors-ligne préservé, sans nouvelle synchronisation. */
-function idbRestore() {
-  if (!fiches.length) kvGet("fiches").then(function (d) {
-    if (d && d.length) { fiches = d.map(hydrateFiche); reconcilePersist(reconcileCollections()); persistFiches(); render(); updateCount(); }
-  });
-  if (!guides.length) kvGet("guides").then(function (d) {
-    if (d && d.length) { guides = d.map(glHydrate); reconcilePersist(reconcileCollections()); persistGuides(); render(); }
-  });
-  if (!DOCS_CACHE.files || !Object.keys(DOCS_CACHE.files).length) kvGet("docs").then(function (d) {
-    if (d && d.files && Object.keys(d.files).length) { DOCS_CACHE = d; docsPersist(); render(); }
-  });
-  if (!Object.keys(loadLs(LS.shas, {})).length && !Object.keys(shaMem).length) kvGet("shas").then(function (d) {
-    if (d && Object.keys(d).length) {
-      var c = shaCache();
-      Object.keys(d).forEach(function (k) { if (!c[k]) c[k] = d[k]; });
-      shaSave(c); /* v0.4.15 : restauration IDB + mémoire, même si le cache rapide refuse encore l'écriture */
+render(); /* cache immédiat, sans réparation persistante avant la fin de la restauration */
+async function idbRestore() {
+  if (hopRestoring) return hopRestoring;
+  hopStorageReady = false;
+  var p = (async function () {
+    try {
+      /* v0.4.16 : IDB est comparée au cache local. La copie la plus complète gagne,
+         ce qui répare un cache partiel sans écraser des ajouts locaux plus récents. */
+      var all = await Promise.all([kvGet("fiches"), kvGet("guides"), kvGet("docs"), kvGet(SHA_IDB_KEY)]);
+      var df = all[0], dg = all[1], dd = all[2], ds = all[3];
+      if (Array.isArray(df) && df.length > fiches.length) fiches = df.map(hydrateFiche);
+      if (Array.isArray(dg) && dg.length > guides.length) guides = dg.map(glHydrate);
+      if (dd && dd.files && Object.keys(dd.files).length > Object.keys(DOCS_CACHE.files || {}).length) DOCS_CACHE = dd;
+      if (ds && Object.keys(ds).length && !Object.keys(loadLs(LS.shas, {})).length && !Object.keys(shaMem).length) {
+        var c = shaCache();
+        Object.keys(ds).forEach(function (k) { if (!c[k]) c[k] = ds[k]; });
+        shaSave(c);
+      }
+    } catch (e) {
+      try { console.warn("HOPLa : restauration interne impossible", e); } catch (e2) {}
     }
-  });
+    hopStorageReady = true;
+    reconcileCollections(); /* seulement maintenant : les deux collections sont complètes */
+    persistFiches();
+    persistGuides();
+    if (DOCS_CACHE.files && Object.keys(DOCS_CACHE.files).length) docsPersist();
+    render();
+    updateCount();
+  })();
+  hopRestoring = p;
+  var clearRestore = function () { if (hopRestoring === p) hopRestoring = null; };
+  p.then(clearRestore, clearRestore);
+  return p;
 }
-try { idbRestore(); } catch (e) {}
+var hopBootRestore = idbRestore();
 sqBoot();
 updateCount();
 updateSyncPill();
-var lastSyncAge = cfg.lastSync ? (Date.now() - new Date(cfg.lastSync).getTime()) : Infinity;
-if (cfg.autoSync && (fiches.length === 0 || lastSyncAge > 24 * 3600 * 1000)) {
-  var silentLog = function () {};
-  syncGitHub(silentLog, true);
-}
+hopBootRestore.then(function () {
+  var lastSyncAge = cfg.lastSync ? (Date.now() - new Date(cfg.lastSync).getTime()) : Infinity;
+  if (cfg.autoSync && (fiches.length === 0 || lastSyncAge > 24 * 3600 * 1000)) {
+    var silentLog = function () {};
+    syncGitHub(silentLog, true);
+  }
+});
 </script>
 </body>
 </html>
