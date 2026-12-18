@@ -554,11 +554,17 @@
 .anrow .t { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 6px; min-width: 0; }
 .anrow .s { font-size: 11px; color: var(--accent); white-space: nowrap; }
 .anrow .anrow-r { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
-/* v0.4.15 : fiche-sommaire réellement épinglée au-dessus des autres fiches */
+/* v0.4.15/0.4.18 : fiches-sommaires, épinglées seulement dans les listes par secteur */
+/* v0.4.18 : style commun Guidelines + Drogues. Fond blanc en jour (var(--card)),
+   titre dans une version plus foncée de la couleur du thème, filet discret à gauche.
+   En mode nuit, le fond suit le thème et la couleur claire reste lisible. */
+.sommaire-pin, .anrow.sommaire-row { --sommaire-ink: var(--accent); --sommaire-ink: color-mix(in srgb, var(--accent) 78%, #111827); }
 .sommaire-pin { margin: 5px 0 15px; }
-.sommaire-pin .anlist { background: var(--accent-soft) !important; border: 1px solid var(--accent) !important; }
-.sommaire-pin .anrow .t { color: var(--accent); font-weight: 800; }
-.sommaire-label { font-size: 12.5px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: .4px; margin: 0 12px 5px; }
+.sommaire-pin .anlist { background: var(--card) !important; border: 1px solid var(--border) !important; border-left: 3px solid var(--sommaire-ink) !important; }
+.sommaire-pin .anrow, .anrow.sommaire-row { background: var(--card) !important; }
+.sommaire-pin .anrow .t, .anrow.sommaire-row .t { color: var(--sommaire-ink); font-weight: 700; }
+.sommaire-label { font-size: 12.5px; font-weight: 800; color: var(--sommaire-ink); text-transform: uppercase; letter-spacing: .4px; margin: 0 12px 5px; }
+html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--accent-lt); }
 .gl-sector { position: static; top: auto; background: var(--bg); color: var(--accent); font-size: 14px; font-weight: 800; padding: 4px 12px; letter-spacing: .4px; text-transform: uppercase; border-bottom: 1px solid var(--border); } /* v0.3.14 : plus de top herite - un element relative avec top ~112px decalait toute la liste (ecart 114px mesure) */
   /* v0.3 : barre de puces de saut par secteur (guidelines) */
   .gl-chipsbar { position: sticky; top: var(--gl-top, 84px); z-index: 6; background: var(--bg); display: flex; gap: 4px; padding: 6px 8px; border-bottom: 1px solid var(--border); overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; transform: translateZ(0); }
@@ -703,7 +709,7 @@
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.4.17 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.4.18 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -713,7 +719,7 @@
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.4.17"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.4.18"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v5" /* v0.4.17 : relecture complète après suppression du filtre Dossier, puis synchros différentielles */, favtop: "hop.favtop.v1" };
 
@@ -2203,9 +2209,12 @@ function renderHome() {
     return true;
   });
   if (q) list = list.slice().sort(function (a, b) { return searchRelevance(b, q, b.tags) - searchRelevance(a, q, a.tags); });
-  /* v0.4.3 : fiches-sommaires en tête (générale et par secteur), hors listing alphabétique */
-  var soms = q ? [] : list.filter(isSommaireFiche);
-  if (!q) list = list.filter(function (f) { return !isSommaireFiche(f); });
+  /* v0.4.18 : les fiches-sommaires sont épinglées UNIQUEMENT dans une liste par secteur.
+     Dans la liste générale de Drogues, les filtres par tag simple et les résultats de recherche,
+     elles sont intégrées au classement avec les autres fiches, tout en gardant leur titre coloré. */
+  var pinSommaires = !q && ui.tab === "cats" && medActiveSecteurIdx() >= 0;
+  var soms = pinSommaires ? list.filter(isSommaireFiche) : [];
+  if (pinSommaires) list = list.filter(function (f) { return !isSommaireFiche(f); });
   if (soms.length) {
     var somLabel = (soms.length > 1 ? "Fiches-sommaires" : "Fiche-sommaire") + (ui.tag ? " · " + esc(ui.tag) : "");
     html += '<div class="sommaire-pin" data-sommaire="1"><p class="sommaire-label">' + somLabel + '</p><div class="anlist">' +
@@ -2293,7 +2302,7 @@ function renderHome() {
 
 function anRowHtml(f) {
   var isFav = favs.indexOf(f.slug) >= 0;
-  return '<div class="anrow' + (liaisonMode && hasLiaisonTags(f.tags) ? ' liaison-item' : '') + '" onclick="openFiche(\'' + f.slug + '\')">' +
+  return '<div class="anrow' + (isSommaireFiche(f) ? ' sommaire-row' : '') + (liaisonMode && hasLiaisonTags(f.tags) ? ' liaison-item' : '') + '" onclick="openFiche(\'' + f.slug + '\')">' +
     '<span class="t">' + MED_PICTO + " " + hlMark(f.title, ui.q) + "</span>" +
     '<button class="star" style="padding:0 2px" title="Favori" onclick="toggleFavStar(event,\'' + f.slug + '\')">' + (isFav ? "★" : "☆") + "</button></div>";
 }
@@ -2519,7 +2528,7 @@ function glRowHtml(g) {
   var isFav = glFavs.indexOf(g.slug) >= 0;
   var avG = (g.tags || []).some(function (t) { return normKey(t) === "a_valider"; });
   var hl = hlKind(g.tags);
-  return '<div class="anrow' + (hl ? ' ' + hl : '') + '" onclick="openGuide(\'' + g.slug + '\')">' +
+  return '<div class="anrow' + (hl ? ' ' + hl : '') + (isSommaireFiche(g) ? ' sommaire-row' : '') + '" onclick="openGuide(\'' + g.slug + '\')">' +
     '<span class="t">' + GL_PICTO + ' ' + hlMark(g.title, glUi.q) + (avG ? ' <span class="tagchip" style="background:#b45309;color:#fff">À valider</span>' : '') + '</span>' +
     '<span class="anrow-r"><button class="star" style="padding:0 2px" title="Favori" onclick="toggleGlFavStar(event,\'' + g.slug + '\')">' + (isFav ? "★" : "☆") + '</button></span></div>';
 }
