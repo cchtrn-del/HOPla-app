@@ -212,9 +212,6 @@
   /* ---------- Liste des fiches ---------- */
   .searchbar { display: flex; gap: 10px; margin-bottom: 14px; }
   .searchwrap { position: relative; }
-  .sugg { position: absolute; top: 100%; left: 0; right: 0; z-index: 60; background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 26px rgba(15,23,42,.16); margin-top: 4px; overflow: hidden; }
-  .sugg .sitem { padding: 10px 14px; cursor: pointer; font-size: 15px; font-weight: 700; }
-  .sugg .sitem:hover, .sugg .sitem:active { background: var(--soft); }
 
   .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
   .chip {
@@ -788,13 +785,88 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
     html.t-campus.dark .gl-layout .gltoc a { color: var(--muted); }
     html.t-campus.dark .gl-layout .gltoc a.on { color: var(--accent-lt); }
   }
+
+  /* v0.5.1 : identité et lisibilité harmonisées. 26 px est la taille historique Minimal. */
+  html .topbar .brand .logo { font-size: 26px !important; line-height: 1; }
+  html.t-minimal:not(.dark):not(.glass) .topbar .hopla .hl-h,
+  html.t-minimal:not(.dark):not(.glass) .topbar .hopla .hl-p,
+  html.t-minimal:not(.dark):not(.glass) .topbar .hopla .hl-la,
+  html.t-minimal:not(.dark):not(.glass) .topbar .hopla .hl-b { color: #111827; }
+  html.t-minimal:not(.dark):not(.glass) .topbar .hopla .hl-o { color: var(--accent); }
+  html.t-minimal.dark .topbar .hopla .hl-h,
+  html.t-minimal.dark .topbar .hopla .hl-p,
+  html.t-minimal.dark .topbar .hopla .hl-la,
+  html.t-minimal.dark .topbar .hopla .hl-b { color: #EDEDED; }
+  html.t-minimal.dark .topbar .hopla .hl-o { color: var(--accent-lt); }
+  html.t-campus .topbar .hopla .hl-h, html.t-campus .topbar .hopla .hl-p,
+  html.t-campus .topbar .hopla .hl-la, html.t-campus .topbar .hopla .hl-b { color: var(--campus-header-ink); }
+  html.t-campus .topbar .hopla .hl-o { color: var(--campus-logo-o); }
+  html.t-campus .topbar .count-pill svg { fill: var(--campus-header-ink) !important; }
+  html.t-campus .topbar .sq-loupe, html.t-campus .topbar .sq-burger { color: var(--campus-header-ink); }
+  html.t-campus .topbar .searchbar input[type=text]::placeholder,
+  html.t-campus:not(.dark):not(.glass) .topbar .searchbar input[type=text]::placeholder,
+  html.t-campus.dark .topbar .searchbar input[type=text]::placeholder,
+  html.t-campus.glass .topbar .searchbar input[type=text]::placeholder { color: var(--campus-header-ink) !important; -webkit-text-fill-color: var(--campus-header-ink) !important; opacity: 1; }
+  html.t-campus .topbar .count-pill.sync-alert, html.t-campus .topbar .count-pill.syncing { background: var(--accent) !important; animation: none; }
+  html.t-campus:not(.dark) .topbar .count-pill.sync-alert svg, html.t-campus:not(.dark) .topbar .count-pill.syncing svg { fill: #FFFFFF !important; }
+  html.t-campus.dark .topbar .count-pill.sync-alert svg, html.t-campus.dark .topbar .count-pill.syncing svg { fill: var(--campus-header) !important; }
+
+  /* Complétion grise superposée au texte, jamais à une seconde liste. */
+  .sq-input-shell { position: relative; flex: 1 1 auto; min-width: 0; }
+  .sq-input-shell input[type=text] { position: relative; z-index: 2; margin: 0; }
+  .sq-ghost { position: absolute; z-index: 3; left: 1px; right: 1px; top: 1px; bottom: 1px; display: flex; align-items: center; overflow: hidden; padding: 0 70px 0 34px; color: transparent; font-family: inherit; font-size: 16px !important; font-weight: 400; line-height: normal; letter-spacing: normal; white-space: pre; pointer-events: none; }
+  .sq-ghost-rest { color: var(--muted); opacity: .78; font-style: italic; }
+  .sq-accept { position: absolute; z-index: 5; right: 40px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--accent-soft); color: var(--accent); cursor: pointer; display: none; align-items: center; justify-content: center; padding: 0; font-size: 16px; font-weight: 800; line-height: 1; }
+  .sq-accept.show { display: flex; }
+  .searchbar.has-suggestion .sq-x { right: 68px; }
+  .searchbar.has-suggestion input[type=text] { padding-right: 96px; }
+  .searchbar.has-suggestion .sq-ghost { padding-right: 102px; }
+  html.t-campus .sq-accept { background: var(--campus-header-line); color: var(--campus-header-ink); }
+  html.t-campus .sq-ghost-rest { color: var(--campus-header-ink); opacity: .72; }
+
+  /* Une ligne par fiche, avec extrait, origine et actions distinctes. */
+  .sq-results { overflow-y: auto; max-height: min(64vh, 520px); -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .anrow.sq-result { align-items: flex-start; padding: 10px 12px; cursor: pointer; }
+  .anrow.sq-result .t { display: block; flex: 1 1 auto; white-space: normal; overflow: visible; text-overflow: clip; min-width: 0; }
+  .sq-result-title { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; color: var(--deep); font-size: 15px; font-weight: 700; line-height: 1.3; }
+  .sq-result-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 4px; color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.35; }
+  .sq-type { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 999px; background: var(--accent-soft); color: var(--deep); font-size: 10px; font-weight: 800; white-space: nowrap; }
+  .sq-snippet { display: -webkit-box; overflow: hidden; margin-top: 5px; color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .sq-result .anrow-r { align-items: center; padding-top: 2px; }
+  .sq-calc { display: inline-flex; align-items: center; padding: 5px 8px; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); background: var(--card); font-size: 11px; font-weight: 800; line-height: 1.2; text-decoration: none; white-space: nowrap; }
+  .sq-open { color: var(--accent); font-size: 22px; font-weight: 800; }
+  .sq-scroll-hint { margin: 7px 3px 0; color: var(--muted); font-size: 11px; text-align: center; }
+  .sq-doc-card { padding: 6px 10px; }
+  .sq-doc-card .sq-results { border: 0; }
+  .sq-doc-link { display: block; color: inherit; text-decoration: none; }
+  .sq-doc-link:last-child .anrow { border-bottom: 0; }
+  html.t-campus .sq-result-title > svg { display: none; }
+  html.t-campus .sq-type { background: var(--soft); color: var(--accent); }
+  html.dark .sq-result-title { color: var(--ink); }
+  html.dark .sq-type { color: var(--accent-lt); }
+  html.dark .sq-calc { color: var(--accent-lt); border-color: var(--accent-lt); }
+
+  @media (max-width: 700px) {
+    html.sq-searching .topbar .nav, html.sq-searching .topbar .top-right,
+    html.sq-searching footer, html.sq-searching .nm-band,
+    html.sq-searching .sq-chipbar, html.sq-searching .anbar-sticky { display: none !important; }
+    html.sq-searching .topbar { padding-bottom: 7px; }
+    html.sq-searching .sq-topline { padding: 5px 0 7px; }
+    html.sq-searching main { padding-top: 3px; }
+    .sq-results { max-height: min(58vh, 430px); }
+    .anrow.sq-result { padding: 9px 10px; gap: 6px; }
+    .sq-result-title { font-size: 14px; }
+    .sq-result-meta { font-size: 10.5px; }
+    .sq-snippet { font-size: 11.5px; }
+    .sq-calc { padding: 5px 6px; font-size: 10.5px; }
+  }
 </style>
 </head>
 <body>
 
 <div class="topbar">
   <div class="sq-row">
-  <div class="brand"><span class="logo hopla" style="font-size:20px"><b class="hl-h">H</b><b class="hl-o">O</b><b class="hl-p">P</b><b class="hl-la">La</b><b class="hl-b">!</b></span></div>
+  <div class="brand"><span class="logo hopla" style="font-size:26px"><b class="hl-h">H</b><b class="hl-o">O</b><b class="hl-p">P</b><b class="hl-la">La</b><b class="hl-b">!</b></span></div>
   <nav class="nav" id="nav">
     <a href="#/guidelines" data-r="/guidelines">Guidelines</a>
     <a href="#/drogues" data-r="/drogues">Drogues</a>
@@ -808,7 +880,11 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
   </div>
   <div class="sq-topline"><div class="searchwrap"><div class="searchbar">
       <span class="sq-loupe"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span>
-      <input type="text" id="search" placeholder="Rechercher un médicament, une indication, une dose…"/>
+      <div class="sq-input-shell">
+        <div class="sq-ghost" id="sq-ghost" aria-hidden="true"><span id="sq-ghost-typed"></span><span class="sq-ghost-rest" id="sq-ghost-rest"></span></div>
+        <input type="text" id="search" placeholder="Rechercher un médicament, une indication, une dose…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-autocomplete="inline"/>
+      </div>
+      <button type="button" class="sq-accept" id="sq-accept" onclick="sqAcceptSuggestion()" title="Accepter la suggestion" aria-label="Accepter la suggestion">→</button>
       <button type="button" class="sq-x" id="sq-x" onclick="sqClear()" title="Réinitialiser la recherche" aria-label="Effacer la recherche"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <button type="button" class="sq-burger" id="sq-burger" onmousedown="sqHoldStart(event)" ontouchstart="sqHoldStart(event)" title="Favoris, secteurs, récents"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <div class="sq-menu" id="sq-menu">
@@ -819,12 +895,12 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
         </div>
         <div class="sq-l2" id="sq-l2"></div>
       </div>
-    </div><div id="search-sugg" class="sugg" style="display:none"></div></div></div>
+    </div></div></div>
 </div>
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.5.0 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.5.1 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -834,7 +910,7 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.5.0"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.5.1"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v5" /* v0.4.17 : relecture complète après suppression du filtre Dossier, puis synchros différentielles */, favtop: "hop.favtop.v1" };
 
@@ -1098,10 +1174,12 @@ function applyTheme(id) {
   var lgf = darkMode ? "#eef4fb" : null;
   if (hl && hl.length >= 5) {
     r.setProperty("--lg-h", hl[0]); r.setProperty("--lg-o", hl[1]);
-    r.setProperty("--lg-p", hl[2]); r.setProperty("--lg-l", hl[3]); r.setProperty("--lg-a", hl[4]);
+    r.setProperty("--lg-p", hl[2]); r.setProperty("--lg-la", hl[3]); r.setProperty("--lg-b", hl[4]);
   } else if (lgf) {
-    ["--lg-h", "--lg-o", "--lg-p", "--lg-l", "--lg-a"].forEach(function (prop) { r.setProperty(prop, lgf); });
+    ["--lg-h", "--lg-o", "--lg-p", "--lg-la", "--lg-b"].forEach(function (prop) { r.setProperty(prop, lgf); });
   }
+  /* v0.5.1 : anciens noms erronés retirés ; Minimal retrouve H/P/La/! noirs et seul O coloré. */
+  ["--lg-l", "--lg-a"].forEach(function (prop) { try { r.removeProperty(prop); } catch (e) {} });
   r.setProperty("--accent-lt", campus ? p.accent : ((darkMode && t.hopN) ? t.hopN[1] : t.accent));
   var meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", campus ? p.header : t.g1);
@@ -2304,7 +2382,7 @@ function render() {
     else { ui.q = ""; ui.tag = ""; ui.tab = ""; ui.catOpen = false; }
     var sb0 = document.getElementById("search"); if (sb0 && sb0.value) sb0.value = "";
     var sx0 = document.getElementById("sq-x"); if (sx0) sx0.classList.remove("show");
-    var sg0 = document.getElementById("search-sugg"); if (sg0) { sg0.innerHTML = ""; sg0.style.display = "none"; }
+    sqDismissedQuery = null; sqHideSuggestion();
     /* v0.4.13 : revenir par le TITRE de la partie (Guidelines / Drogues) reprend le dernier affichage
        (la fiche ouverte, ou la liste si c'était la liste) ; une navigation directe vers un contenu
        de l'autre partie (wikilink fiche↔guideline) n'est jamais détournée */
@@ -2397,7 +2475,7 @@ function renderHome() {
   };
 
   /* --- Section ⭐ Favoris (uniquement si l'onglet est actif) --- */
-  if (ui.tab === "fav") {
+  if (!q && ui.tab === "fav") {
     var favList = fiches.filter(function (f) {
       return favs.indexOf(f.slug) >= 0 && (!q || f.text.indexOf(q) >= 0);
     });
@@ -2410,7 +2488,7 @@ function renderHome() {
   }
 
   /* --- Section 🕘 Récents (uniquement si l'onglet est actif) --- */
-  if (ui.tab === "recent") {
+  if (!q && ui.tab === "recent") {
     var recs = recents.map(function (s) { return fiches.find(function (f) { return f.slug === s; }); })
       .filter(Boolean).filter(function (f) { return !q || f.text.indexOf(q) >= 0; })
       .slice(0, 6);
@@ -2465,7 +2543,7 @@ function renderHome() {
     if (pinSommaires && ui.tag) html += '<p class="fiches-label list-section-label">Fiches - ' + esc(ui.tag) + '</p>';
     else html += "<p style='font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:0 0 4px'>" + esc(label) + " \u00b7 " + list.length + "</p>"; /* v0.3.8 : colle la liste */
     if (q) {
-      html += '<div class="anlist">' + list.map(function (f) { return anRowHtml(f); }).join("") + "</div>";
+      html += '<div class="anlist sq-results">' + list.map(function (f) { return anRowHtml(f); }).join("") + "</div>" + sqScrollHint(list.length);
     } else {
       var groups = {};
       list.forEach(function (f) {
@@ -2490,50 +2568,14 @@ function renderHome() {
     html += '<div class="empty">' + emptyMsg + "</div>";
   }
 
-  /* --- Recherche globale : calculateur + pages « Normes et mesures » + fichiers Labo/Scores --- */
-  if (q) {
-    var glob = [];
-    fiches.filter(function (f) { return f.poso.length && f.text.indexOf(q) >= 0; }).slice(0, 3).forEach(function (f) {
-      glob.push({ t: f.title, d: "Calculateur de dose", li: hlKind(f.tags), href: "#/calculateur?f=" + encodeURIComponent(f.slug) });
-    });
-    var NORMES_PAGES = [
-      { t: "Biométrie", d: "Poids, taille, IMC, PC — percentiles OMS / CDC", href: "#/biometrie/percentiles", kw: "poids taille imc percentile perimetre cranien croissance oms cdc z score surface corporelle sc" },
-      { t: "Hémodynamique", d: "Tension artérielle et fréquence cardiaque selon l'âge", href: "#/biometrie/hemodynamique", kw: "tension arterielle ta fc frequence cardiaque hemodynamique pouls hta map epals signes vitaux" },
-      { t: "Protocoles HOP", d: "Protocoles d'hospitalisation", href: "#/protocoles", kw: "protocole protocoles hop hospitalisation conduite a tenir procedure" },
-      { t: "Laboratoire", d: "Valeurs biologiques de référence", href: "#/laboratoire", kw: "laboratoire labo nfs formule sanguine hemoglobine hte plaquettes leucocytes vcm biologie sang" },
-      { t: "Scores cliniques", d: "Scores et repères cliniques en pédiatrie", href: "#/scores", kw: "scores cliniques tanner puberte developpement glasgow" },
-      { t: "Échelles de douleur", d: "Échelles d'évaluation de la douleur", href: "#/douleur", kw: "douleur analgesie echelle eeva flacc chips edmonton wong baker douleur enfant post operatoire" }
-    ];
-    guides.filter(function (g) { return g.text.indexOf(q) >= 0; }).slice(0, 3).forEach(function (g) {
-      glob.push({ t: g.title, d: "Guidelines", li: hlKind(g.tags), href: "#/guideline/" + encodeURIComponent(g.slug) });
-    });
-    NORMES_PAGES.forEach(function (p) {
-      if (norm(p.t + " " + p.kw).indexOf(q) >= 0) glob.push({ t: p.t, d: p.d, href: p.href });
-    });
-    Object.keys(DOCS_CACHE.files || {}).forEach(function (n) {
-      var parts = splitFiche(DOCS_CACHE.files[n].md);
-      var txt = norm((parts.fm.titre || "") + " " + (parts.fm.description || "") + " " + parts.body);
-      if (txt.indexOf(q) < 0) return;
-      var kinds = docKinds(parts.fm);
-      if (!kinds.length) return;
-      var k0 = kinds[0];
-      glob.push({ t: parts.fm.titre || n.replace(/\.md$/i, ""), d: docTitre(k0), li: hlKind(parts.fm.tags), href: "#/" + docRoute(k0) + "/view/" + encodeURIComponent(n) });
-    });
-    if (glob.length) {
-      html += sect("🔎 Aussi dans HOPLa", '<div class="droplist" style="margin-bottom:0">' + glob.slice(0, 8).map(function (g) {
-        return '<div class="dropitem' + (g.li ? ' ' + g.li + '-item' : '') + '" onclick="window.location.hash=\'' + g.href + '\">' + esc(g.t) +
-          '<span class="m" style="float:right;margin-top:2px">' + esc(g.d) + "</span></div>";
-      }).join("") + "</div>");
-    }
-  }
   view.innerHTML = html;
-  updateSearchSugg();
   anLayout();
 }
 
 /* v0.3.32 audit : cardHtml supprimee (code mort, 0 reference) */
 
 function anRowHtml(f) {
+  if (norm(ui.q)) return medSearchRowHtml(f);
   var isFav = favs.indexOf(f.slug) >= 0;
   return '<div class="anrow' + (isSommaireFiche(f) ? ' sommaire-row' : '') + (liaisonMode && hasLiaisonTags(f.tags) ? ' liaison-item' : '') + '" onclick="openFiche(\'' + f.slug + '\')">' +
     '<span class="t">' + MED_PICTO + " " + hlMark(f.title, ui.q) + "</span>" +
@@ -2626,72 +2668,39 @@ function hlMark(text, q) {
 }
 var MED_PICTO = '<svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-3px;flex:0 0 auto"><rect x="3" y="8.6" width="18" height="6.8" rx="3.4" fill="none" stroke="var(--accent)" stroke-width="1.8"/><line x1="12" y1="9.4" x2="12" y2="14.6" stroke="var(--accent)" stroke-width="1.8"/></svg>';
 var TAG_PICTO = '<svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-3px;flex:0 0 auto"><path d="M3 12 L12 3 h8 a1 1 0 0 1 1 1 v8 l-9 9 z" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round"/><circle cx="16.5" cy="7.5" r="1.6" fill="var(--accent)"/></svg>';
-function suggTag(t) {
-  var box = document.getElementById("search-sugg");
-  if (box) box.style.display = "none";
-  ui.tab = "cats"; ui.catOpen = false;
-  setTag(t);
-}
-function fIndicRaw(f) {
-  if (f._indicRaw === undefined) {
-    var seg = "";
-    var m = /##\s*Indications[\s\S]*?(?=\n##\s|$)/i.exec(f.md || "");
-    if (m) seg = m[0];
-    var mq = /\*\*Principales indications\*\*\s*:?\s*([^\n]+)/i.exec(f.md || "");
-    if (mq && seg.indexOf(mq[1].trim()) < 0) seg = mq[1] + "\n" + seg;
-    f._indicRaw = seg;
-  }
-  return f._indicRaw;
-}
 function stripMd(s) { return String(s).replace(/[\|#*_>`\[\]]/g, " ").replace(/\s+/g, " ").trim(); }
-function indicSnippet(f, q) {
-  var raw = fIndicRaw(f);
-  if (!raw) return "";
-  var low = raw.toLowerCase();
-  var idx = -1;
-  var terms = norm(q).split(/\s+/).filter(function (t) { return t.length > 1; });
-  for (var i = 0; i < terms.length; i++) { var j = low.indexOf(terms[i]); if (j >= 0 && (idx < 0 || j < idx)) idx = j; }
+function searchSnippet(item, q) {
+  var raw = String(item && item.md || "");
+  var nq = norm(q);
+  if (!raw || !nq) return "";
+  var idx = norm(raw).indexOf(nq);
   if (idx < 0) return "";
-  var a = Math.max(0, idx - 45), b = Math.min(raw.length, idx + 65);
-  var s = stripMd(raw.substring(a, b));
-  if (!s) return "";
-  return (a > 0 ? "\u2026 " : "") + s + (b < raw.length ? " \u2026" : "");
+  var a = Math.max(0, idx - 52), b = Math.min(raw.length, idx + nq.length + 88);
+  var text = stripMd(raw.substring(a, b));
+  if (!text) return "";
+  return (a > 0 ? "… " : "") + text + (b < raw.length ? " …" : "");
 }
-function updateSearchSugg() {
-  var box = document.getElementById("search-sugg");
-  if (!box) return;
-  var q = norm(ui.q);
-  if (!q) { box.innerHTML = ""; box.style.display = "none"; return; }
-  var html = "";
-  var visTags = MED_SECTEURS.filter(function (sc) { return norm(sc.nom).indexOf(q) >= 0; }).slice(0, 3); /* v0.3.32 : secteurs canoniques */
-  html += visTags.map(function (sc) {
-    var si = MED_SECTEURS.indexOf(sc);
-    var n = fiches.filter(function (f) { return medFicheInSecteur(f, si); }).length;
-    return '<div class="sitem" onclick="suggTag(\'' + esc(sc.nom) + '\')">' + TAG_PICTO + ' Secteur : ' + esc(sc.nom) + '<span style="float:right;color:var(--muted);font-weight:400;font-size:12px">' + n + ' fiche(s)</span></div>';
-  }).join("");
-  var byTitle = fiches.filter(function (f) { return norm(f.title).indexOf(q) >= 0; }).slice(0, 6);
-  html += byTitle.map(function (f) { return '<div class="sitem" onclick="suggPick(\'' + f.slug + '\')">' + MED_PICTO + ' ' + esc(f.title) + '</div>'; }).join("");
-  var rest = 8 - visTags.length - byTitle.length;
-  if (rest > 0) {
-    var seen = {};
-    byTitle.forEach(function (f) { seen[f.slug] = 1; });
-    fiches.forEach(function (f) {
-      if (rest <= 0) return;
-      if (seen[f.slug]) return;
-      var sn = indicSnippet(f, q);
-      if (sn) {
-        html += '<div class="sitem" onclick="suggPick(\'' + f.slug + '\')">' + MED_PICTO + ' ' + esc(f.title) + ' <span style="font-weight:400;color:var(--muted);font-size:12.5px">' + esc(sn) + '</span></div>';
-        rest--;
-      }
-    });
-  }
-  box.innerHTML = html;
-  box.style.display = html ? "block" : "none";
+function searchMatchLocation(item, q, tags, kind) {
+  var nq = norm(q);
+  if (norm(item.title || "").indexOf(nq) >= 0) return "Titre ou nom commercial";
+  if ((tags || []).some(function (t) { return norm(t).indexOf(nq) >= 0; })) return kind === "gl" ? "Catégorie ou tag" : "Secteur ou tag";
+  return kind === "gl" ? "Contenu de la guideline" : kind === "normes" ? "Contenu de la mesure" : "Contenu de la fiche";
 }
-function suggPick(slug) {
-  var box = document.getElementById("search-sugg");
-  if (box) box.style.display = "none";
-  openFiche(slug);
+function sqResultMainHtml(item, q, opt) {
+  var sn = searchSnippet(item, q);
+  return '<span class="t"><span class="sq-result-title">' + (opt.icon || "") + " " + hlMark(item.title, q) + (opt.titleExtra || "") + '</span>' +
+    '<span class="sq-result-meta"><span class="sq-type">' + esc(opt.type) + '</span><span>Trouvé dans : ' + esc(searchMatchLocation(item, q, opt.tags, opt.kind)) + '</span></span>' +
+    (sn ? '<span class="sq-snippet">' + hlMark(sn, q) + '</span>' : '') + '</span>';
+}
+function sqScrollHint(n) {
+  return n > 5 ? '<div class="sq-scroll-hint">Faites défiler la liste pour voir les résultats suivants.</div>' : '';
+}
+function medSearchRowHtml(f) {
+  var isFav = favs.indexOf(f.slug) >= 0;
+  var main = sqResultMainHtml(f, ui.q, { icon: MED_PICTO, type: isSommaireFiche(f) ? "Fiche sommaire" : "Fiche médicament", tags: f.tags, kind: "med" });
+  return '<div class="anrow sq-result' + (isSommaireFiche(f) ? ' sommaire-row' : '') + (liaisonMode && hasLiaisonTags(f.tags) ? ' liaison-item' : '') + '" onclick="openFiche(\'' + f.slug + '\')">' + main +
+    '<span class="anrow-r">' + ((f.poso || []).length ? '<a class="sq-calc" href="#/calculateur?f=' + encodeURIComponent(f.slug) + '" onclick="event.stopPropagation()">Calculateur</a>' : '') +
+    '<button class="star" style="padding:0 2px" title="Favori" onclick="toggleFavStar(event,\'' + f.slug + '\')">' + (isFav ? "★" : "☆") + '</button></span></div>';
 }
 
 /* ================================================================
@@ -2725,39 +2734,18 @@ function setGlTag(t) {
 }
 /* v0.3.32 audit : setGlTagTog supprimee (code mort, 0 reference) */
 /* v0.3.32 audit : clearGlFilters supprimee (code mort, 0 reference) */
-function glSuggTag(t) {
-  var box = document.getElementById("search-sugg");
-  if (box) box.style.display = "none";
-  setGlTag(t);
-}
-function updateGlSugg() {
-  var box = document.getElementById("search-sugg");
-  if (!box) return;
-  var q = norm(glUi.q);
-  if (!q) { box.innerHTML = ""; box.style.display = "none"; return; }
-  var html = "";
-  var sectors = [], seen = {};
-  guides.forEach(function (g) { glTags(g).forEach(function (t) {
-    if (isHiddenSecteurTag(t) || seen[t]) return;
-    if (norm(t).indexOf(q) >= 0) { seen[t] = 1; sectors.push(t); }
-  }); });
-  sectors.sort().slice(0, 3).forEach(function (t) {
-    var n = guides.filter(function (g) { return glTags(g).map(norm).indexOf(norm(t)) >= 0; }).length;
-    return html += '<div class="sitem" onclick="glSuggTag(\'' + esc(t) + '\')">' + TAG_PICTO + ' Catégorie : ' + esc(t) + '<span style="float:right;color:var(--muted);font-weight:400;font-size:12px">' + n + ' fiche(s)</span></div>';
-  });
-  var items = guides.filter(function (g) { return norm(g.title).indexOf(q) >= 0; }).slice(0, 6);
-  html += items.map(function (g) { return '<div class="sitem" onclick="glSuggPick(\'' + esc(g.slug) + '\')">' + GL_PICTO + ' ' + esc(g.title) + '</div>'; }).join("");
-  box.innerHTML = html;
-  box.style.display = html ? "block" : "none";
-}
-function glSuggPick(slug) {
-  var box = document.getElementById("search-sugg");
-  if (box) box.style.display = "none";
-  window.location.hash = "#/guideline/" + encodeURIComponent(slug);
-}
 function glTags(g) { return g.tags.filter(function (t) { return normKey(t) !== "guidelines"; }); }
 var GL_PICTO = '<svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-3px;flex:0 0 auto"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 2v5h5" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+function glSearchRowHtml(g) {
+  var isFav = glFavs.indexOf(g.slug) >= 0;
+  var avG = (g.tags || []).some(function (t) { return normKey(t) === "a_valider"; });
+  var main = sqResultMainHtml(g, glUi.q, { icon: GL_PICTO, type: isSommaireFiche(g) ? "Fiche sommaire" : "Guideline", tags: glTags(g), kind: "gl",
+    titleExtra: avG ? ' <span class="tagchip" style="background:#b45309;color:#fff">À valider</span>' : '' });
+  return '<div class="anrow sq-result' + (isSommaireFiche(g) ? ' sommaire-row' : '') + '" onclick="openGuide(\'' + g.slug + '\')">' + main +
+    '<span class="anrow-r"><button class="star" style="padding:0 2px" title="Favori" onclick="toggleGlFavStar(event,\'' + g.slug + '\')">' + (isFav ? "★" : "☆") + '</button></span></div>';
+}
 function glRowHtml(g) {
+  if (norm(glUi.q)) return glSearchRowHtml(g);
   var isFav = glFavs.indexOf(g.slug) >= 0;
   var avG = (g.tags || []).some(function (t) { return normKey(t) === "a_valider"; });
   var hl = hlKind(g.tags);
@@ -2891,13 +2879,13 @@ function renderGuidelines() {
   var sect = function (title, cardsHtml) {
     return "<p class='sectp' style='font-size:12.5px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px'>" + title + "</p>" + cardsHtml + "<div style='height:16px'></div>";
   };
-  if (glUi.tab === "fav") {
+  if (!q && glUi.tab === "fav") {
     var favList = guides.filter(function (g) { return glFavs.indexOf(g.slug) >= 0 && (!q || g.text.indexOf(q) >= 0); });
     html += favList.length
       ? sect("Mes favoris · " + favList.length, '<div class="anlist">' + favList.map(glRowHtml).join("") + "</div>")
       : sect("Mes favoris", '<div class="empty">Aucune fiche guideline en favori — touchez l\'étoile ☆ d\'une fiche pour l\'ajouter.</div>');
   }
-  if (glUi.tab === "recent") {
+  if (!q && glUi.tab === "recent") {
     var recs = glRecents.map(function (s) { return guides.find(function (g) { return g.slug === s; }); })
       .filter(Boolean).filter(function (g) { return !q || g.text.indexOf(q) >= 0; }).slice(0, 6);
     html += recs.length
@@ -2916,12 +2904,11 @@ function renderGuidelines() {
   var label = glUi.tag || (q ? "🔎 Résultats" : "Toutes les guidelines");
   if (list.length) {
     html += "<p style='font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:0 0 4px'>" + esc(label) + " \u00b7 " + list.length + "</p>"; /* v0.3.8 : colle la liste */
-    html += q ? '<div class="anlist">' + list.map(glRowHtml).join("") + "</div>" : glSectoredList(list); /* v0.3.4 : plus de section Favoris en tete */
+    html += q ? '<div class="anlist sq-results">' + list.map(glRowHtml).join("") + "</div>" + sqScrollHint(list.length) : glSectoredList(list); /* v0.3.4 : plus de section Favoris en tete */
   } else if (!glUi.tab || glUi.tab === "cats") {
     html += '<div class="empty">' + (q || glUi.tag ? "Aucune fiche guideline ne correspond." : "Aucune fiche guideline.") + "</div>";
   }
   view.innerHTML = html;
-  updateGlSugg();
   anLayout();
   if (glUi.cat >= 0 && !q) { /* v0.3.4 : categorie demandee -> ouverte et a l'ecran */
     var elc = document.getElementById("glsec-" + glUi.cat);
@@ -3322,7 +3309,7 @@ function sqClear() {
   if (c0 === "gl") glUi.q = ""; else if (c0 === "normes") nmUi.q = ""; else ui.q = "";
   var s0 = document.getElementById("search"); if (s0) s0.value = "";
   var x0 = document.getElementById("sq-x"); if (x0) x0.classList.remove("show");
-  var box0 = document.getElementById("search-sugg"); if (box0) { box0.innerHTML = ""; box0.style.display = "none"; }
+  sqDismissedQuery = null; sqHideSuggestion();
   if (c0 === "normes") { render(); }
   else if (sqCorpus() === "gl") {
     var h = window.location.hash || "#/guidelines";
@@ -3335,11 +3322,116 @@ function sqClear() {
 }
 function sqInput(v) {
   var c = sqCorpus();
+  if (v !== sqDismissedQuery) sqDismissedQuery = null;
   if (c === "gl") glUi.q = v; else if (c === "normes") nmUi.q = v; else ui.q = v;
-  if (c === "normes") { renderNormesResults(); sqSyncBar(); return; } /* v0.4.65 : recherche locale à la partie Mesures */
+  if (c === "normes") {
+    if (!v.trim()) render(); else { renderNormesResults(); sqSyncBar(); }
+    return;
+  }
   var h = window.location.hash || "#/";
   if (c === "gl") { if (h.indexOf("#/guidelines") !== 0) window.location.hash = "#/guidelines"; else renderGuidelines(); }
   else { if (h !== "#/drogues" && h !== "#") window.location.hash = "#/drogues"; else renderHome(); }
+  sqSyncBar();
+}
+
+/* v0.5.1 : complétion inline issue des mots du corpus courant. Aucun remplacement automatique. */
+var sqSuggestion = null, sqDismissedQuery = null, sqLexiconCache = {};
+var SQ_STOP_WORDS = new Set(("a au aux avec ce cela celle celles celui ceux chez dans de des du elle elles en est et etre eux fait fois il ils la le les leur leurs mais mon ma mes ne ni nos notre nous on ont ou par pas pour qu que qui sa se ses si son sur ta te tes ton tous tout toute toutes un une vos votre vous avec chez sans sous entre plus aussi alors comme cette selon dont from that this with are was were have has had will would can could should").split(" "));
+function sqSearchListActive() {
+  var c = sqCorpus(), h = window.location.hash || "";
+  if (c === "gl") return h === "#/guidelines";
+  if (c === "normes") return h.indexOf("#/laboratoire") === 0 || h.indexOf("#/scores") === 0 || h.indexOf("#/douleur") === 0 || h.indexOf("#/biometrie") === 0 || h.indexOf("#/protocoles") === 0;
+  return h === "#/drogues";
+}
+function sqLexiconItems(c) {
+  if (c === "gl") return guides.map(function (g) { return { title: g.title, tags: glTags(g), md: g.md || "" }; });
+  if (c === "normes") {
+    return Object.keys(DOCS_CACHE.files || {}).sort().map(function (n) {
+      var parts = splitFiche(DOCS_CACHE.files[n].md || "");
+      var tags = Array.isArray(parts.fm.tags) ? parts.fm.tags : (parts.fm.tags ? [String(parts.fm.tags)] : []);
+      return { title: parts.fm.titre || n.replace(/\.md$/i, ""), tags: tags, description: parts.fm.description || "", md: parts.body || "" };
+    });
+  }
+  return fiches.map(function (f) { return { title: f.title, tags: f.tags || [], md: f.md || "" }; });
+}
+function sqLexiconStamp(c) {
+  if (c === "gl") return guides.map(function (g) { return g.slug + ":" + (g.md || "").length + ":" + (g.updated || ""); }).join("|");
+  if (c === "normes") return Object.keys(DOCS_CACHE.files || {}).sort().map(function (n) { return n + ":" + (DOCS_CACHE.files[n].md || "").length; }).join("|");
+  return fiches.map(function (f) { return f.slug + ":" + (f.md || "").length + ":" + (f.updated || ""); }).join("|");
+}
+function sqLexicon(c) {
+  var stamp = sqLexiconStamp(c);
+  if (sqLexiconCache[c] && sqLexiconCache[c].stamp === stamp) return sqLexiconCache[c].lexicon;
+  var lexicon = new Map();
+  function addWords(text, weight) {
+    var words = String(text || "").match(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*/gu) || [];
+    words.forEach(function (raw) {
+      var key = norm(raw);
+      if (key.length < 4 || SQ_STOP_WORDS.has(key) || /^\d+$/.test(key)) return;
+      var cur = lexicon.get(key);
+      if (!cur) { lexicon.set(key, { word: raw, score: weight, priority: weight }); return; }
+      cur.score += weight;
+      if (weight > cur.priority) { cur.priority = weight; cur.word = raw; }
+    });
+  }
+  sqLexiconItems(c).forEach(function (item) {
+    addWords(item.title, 30); addWords((item.tags || []).join(" "), 12); addWords(item.description || "", 8); addWords(item.md, 1);
+  });
+  sqLexiconCache[c] = { stamp: stamp, lexicon: lexicon };
+  return lexicon;
+}
+function sqFindSuggestion(token, c) {
+  var prefix = norm(token), best = null, lexicon = sqLexicon(c);
+  lexicon.forEach(function (entry, key) {
+    if (key.length <= prefix.length || key.indexOf(prefix) !== 0) return;
+    if (!best || entry.priority > best.entry.priority ||
+        (entry.priority === best.entry.priority && entry.score > best.entry.score) ||
+        (entry.priority === best.entry.priority && entry.score === best.entry.score && key.length < best.key.length) ||
+        (entry.priority === best.entry.priority && entry.score === best.entry.score && key.length === best.key.length && key < best.key)) best = { key: key, entry: entry };
+  });
+  return best ? best.entry.word : null;
+}
+function sqHideSuggestion() {
+  sqSuggestion = null;
+  var typed = document.getElementById("sq-ghost-typed"), rest = document.getElementById("sq-ghost-rest");
+  if (typed) typed.textContent = ""; if (rest) rest.textContent = "";
+  var bar = document.querySelector(".topbar .searchbar"), accept = document.getElementById("sq-accept");
+  if (bar) bar.classList.remove("has-suggestion");
+  if (accept) accept.classList.remove("show");
+}
+function sqUpdateSuggestion() {
+  var s = document.getElementById("search");
+  if (!s) { sqHideSuggestion(); return; }
+  var value = s.value || '', c = sqCorpus();
+  var focused = document.activeElement === s;
+  var caret = typeof s.selectionStart === "number" ? s.selectionStart : value.length;
+  if (!sqSearchListActive() || sqDismissedQuery === value || !value.trim() || (focused && caret !== value.length)) { sqHideSuggestion(); return; }
+  var tm = /([\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*)$/u.exec(value), token = tm ? tm[1] : "";
+  if (norm(token).length < 3) { sqHideSuggestion(); return; }
+  var word = sqFindSuggestion(token, c);
+  if (!word || norm(word) === norm(token)) { sqHideSuggestion(); return; }
+  var completion = word.slice(token.length);
+  if (!completion) { sqHideSuggestion(); return; }
+  sqSuggestion = { word: word, token: token, corpus: c };
+  var typed = document.getElementById("sq-ghost-typed"), rest = document.getElementById("sq-ghost-rest");
+  if (typed) typed.textContent = value; if (rest) rest.textContent = completion;
+  var bar = document.querySelector(".topbar .searchbar"), accept = document.getElementById("sq-accept");
+  if (bar) bar.classList.add("has-suggestion");
+  if (accept) { accept.classList.add("show"); accept.setAttribute("aria-label", "Compléter avec " + word); accept.title = "Compléter avec " + word + " (Entrée ou flèche droite)"; }
+}
+function sqAcceptSuggestion() {
+  if (!sqSuggestion || sqSuggestion.corpus !== sqCorpus()) return;
+  var s = document.getElementById("search"); if (!s) return;
+  var value = s.value || '', start = value.length - sqSuggestion.token.length;
+  var next = value.slice(0, start) + sqSuggestion.word;
+  sqDismissedQuery = null; sqHideSuggestion(); s.value = next; sqInput(next);
+  s.focus(); s.setSelectionRange(next.length, next.length); sqUpdateSuggestion();
+}
+function sqSearchKeyDown(ev) {
+  var s = document.getElementById("search"); if (!s) return;
+  var caretAtEnd = typeof s.selectionStart !== "number" || s.selectionStart === s.value.length;
+  if ((ev.key === "Enter" || ev.key === "ArrowRight") && sqSuggestion && caretAtEnd) { ev.preventDefault(); sqAcceptSuggestion(); return; }
+  if (ev.key === "Escape" && sqSuggestion) { sqDismissedQuery = s.value; sqHideSuggestion(); }
 }
 function sqSyncBar() {
   var c = sqCorpus();
@@ -3348,17 +3440,25 @@ function sqSyncBar() {
   if (s) {
     var v = c === "normes" ? nmUi.q : (gl ? glUi.q : ui.q);
     if (s.value !== v) s.value = v;
-    s.placeholder = gl ? "Rechercher une guideline, une cat\u00e9gorie, un sujet…" : c === "normes" ? "Rechercher un score, une norme\u2026" : "Rechercher un médicament, une indication, une dose…";
+    s.placeholder = gl ? "Rechercher une guideline, une catégorie, un sujet…" : c === "normes" ? "Rechercher un score, une norme…" : "Rechercher un médicament, une indication, une dose…";
   }
   var x = document.getElementById("sq-x");
-  if (x) x.classList.toggle("show", !!(c === "normes" ? nmUi.q : (gl ? glUi.q : ui.q)));
+  var q = c === "normes" ? nmUi.q : (gl ? glUi.q : ui.q);
+  if (x) x.classList.toggle("show", !!q);
+  setRootClass("sq-searching", !!q && sqSearchListActive());
   if (!sqHold && !sqOpen) sqApply();
+  sqUpdateSuggestion();
 }
 var sqBootDone = false;
 function sqBoot() {
   if (sqBootDone) return; sqBootDone = true;
   var s = document.getElementById("search");
-  if (s) s.addEventListener("input", function () { sqInput(this.value); });
+  if (s) {
+    s.addEventListener("input", function () { sqInput(this.value); });
+    s.addEventListener("keydown", sqSearchKeyDown);
+    s.addEventListener("keyup", function (ev) { if (["ArrowLeft", "ArrowRight", "Home", "End"].indexOf(ev.key) >= 0) sqUpdateSuggestion(); });
+    s.addEventListener("click", sqUpdateSuggestion); s.addEventListener("focus", sqUpdateSuggestion);
+  }
   sqSyncBar();
 }
 function sqTabClear(view) { /* v0.4.10 : le ✕ retire aussi le filtre secteur/catégorie actif */
@@ -5571,7 +5671,7 @@ function docsShowList(kind) {
 /* v0.4.65 : recherche locale à la partie Mesures (Labo / Scores / Protocoles HOP) */
 var nmUi = { q: "" };
 function nmSearchRows() {
-  var q = docsNorm(nmUi.q.trim());
+  var q = norm(nmUi.q.trim());
   var names = Object.keys(DOCS_CACHE.files).sort();
   var rows = [];
   for (var i = 0; i < names.length; i++) {
@@ -5583,42 +5683,28 @@ function nmSearchRows() {
     var base = names[i].replace(/\.md$/i, "");
     var t = (parts.fm && typeof parts.fm.titre === "string" && parts.fm.titre.trim()) ? parts.fm.titre.trim() : base;
     var d = (parts.fm && typeof parts.fm.description === "string" && parts.fm.description.trim()) ? parts.fm.description.trim() : "Document « " + base + " »";
-    if (q && docsNorm(t + " " + d).indexOf(q) < 0) continue;
-    rows.push({ t: t, d: d, kind: kind, href: "#/" + route + "/view/" + encodeURIComponent(names[i]) });
+    var tags = Array.isArray(parts.fm.tags) ? parts.fm.tags : (parts.fm.tags ? [String(parts.fm.tags)] : []);
+    var item = { title: t, md: parts.body || "", tags: tags };
+    if (q && norm(t + " " + d + " " + tags.join(" ") + " " + (parts.body || "")).indexOf(q) < 0) continue;
+    rows.push({ t: t, d: d, kind: kind, href: "#/" + route + "/view/" + encodeURIComponent(names[i]), title: t, md: parts.body || "", tags: tags, description: d });
   }
+  if (q) rows.sort(function (a, b) { return searchRelevance(b, q, b.tags) - searchRelevance(a, q, a.tags) || a.t.localeCompare(b.t, "fr"); });
   return rows;
+}
+function nmSearchRowHtml(r, last) {
+  var main = sqResultMainHtml(r, nmUi.q, { icon: NM_ICO[r.kind] || NM_ICO.scores, type: docTitre(r.kind), tags: r.tags, kind: "normes" });
+  return '<a href="' + r.href + '" class="sq-doc-link"><div class="anrow sq-result">' + main + '<span class="anrow-r"><span class="sq-open">›</span></span></div></a>';
 }
 function renderNormesResults() {
   var view = document.getElementById("view");
   var rows = nmSearchRows();
-  var html = '<div class="page-title">R\u00e9sultats dans Mesures</div>' +
+  var html = '<div class="page-title">Résultats dans Mesures</div>' +
     '<div class="field-note" style="margin:4px 0 10px">' + rows.length + ' document(s) — Scores cliniques, Laboratoire, Protocoles HOP, Échelles de douleur.</div>';
   var body = "";
-  for (var j = 0; j < rows.length; j++) body += docRow(rows[j].kind, rows[j], j === rows.length - 1);
-  if (!body) body = '<div class="warning-box">Aucun document ne correspond à « ' + esc(nmUi.q.trim()) + ' » dans Scores cliniques ou Laboratoire, Protocoles HOP.</div>';
-  else body = '<div class="card" style="padding:6px 16px">' + body + "</div>";
+  for (var j = 0; j < rows.length; j++) body += nmSearchRowHtml(rows[j], j === rows.length - 1);
+  if (!body) body = '<div class="warning-box">Aucun document ne correspond à « ' + esc(nmUi.q.trim()) + ' » dans Scores cliniques, Laboratoire, Protocoles HOP ou Échelles de douleur.</div>';
+  else body = '<div class="card sq-doc-card"><div class="anlist sq-results">' + body + '</div></div>' + sqScrollHint(rows.length);
   view.innerHTML = html + body;
-  updateNmSugg();
-}
-
-/* v0.4.75 : suggestions de recherche dans Mesures, harmonisees avec Medicaments et Guidelines (titres des documents, clic = ouverture directe) */
-function nmSuggPick(href) {
-  var box = document.getElementById("search-sugg");
-  if (box) box.style.display = "none";
-  window.location.hash = href;
-}
-function updateNmSugg() {
-  var box = document.getElementById("search-sugg");
-  if (!box) return;
-  var q = nmUi.q.trim();
-  if (!q) { box.innerHTML = ""; box.style.display = "none"; return; }
-  var rows = nmSearchRows().slice(0, 8);
-  var html = rows.map(function (r) {
-    var h = String(r.href).replace(/'/g, "%27");
-    return '<div class="sitem" onclick="nmSuggPick(\'' + h + '\')">' + (NM_ICO[r.kind] || NM_ICO.scores) + " " + esc(r.t) + '</div>';
-  }).join("");
-  box.innerHTML = html;
-  box.style.display = html ? "block" : "none";
 }
 
 function docsStatus(m) { var s = document.getElementById("docs-status"); if (s) s.innerHTML = m; }
