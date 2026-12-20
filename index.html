@@ -869,6 +869,39 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
     .sq-snippet { font-size: 11.5px; }
     .sq-calc { padding: 5px 6px; font-size: 10.5px; }
   }
+
+  /* ---------- v0.5.3 : navigation par sectors/categories ---------- */
+  .sq-check { display: inline-block; width: 14px; min-width: 14px; color: var(--accent); font-weight: 900; text-align: center; }
+  .sq-mi.on { background: var(--accent-soft); color: var(--ink); }
+  .nav-toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 7px 0 9px; }
+  .nav-filter-btn, .nav-av-btn, .nav-back-btn { border: 1px solid var(--border); background: var(--card); color: var(--muted); border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .nav-filter-btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
+  .nav-av-btn { margin-left: auto; }
+  .nav-av-btn.on { background: #B45309; border-color: #B45309; color: #FFF; }
+  .nav-grid-frame { background: #F5F6F7; border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; margin: 8px 0 14px; }
+  html.dark .nav-grid-frame { background: #1C1C1C; }
+  html.t-campus .nav-grid-frame { background: var(--card); box-shadow: none; }
+  .nav-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .nav-cat-card { position: relative; min-width: 0; }
+  .nav-cat-open { width: 100%; min-height: 116px; height: 100%; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--ink); padding: 12px 8px 8px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 7px; font: inherit; cursor: pointer; box-shadow: var(--shadow); }
+  html.t-campus .nav-cat-open { box-shadow: none; border-radius: var(--campus-radius, var(--radius)); }
+  .nav-cat-icon { width: 44px; height: 44px; min-width: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; }
+  .nav-cat-icon svg { width: 25px; height: 25px; }
+  .nav-cat-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: 12px; line-height: 1.18; font-weight: 750; text-align: center; max-width: 100%; padding: 0 10px; }
+  .nav-cat-count { color: var(--muted); font-size: 11px; line-height: 1; }
+  .nav-cat-star { position: absolute; top: 3px; right: 3px; z-index: 2; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 18px; line-height: 28px; cursor: pointer; }
+  .nav-cat-star.on { color: #B45309; }
+  .nav-section-title { font-size: 12.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin: 13px 2px 6px; }
+  .nav-cat-head { display: flex; align-items: center; gap: 10px; margin: 8px 0 12px; }
+  .nav-cat-head .nav-cat-icon { width: 42px; height: 42px; min-width: 42px; }
+  .nav-cat-head-text { min-width: 0; flex: 1; }
+  .nav-cat-head-title { font-size: 19px; line-height: 1.2; font-weight: 800; }
+  .nav-cat-head-sub { color: var(--muted); font-size: 12px; }
+  .nav-back-btn { border-radius: 9px; margin-bottom: 7px; }
+  .nav-empty { padding: 14px 4px; color: var(--muted); }
+  @media (min-width: 700px) { .nav-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .nav-cat-open { min-height: 124px; } .nav-cat-name { font-size: 13px; } }
+  @media (min-width: 1000px) { .nav-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 380px) { .nav-grid-frame { padding: 7px; } .nav-grid { gap: 6px; } .nav-cat-open { min-height: 110px; padding-left: 5px; padding-right: 5px; } .nav-cat-name { font-size: 11px; padding: 0 7px; } }
 </style>
 </head>
 <body>
@@ -895,12 +928,13 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
       </div>
       <button type="button" class="sq-accept" id="sq-accept" onclick="sqAcceptSuggestion()" title="Accepter la suggestion" aria-label="Accepter la suggestion">→</button>
       <button type="button" class="sq-x" id="sq-x" onclick="sqClear()" title="Réinitialiser la recherche" aria-label="Effacer la recherche"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <button type="button" class="sq-burger" id="sq-burger" onmousedown="sqHoldStart(event)" ontouchstart="sqHoldStart(event)" title="Favoris, secteurs, récents"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button type="button" class="sq-burger" id="sq-burger" onmousedown="sqHoldStart(event)" ontouchstart="sqHoldStart(event)" title="Favoris, récents, alphabétique, secteurs ou catégories"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <div class="sq-menu" id="sq-menu">
         <div class="sq-l1" id="sq-l1">
-        <div class="sq-mi" id="sq-mi-fav" data-key="fav" onmouseenter="sqHover('fav')" onmousemove="sqHover('fav')" ontouchmove="sqTouchMove(event)" onmouseup="sqCommit('fav',event)"><span class="sq-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></svg></span>Favoris</div>
-        <div class="sq-mi" id="sq-mi-cats" data-key="cats" onmouseenter="sqHover('cats')" onmousemove="sqHover('cats')" ontouchmove="sqTouchMove(event)" onmouseup="sqCatsUp(event)"><span class="sq-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.4" fill="currentColor" stroke="none"/></svg></span><span id="sq-mi-cats-lbl">Secteurs</span></div>
-        <div class="sq-mi" id="sq-mi-recent" data-key="recent" onmouseenter="sqHover('recent')" onmousemove="sqHover('recent')" ontouchmove="sqTouchMove(event)" onmouseup="sqCommit('recent',event)"><span class="sq-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>Récents</div>
+        <div class="sq-mi" id="sq-mi-fav" data-key="fav" onmouseenter="sqHover('fav')" onmousemove="sqHover('fav')" ontouchmove="sqTouchMove(event)" onmouseup="sqCommit('fav',event)"><span class="sq-check" id="sq-check-fav"></span><span class="sq-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></svg></span>Favoris</div>
+        <div class="sq-mi" id="sq-mi-recent" data-key="recent" onmouseenter="sqHover('recent')" onmousemove="sqHover('recent')" ontouchmove="sqTouchMove(event)" onmouseup="sqCommit('recent',event)"><span class="sq-check" id="sq-check-recent"></span><span class="sq-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>Récents</div>
+        <div class="sq-mi" id="sq-mi-alpha" data-key="alpha" onmouseenter="sqHover('alpha')" onmousemove="sqHover('alpha')" ontouchmove="sqTouchMove(event)" onmouseup="sqCommit('alpha',event)"><span class="sq-check" id="sq-check-alpha"></span><span class="sq-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18 8 6l5 12M4.8 14h6.4M14 7h7M14 12h6M14 18h7"/></svg></span>Alphabétique</div>
+        <div class="sq-mi" id="sq-mi-cats" data-key="cats" onmouseenter="sqHover('cats')" onmousemove="sqHover('cats')" ontouchmove="sqTouchMove(event)" onmouseup="sqCommit('cats',event)"><span class="sq-check" id="sq-check-cats"></span><span class="sq-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span id="sq-mi-cats-lbl">Secteurs</span></div>
         </div>
         <div class="sq-l2" id="sq-l2"></div>
       </div>
@@ -909,7 +943,7 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.5.2 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.5.3 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -919,9 +953,9 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.5.2"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.5.3"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
-  gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v5" /* v0.4.17 : relecture complète après suppression du filtre Dossier, puis synchros différentielles */, favtop: "hop.favtop.v1" };
+  gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v5" /* v0.4.17 : relecture complète après suppression du filtre Dossier, puis synchros différentielles */, favtop: "hop.favtop.v1", nav053: "hop.nav053.v1" };
 
 function loadLs(key, fallback) {
   try { var v = window.localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
@@ -956,7 +990,7 @@ var glassMode = loadLs(LS.glass, false);
 var glassAuto = loadLs(LS.glassAuto, false); /* Glass activé automatiquement par le thème Twenty7 */
 var glassPrev = loadLs(LS.glassPrev, false); /* valeur Glass à restaurer en quittant Twenty7 */
 var fontScale = loadLs(LS.font, 100);
-var glUi = { q: "", tag: "", tab: "", catOpen: false, cat: -1 }; /* v0.3.4 : cat = categorie ouverte */
+var glUi = { q: "", tag: "", tab: "cats", catOpen: false, cat: -1, navCat: "", filter: "all", avOnly: false }; /* v0.5.3 : navigation par identifiants stables */
 function glHydrate(g) {
   g.html = mdToHtml(g.md || "", true); /* v0.4.7 : bandeaux sur titres ## */
   g.text = g.text || norm(g.title + " " + (g.tags || []).join(" ") + " " + (g.md || ""));
@@ -966,6 +1000,10 @@ var guides = (loadLs(LS.gl, [])).map(function (x) { try { return glHydrate(x); }
 var glCur = null; /* slug de la guideline affichée (v0.4.4) */
 var glFavs = loadLs(LS.glfav, []);
 var glRecents = loadLs(LS.glrec, []);
+/* v0.5.3 : favoris/récents des catégories, séparés des slugs de fiches historiques. */
+var nav053 = loadLs(LS.nav053, { medFav: [], medRec: [], glFav: [], glRec: [] });
+nav053 = nav053 && typeof nav053 === "object" ? nav053 : {};
+["medFav", "medRec", "glFav", "glRec"].forEach(function (k) { if (!Array.isArray(nav053[k])) nav053[k] = []; });
 var glFolder = loadLs(LS.glfolder, "");
 var glViewFolder = ""; /* v0.3.24 : dossier de la guideline affichee (prioritaire sur glFolder) */
 function persistGuides() {
@@ -999,7 +1037,7 @@ function importGuide(filename, md, folder) { /* v0.3.24 : folder = dossier GitHu
   guides.sort(function (a, b) { return a.title.localeCompare(b.title, "fr"); });
   return { guide: g, replaced: rep };
 }
-var ui = { q: "", tag: "", favOnly: false, tab: "", catOpen: false };
+var ui = { q: "", tag: "", favOnly: false, tab: "cats", catOpen: false, navCat: "", filter: "all", avOnly: false };
 var lastRenderHash = "";
 
 /* ================================================================
@@ -1215,7 +1253,7 @@ function applyFont() {
   } catch (e) {}
 }
 function exportData() {
-  var data = { app: "HOPLa", v: 1, date: new Date().toISOString(), fiches: fiches.map(slimFiche), favs: favs, recents: recents, guides: guides, glFavs: glFavs, glRecents: glRecents, theme: curTheme, dark: darkMode, glass: glassMode, glassAuto: glassAuto, glassPrev: glassPrev, font: fontScale, cfg: { user: cfg.user, repo: cfg.repo, branch: cfg.branch, folder: cfg.folder } };
+  var data = { app: "HOPLa", v: 1, date: new Date().toISOString(), fiches: fiches.map(slimFiche), favs: favs, recents: recents, guides: guides, glFavs: glFavs, glRecents: glRecents, theme: curTheme, dark: darkMode, glass: glassMode, glassAuto: glassAuto, glassPrev: glassPrev, font: fontScale, nav053: nav053, cfg: { user: cfg.user, repo: cfg.repo, branch: cfg.branch, folder: cfg.folder } };
   try { saveLs(LS.exportAt, new Date().toISOString()); } catch (e) {}
   var a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
@@ -1255,6 +1293,14 @@ function importDataText(raw) {
     }
     if (Array.isArray(d.glFavs)) { glFavs = d.glFavs; saveLs(LS.glfav, glFavs); }
     if (Array.isArray(d.glRecents)) { glRecents = d.glRecents; saveLs(LS.glrec, glRecents); }
+    if (d.nav053 && typeof d.nav053 === "object") {
+      [["medFav", "med"], ["medRec", "med"], ["glFav", "gl"], ["glRec", "gl"]].forEach(function (pair) {
+        var k = pair[0], kind = pair[1];
+        var incoming = navSanitizeIds(kind, d.nav053[k]);
+        nav053[k] = navSanitizeIds(kind, (nav053[k] || []).concat(incoming));
+      });
+      navPersist();
+    }
     if (d.cfg) { cfg.user = d.cfg.user || cfg.user; cfg.repo = d.cfg.repo || cfg.repo; cfg.branch = d.cfg.branch || cfg.branch; cfg.folder = d.cfg.folder || cfg.folder; persistCfg(); }
     persistFiches();
     if (d.theme && THEMES[d.theme]) applyTheme(d.theme);
@@ -2271,11 +2317,12 @@ document.addEventListener("click", function (e) {
 ================================================================ */
 var view = document.getElementById("view");
 
-function searchRelevance(item, q, tags) {
+function searchRelevance(item, q, tags, kind) {
   var t = norm(item.title);
   if (t.indexOf(q) === 0) return 3;
   if (t.indexOf(q) >= 0) return 2;
   if ((tags || []).some(function (x) { return norm(x).indexOf(q) >= 0; })) return 1;
+  if (kind && norm(navItemAliasText(kind, item)).indexOf(q) >= 0) return 1;
   return 0;
 }
 var HIDDEN_SECTEUR_TAGS = ["medicament", "protocole", "pediatrie", "sommaire"]; /* v0.4.3 : sommaire masque comme tag affichable */
@@ -2316,6 +2363,28 @@ var MED_SECTEURS = [
   { nom: "Pneumologie", al: ["pneumologie"] },
   { nom: "Rhumatologie", al: ["rhumatologie"] },
   { nom: "Urgence-réa", al: ["urgence", "urgences", "reanimation", "urgence_rea", "rea"] }
+];
+
+/* v0.5.3 : présentation seule. Les index canoniques ci-dessus ne sont jamais réordonnés. */
+var MED_NAV = [
+  { id: "algo-liaison", nom: "Algo et liaison", long: "Algologie et Liaison", icon: "activity", color: "#A85D45", idx: [0, 10], alias: ["Algologie", "Liaison", "Algologie et liaison", "douleur", "analgesie"] },
+  { id: "allergie", nom: "Allergie", long: "Allergologie", icon: "shield", color: "#7A6A9E", idx: [1], alias: ["Allergologie"] },
+  { id: "cardio", nom: "Cardio", long: "Cardiologie", icon: "heart", color: "#B34F60", idx: [2], alias: ["Cardiologie"] },
+  { id: "chimio", nom: "Chimio", long: "Chimiothérapie", icon: "ribbon", color: "#8B5EAA", idx: [3], alias: ["Chimiothérapie", "Chimiotherapies"] },
+  { id: "dermato", nom: "Dermato", long: "Dermatologie", icon: "layers", color: "#B97845", idx: [4], alias: ["Dermatologie"] },
+  { id: "endocrino", nom: "Endocrino", long: "Endocrinologie", icon: "activity", color: "#4F7E8A", idx: [5], alias: ["Endocrinologie"] },
+  { id: "gastro", nom: "Gastro", long: "Gastro-entérologie", icon: "circle", color: "#A66A3F", idx: [6], alias: ["Gastro-entérologie", "Gastroenterologie"] },
+  { id: "hemato", nom: "Hémato", long: "Hématologie", icon: "droplet", color: "#A94452", idx: [7], alias: ["Hématologie"] },
+  { id: "immuno", nom: "Immuno", long: "Immunologie", icon: "shield", color: "#3F7E72", idx: [8], alias: ["Immunologie"] },
+  { id: "infectio", nom: "Infectio", long: "Infectiologie", icon: "virus", color: "#4E7396", idx: [9], alias: ["Infectiologie"] },
+  { id: "neonat", nom: "Néonat", long: "Néonatologie", icon: "baby", color: "#B47781", idx: [11], alias: ["Néonatologie", "Neonatalogie"] },
+  { id: "nephro", nom: "Néphro", long: "Néphrologie", icon: "kidney", color: "#8B5E52", idx: [12], alias: ["Néphrologie"] },
+  { id: "neuro", nom: "Neuro", long: "Neurologie", icon: "brain", color: "#65709F", idx: [13], alias: ["Neurologie"] },
+  { id: "onco", nom: "Onco", long: "Oncologie", icon: "ribbon", color: "#76559A", idx: [14], alias: ["Oncologie"] },
+  { id: "pedgen", nom: "PedGen", long: "Pédiatrie générale", icon: "baby", color: "#3E7E9B", idx: [15], alias: ["Pédiatrie générale", "Pediatrie", "PedGen"] },
+  { id: "pneumo", nom: "Pneumo", long: "Pneumologie", icon: "lungs", color: "#4D8391", idx: [16], alias: ["Pneumologie"] },
+  { id: "rhumato", nom: "Rhumato", long: "Rhumatologie", icon: "bone", color: "#8A6D4F", idx: [17], alias: ["Rhumatologie"] },
+  { id: "urgences-rea", nom: "Urgences réa", long: "Urgence-réa", icon: "alert", color: "#B34F3F", idx: [18], alias: ["Urgence-réa", "Urgence", "Urgences", "Réanimation", "REA"] }
 ];
 function medSecteurOfTag(t) { /* v0.3.32 : index du secteur canonique d'un tag (-1 si hors liste) */
   var k = normKey(t);
@@ -2386,9 +2455,9 @@ function render() {
      sinon l'entrée dans la partie effacerait la mémoire avant d'avoir été restaurée */
   if (sqPrevCorpus && sqPrevCorpus !== sqCC) { /* v0.4.70 : retour dans une partie = recherche remise à zéro, plus de suggestions qui envahissent l'écran */
     /* v0.4.16 : changer de partie réinitialise les filtres, pas le dernier affichage fiche/liste. */
-    if (sqCC === "gl") { glUi.q = ""; glUi.tag = ""; glUi.tab = ""; glUi.cat = -1; glUi.catOpen = false; }
+    if (sqCC === "gl") { glUi.q = ""; glUi.tag = ""; glUi.tab = "cats"; glUi.cat = -1; glUi.catOpen = false; glUi.navCat = ""; glUi.filter = "all"; glUi.avOnly = false; }
     else if (sqCC === "normes") nmUi.q = "";
-    else { ui.q = ""; ui.tag = ""; ui.tab = ""; ui.catOpen = false; }
+    else { ui.q = ""; ui.tag = ""; ui.tab = "cats"; ui.catOpen = false; ui.navCat = ""; ui.filter = "all"; ui.avOnly = false; }
     var sb0 = document.getElementById("search"); if (sb0 && sb0.value) sb0.value = "";
     var sx0 = document.getElementById("sq-x"); if (sx0) sx0.classList.remove("show");
     sqDismissedQuery = null; sqHideSuggestion();
@@ -2463,133 +2532,272 @@ function renderInner() {
   window.scrollTo(0, 0);
 }
 
-/* ---------- Accueil / liste ---------- */
-function renderHome() {
-  reconcilePersist(reconcileCollections()); /* y compris après restauration IndexedDB */
-  var q = norm(ui.q);
-  var html = "";
-  if (!fiches.length) {
-    html += '<div class="card" style="text-align:center"><div class="empty">' +
-      (function(){return '<svg class="logo-sq" width="132" height="132" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo HOPLa" style="margin:0 auto 10px"><rect x="16" y="16" width="480" height="480" rx="108" fill="#FFFFFF" stroke="#E4E4E1" stroke-width="10"/><text x="256" y="285" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="185" font-weight="900"><tspan fill="#111827" transform="rotate(-5 256 285)">H</tspan><tspan fill="#FF5A3C" font-size="1.15em">O</tspan><tspan fill="#111827" transform="rotate(-3 256 285)">P</tspan></text><text x="256" y="410" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="105" font-weight="800"><tspan fill="#111827" transform="rotate(3 256 410)">La</tspan><tspan fill="#111827" transform="rotate(9 256 410)"> !</tspan></text></svg>';})() +
-      "<h1>Bienvenue dans HOPLa</h1>" +
-      '<p>Aucune fiche pour le moment.</p>' +
-      '<a class="btn btn-primary" href="#/reglages/import">📥 Importer mes fiches</a></div></div>';
-    if (q) html += sqElsewhereHtml("med", ui.q, []);
+
+/* ================================================================
+   v0.5.3 — Navigation à quatre modes, taxonomie de présentation
+================================================================ */
+var NAV_ICONS = {
+  activity: '<path d="M3 12h4l2.2-6 4.2 12 2.2-6H21"/>',
+  shield: '<path d="M12 3 4.5 6v5.5c0 4.7 3.2 8 7.5 9.5 4.3-1.5 7.5-4.8 7.5-9.5V6L12 3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/>',
+  heart: '<path d="M20.8 5.8a5.4 5.4 0 0 0-7.6 0L12 7l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 22l8.8-8.6a5.4 5.4 0 0 0 0-7.6Z"/>',
+  ribbon: '<path d="M12 3c-3 0-5 2.2-5 5 0 3.5 5 6.5 5 6.5s5-3 5-6.5c0-2.8-2-5-5-5Z"/><path d="m9 13-3 8 6-3 6 3-3-8M12 5v6M9 8h6"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
+  circle: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/>',
+  droplet: '<path d="M12 2.5S5.5 10 5.5 14.8a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z"/><path d="M9 16.5c.5 1.2 1.4 1.8 2.8 1.8"/>',
+  virus: '<circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>',
+  baby: '<circle cx="12" cy="12" r="9"/><path d="M8 10h.01M16 10h.01M8.5 15c1 1.2 2.1 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 3.5c.8-1.5 5.2-1.5 6 0"/>',
+  kidney: '<path d="M15.5 3.5c-3.5-1-7 1.2-7.8 4.8-.5 2.2.4 3.5-.8 5.7-1.7 3.2-.2 6.5 3 7.3 2.7.7 4.2-1.3 5.8-3.2 1.2-1.4 1.1-3.1 2.8-4.5 2.2-1.8 2.1-5.2.2-7.2-1.1-1.2-2-2.3-3.2-2.9Z"/><path d="M13.5 8c-1.8 1.2-2.2 3.1-1.5 5.5"/>',
+  brain: '<path d="M9.5 4.5A3.5 3.5 0 0 0 6 8v.3A3.8 3.8 0 0 0 4 15a3.5 3.5 0 0 0 5.5 3.5V4.5ZM14.5 4.5A3.5 3.5 0 0 1 18 8v.3a3.8 3.8 0 0 1 2 6.7 3.5 3.5 0 0 1-5.5 3.5V4.5Z"/><path d="M9.5 9H7M14.5 9H17M9.5 15H7M14.5 15H17"/>',
+  lungs: '<path d="M12 3v9M9 7 7 5M15 7l2-2M10 8C7 8 4 12 3 17c-.5 2.5 1.5 4 3.5 3 3-1.5 4-4 4-7M14 8c3 0 6 4 7 9 .5 2.5-1.5 4-3.5 3-3-1.5-4-4-4-7"/>',
+  bone: '<path d="M7.5 4.5a2.5 2.5 0 1 0-3 3 2.5 2.5 0 1 0 3 3l8-8a2.5 2.5 0 1 0-3-3 2.5 2.5 0 1 0-3 3l-2 2Z" transform="translate(2 2) rotate(45 12 12)"/>',
+  alert: '<path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5M12 17.5h.01"/>',
+  link: '<path d="m9.5 14.5 5-5M7.2 17.8l-1 1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0M16.8 6.2l1-1a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0" transform="translate(-1 0)"/>',
+  dna: '<path d="M7 2c0 6 10 8 10 14 0 2-1 4-2 6M17 2c0 6-10 8-10 14 0 2 1 4 2 6M8 6h8M7 10h10M7 14h10M8 18h8"/>',
+  cell: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>'
+};
+function navIcon(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (NAV_ICONS[name] || NAV_ICONS.circle) + '</svg>'; }
+function navState(kind) { return kind === "gl" ? glUi : ui; }
+function navTable(kind) { return kind === "gl" ? GL_NAV : MED_NAV; }
+function navItems(kind) { return kind === "gl" ? guides : fiches; }
+function navTags(kind, item) { return kind === "gl" ? glTags(item) : tagList(item); }
+function navCategory(kind, id) { var a = navTable(kind); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
+function navCategoryIndex(kind, id) { var a = navTable(kind); for (var i = 0; i < a.length; i++) if (a[i].id === id) return i; return -1; }
+function navMode(kind) { var t = navState(kind).tab; return t === "fav" || t === "recent" || t === "alpha" || t === "cats" ? t : "cats"; }
+function navPersist() { saveLs(LS.nav053, nav053); }
+function navKey(kind, suffix) { return (kind === "gl" ? "gl" : "med") + suffix; }
+function navSanitizeIds(kind, arr) { var out = []; (Array.isArray(arr) ? arr : []).forEach(function (id) { if (navCategory(kind, id) && out.indexOf(id) < 0) out.push(id); }); return out; }
+function navCatFavs(kind) { var k = navKey(kind, "Fav"); nav053[k] = navSanitizeIds(kind, nav053[k]); return nav053[k]; }
+function navCatRecents(kind) { var k = navKey(kind, "Rec"); nav053[k] = navSanitizeIds(kind, nav053[k]); return nav053[k]; }
+function navRememberCategory(kind, id) {
+  if (!navCategory(kind, id)) return;
+  var k = navKey(kind, "Rec"), a = navCatRecents(kind);
+  nav053[k] = [id].concat(a.filter(function (x) { return x !== id; })).slice(0, 6);
+  navPersist();
+}
+function navToggleCatFav(ev, kind, id) {
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  if (ev && ev.preventDefault) ev.preventDefault();
+  if (!navCategory(kind, id)) return;
+  var k = navKey(kind, "Fav"), a = navCatFavs(kind), i = a.indexOf(id);
+  if (i >= 0) a.splice(i, 1); else a.push(id);
+  nav053[k] = a; navPersist();
+  var y = window.scrollY || 0; navRenderPart(kind); window.scrollTo(0, y);
+}
+function navOpenCategory(kind, id) {
+  var c = navCategory(kind, id); if (!c) return;
+  var st = navState(kind);
+  st.tab = "cats"; st.navCat = id; st.tag = ""; st.catOpen = false;
+  if (kind === "gl") st.cat = -1;
+  navRememberCategory(kind, id);
+  var target = kind === "gl" ? "#/guidelines" : "#/drogues";
+  if ((window.location.hash || "") !== target) window.location.hash = target; else navRenderPart(kind);
+}
+function navBackToGrid(kind) {
+  var st = navState(kind); st.navCat = ""; st.tag = ""; st.tab = "cats"; st.catOpen = false;
+  if (kind === "gl") st.cat = -1;
+  navRenderPart(kind);
+}
+function navSetType(kind, type) {
+  if (["all", "fiches", "cats"].indexOf(type) < 0) return;
+  navState(kind).filter = type; navRenderPart(kind);
+}
+function navToggleAv(kind) { var st = navState(kind); st.avOnly = !st.avOnly; navRenderPart(kind); }
+function isAValiderTag(t) { var k = normKey(t); return k === "a_valider" || k === "avalider"; }
+function isAValiderTags(tags) { return tagList(tags).some(isAValiderTag); }
+function isAValiderItem(item) { return isAValiderTags(tagList(item)); }
+function medNavIdList(tags) {
+  var out = [];
+  tagList(tags).forEach(function (t) {
+    var ci = medSecteurOfTag(t); if (ci < 0) return;
+    MED_NAV.forEach(function (c) { if (c.idx.indexOf(ci) >= 0 && out.indexOf(c.id) < 0) out.push(c.id); });
+  });
+  return out;
+}
+function glNavIdList(tags) {
+  /* À valider est transversal : il ne doit plus influencer l'exclusivité Pédiatrie. */
+  var out = [], canonical = glSectorIdxList(tagList(tags).filter(function (t) { return normKey(t) !== "guidelines" && !isAValiderTag(t); }));
+  canonical.forEach(function (ci) {
+    GL_NAV.forEach(function (c) { if (c.idx.indexOf(ci) >= 0 && out.indexOf(c.id) < 0) out.push(c.id); });
+  });
+  return out;
+}
+function navItemCatIds(kind, item) { return kind === "gl" ? glNavIdList(navTags(kind, item)) : medNavIdList(navTags(kind, item)); }
+function navItemInCategory(kind, item, id) { return navItemCatIds(kind, item).indexOf(id) >= 0; }
+function navItemsInCategory(kind, id, avOnly) {
+  return navItems(kind).filter(function (item) { return navItemInCategory(kind, item, id) && (!avOnly || isAValiderItem(item)); });
+}
+function navCanonicalToId(kind, ci) {
+  var a = navTable(kind);
+  for (var i = 0; i < a.length; i++) if (a[i].idx.indexOf(ci) >= 0) return a[i].id;
+  return "";
+}
+function navItemAliasText(kind, item) {
+  var out = [];
+  navItemCatIds(kind, item).forEach(function (id) {
+    var c = navCategory(kind, id); if (!c) return;
+    out.push(c.nom, c.long); out = out.concat(c.alias || []);
+    c.idx.forEach(function (ci) { var canonical = kind === "gl" ? GL_SECTORS[ci] : MED_SECTEURS[ci]; if (canonical) out.push(canonical.nom); });
+  });
+  return out.filter(function (x, i) { return x && out.indexOf(x) === i; }).join(" ");
+}
+function navItemShortAliasText(kind, item) {
+  var out = [];
+  navItemCatIds(kind, item).forEach(function (id) { var c = navCategory(kind, id); if (c) out.push(c.nom); });
+  return out.join(" ");
+}
+function navSearchText(kind, item) {
+  var base = item.text || norm((item.title || "") + " " + tagList(item).join(" ") + " " + (item.md || ""));
+  return norm(base + " " + navItemAliasText(kind, item));
+}
+function navItemMatches(kind, item, q) { return !q || navSearchText(kind, item).indexOf(q) >= 0; }
+function navAvCount(kind) { return navItems(kind).filter(isAValiderItem).length; }
+function navTypeHtml(kind) {
+  var st = navState(kind), catLabel = kind === "gl" ? "Catégories" : "Secteurs";
+  return '<div class="nav-toolbar" role="group" aria-label="Type de contenu">' +
+    [["all", "Tout"], ["fiches", "Fiches"], ["cats", catLabel]].map(function (x) {
+      return '<button type="button" class="nav-filter-btn' + (st.filter === x[0] ? ' on' : '') + '" onclick="navSetType(\'' + kind + '\',\'' + x[0] + '\')" aria-pressed="' + (st.filter === x[0]) + '">' + x[1] + '</button>';
+    }).join("") + '</div>';
+}
+function navAvHtml(kind) {
+  var st = navState(kind), n = navAvCount(kind);
+  if (kind !== "gl" && !n && !st.avOnly) return "";
+  return '<div class="nav-toolbar"><button type="button" class="nav-av-btn' + (st.avOnly ? ' on' : '') + '" onclick="navToggleAv(\'' + kind + '\')" aria-pressed="' + !!st.avOnly + '" title="Afficher uniquement les fiches À valider">' + (st.avOnly ? '✓ ' : '') + 'À valider · ' + n + '</button></div>';
+}
+function navCatCardHtml(kind, c, count) {
+  var fav = navCatFavs(kind).indexOf(c.id) >= 0;
+  return '<div class="nav-cat-card" data-cat-id="' + esc(c.id) + '">' +
+    '<button type="button" class="nav-cat-open" onclick="navOpenCategory(\'' + kind + '\',\'' + esc(c.id) + '\')" title="' + esc(c.long) + '">' +
+    '<span class="nav-cat-icon" style="background:' + esc(c.color) + '">' + navIcon(c.icon) + '</span>' +
+    '<span class="nav-cat-name">' + esc(c.nom) + '</span><span class="nav-cat-count">' + count + ' fiche' + (count > 1 ? 's' : '') + '</span></button>' +
+    '<button type="button" class="nav-cat-star' + (fav ? ' on' : '') + '" onclick="navToggleCatFav(event,\'' + kind + '\',\'' + esc(c.id) + '\')" title="' + (fav ? 'Retirer des favoris' : 'Ajouter aux favoris') + '" aria-label="' + (fav ? 'Retirer des favoris' : 'Ajouter aux favoris') + '">' + (fav ? '★' : '☆') + '</button></div>';
+}
+function navGridHtml(kind, avOnly) {
+  var cards = [], shown = 0;
+  navTable(kind).forEach(function (c) {
+    var n = navItemsInCategory(kind, c.id, avOnly).length;
+    if (avOnly && !n) return;
+    shown++; cards.push(navCatCardHtml(kind, c, n));
+  });
+  if (!shown) return '<div class="nav-empty">' + (kind === "gl" ? "Aucune catégorie ne contient" : "Aucun secteur ne contient") + ' de fiche À valider.</div>';
+  return '<div class="nav-grid-frame"><div class="nav-grid">' + cards.join("") + '</div></div>';
+}
+function navRowHtml(kind, item) { return kind === "gl" ? glRowHtml(item) : anRowHtml(item); }
+function navAlphaHtml(kind, list) {
+  if (!list.length) return '<div class="nav-empty">Aucune fiche ne correspond.</div>';
+  var groups = {};
+  list.forEach(function (f) {
+    var L = norm(f.title).replace(/[^a-z0-9]/g, "").charAt(0).toUpperCase();
+    if (!/^[A-Z]$/.test(L)) L = "#";
+    if (!groups[L]) groups[L] = []; groups[L].push(f);
+  });
+  var letters = Object.keys(groups).sort();
+  var html = '<div class="annwrap"><div class="anbar-sticky"><div class="anbar" id="anbar">' + letters.map(function (L, i) {
+    return '<button class="anb' + (i === 0 ? ' on' : '') + '" id="anb-' + L + '" onclick="anJump(\'' + L + '\')">' + L + '</button>';
+  }).join("") + '></div></div><div class="anlist">';
+  letters.forEach(function (L) {
+    html += '<div class="letterhead" id="anl-' + L + '">' + L + '</div>';
+    groups[L].forEach(function (f) { html += navRowHtml(kind, f); });
+  });
+  return html + '</div></div>';
+}
+function navCategoryViewHtml(kind, c, avOnly) {
+  var list = navItemsInCategory(kind, c.id, avOnly).slice().sort(function (a, b) { return String(a.title).localeCompare(String(b.title), "fr"); });
+  var soms = list.filter(isSommaireFiche), others = list.filter(function (x) { return !isSommaireFiche(x); });
+  var fav = navCatFavs(kind).indexOf(c.id) >= 0;
+  var html = '<button type="button" class="nav-back-btn" onclick="navBackToGrid(\'' + kind + '\')">← ' + (kind === "gl" ? "Toutes les catégories" : "Tous les secteurs") + '</button>';
+  html += '<div class="nav-cat-head"><span class="nav-cat-icon" style="background:' + esc(c.color) + '">' + navIcon(c.icon) + '</span><div class="nav-cat-head-text"><div class="nav-cat-head-title">' + esc(c.nom) + '</div><div class="nav-cat-head-sub">' + esc(c.long) + ' · ' + list.length + ' fiche' + (list.length > 1 ? 's' : '') + '</div></div><button type="button" class="nav-cat-star' + (fav ? ' on' : '') + '" style="position:static" onclick="navToggleCatFav(event,\'' + kind + '\',\'' + esc(c.id) + '\')">' + (fav ? '★' : '☆') + '</button></div>';
+  if (soms.length) html += '<div class="sommaire-pin" data-sommaire="' + kind + '"><p class="sommaire-label list-section-label">Fiches sommaire - ' + esc(c.nom) + '</p><div class="anlist">' + soms.map(function (x) { return navRowHtml(kind, x); }).join("") + '</div></div>';
+  if (others.length) html += '<p class="fiches-label list-section-label">Fiches - ' + esc(c.nom) + '</p><div class="anlist">' + others.map(function (x) { return navRowHtml(kind, x); }).join("") + '</div>';
+  if (!list.length) html += '<div class="nav-empty">Aucune fiche dans ' + (kind === "gl" ? "cette catégorie" : "ce secteur") + (avOnly ? ' avec le filtre À valider' : '') + '.</div>';
+  return html;
+}
+function navLegacyFilteredList(kind, list) {
+  var st = navState(kind);
+  if (st.navCat || !st.tag) return list;
+  if (kind === "med") {
+    var msi = medActiveSecteurIdx();
+    if (msi >= 0) return list.filter(function (f) { return medFicheInSecteur(f, msi); });
+    return list.filter(function (f) { return tagList(f).map(norm).indexOf(norm(st.tag)) >= 0; });
+  }
+  return list.filter(function (g) { return glTags(g).map(norm).indexOf(norm(st.tag)) >= 0; });
+}
+function navFavRecentHtml(kind, mode, avOnly) {
+  var st = navState(kind), isGl = kind === "gl";
+  var ficheFavs = isGl ? glFavs : favs, ficheRecents = isGl ? glRecents : recents;
+  var slugs = mode === "fav" ? ficheFavs : ficheRecents;
+  var list = slugs.map(function (slug) { return navItems(kind).filter(function (x) { return x.slug === slug; })[0]; }).filter(Boolean);
+  if (mode === "recent") list = list.slice(0, 6);
+  list = list.filter(function (x) { return !avOnly || isAValiderItem(x); });
+  var ids = mode === "fav" ? navCatFavs(kind) : navCatRecents(kind);
+  if (mode === "recent") ids = ids.slice(0, 6);
+  var cats = ids.map(function (id) { return navCategory(kind, id); }).filter(Boolean).filter(function (c) { return !avOnly || navItemsInCategory(kind, c.id, true).length > 0; });
+  var html = navTypeHtml(kind);
+  if (st.filter !== "cats") {
+    html += '<p class="nav-section-title">' + (mode === "fav" ? '★ Fiches favorites' : '🕘 Fiches récentes') + ' · ' + list.length + '</p>';
+    html += list.length ? '<div class="anlist">' + list.map(function (x) { return navRowHtml(kind, x); }).join("") + '</div>' : '<div class="nav-empty">Aucune fiche dans cette section.</div>';
+  }
+  if (st.filter !== "fiches") {
+    var catSection = isGl ? (mode === "fav" ? "Catégories favorites" : "Catégories récentes") : (mode === "fav" ? "Secteurs favoris" : "Secteurs récents");
+    html += '<p class="nav-section-title">' + (mode === "fav" ? '★ ' : '🕘 ') + catSection + ' · ' + cats.length + '</p>';
+    html += cats.length ? '<div class="nav-grid-frame"><div class="nav-grid">' + cats.map(function (c) { return navCatCardHtml(kind, c, navItemsInCategory(kind, c.id, avOnly).length); }).join("") + '</div></div>' : '<div class="nav-empty">' + (isGl ? "Aucune catégorie" : "Aucun secteur") + ' dans cette section.</div>';
+  }
+  return html;
+}
+function navRenderPart(kind) {
+  reconcilePersist(reconcileCollections());
+  var isGl = kind === "gl", st = navState(kind), items = navItems(kind), q = norm(st.q), html = "";
+  if (!items.length) {
+    if (isGl) {
+      html += '<div class="card" style="text-align:center"><div class="page-title">Guidelines</div>' +
+        "<div class='empty'>Aucune fiche guideline pour le moment.<br/>" +
+        "Utilisez <a href='#/reglages/import'>Réglages → Importer / Synchroniser</a> : les fiches taguées « guidelines » du dépôt Compendium apparaîtront ici.</div></div>";
+    } else {
+      html += '<div class="card" style="text-align:center"><div class="empty">' +
+        (function(){return '<svg class="logo-sq" width="132" height="132" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo HOPLa" style="margin:0 auto 10px"><rect x="16" y="16" width="480" height="480" rx="108" fill="#FFFFFF" stroke="#E4E4E1" stroke-width="10"/><text x="256" y="285" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="185" font-weight="900"><tspan fill="#111827" transform="rotate(-5 256 285)">H</tspan><tspan fill="#FF5A3C" font-size="1.15em">O</tspan><tspan fill="#111827" transform="rotate(-3 256 285)">P</tspan></text><text x="256" y="410" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="105" font-weight="800"><tspan fill="#111827" transform="rotate(3 256 410)">La</tspan><tspan fill="#111827" transform="rotate(9 256 410)"> !</tspan></text></svg>';})() +
+        "<h1>Bienvenue dans HOPLa</h1>" +
+        '<p>Aucune fiche pour le moment.</p>' +
+        '<a class="btn btn-primary" href="#/reglages/import">📥 Importer mes fiches</a></div></div>';
+    }
+    if (q) html += sqElsewhereHtml(kind, st.q, [], st.avOnly);
     view.innerHTML = html; anLayout(); return;
   }
-  html += sqChipHtml("med");
-
-
-  var sect = function (title, cardsHtml) {
-    return "<p class='sectp' style='font-size:12.5px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px'>" + title + "</p>" + cardsHtml + "<div style='height:16px'></div>";
-  };
-
-  /* --- Section ⭐ Favoris (uniquement si l'onglet est actif) --- */
-  if (!q && ui.tab === "fav") {
-    var favList = fiches.filter(function (f) {
-      return favs.indexOf(f.slug) >= 0 && (!q || f.text.indexOf(q) >= 0);
-    });
-    html += favList.length ? sect(zenTile(ZENOBE_PICTOS.favoris) + "Mes favoris · " + favList.length,
-      '<div class="droplist" style="margin-bottom:0">' + favList.map(function (f) {
-        return '<div class="dropitem' + (hlKind(f.tags) ? ' ' + hlKind(f.tags) + '-item' : '') + '" onclick="openFiche(\'' + f.slug + '\')">★ ' + esc(f.title) +
-          '<span class="m" style="float:right;margin-top:2px">' + (f.updated ? "MAJ : " + esc(f.updated) : "") + "</span></div>";
-      }).join("") + "</div>")
-      : sect(zenTile(ZENOBE_PICTOS.favoris) + "Mes favoris", '<div class="empty">Aucun favori — touchez l\'étoile ☆ d\'une fiche pour l\'ajouter.</div>');
+  html += sqChipHtml(kind) + navAvHtml(kind);
+  if (q) {
+    var results = items.filter(function (x) { return navItemMatches(kind, x, q) && (!st.avOnly || isAValiderItem(x)); });
+    results = results.slice().sort(function (a, b) { return searchRelevance(b, q, navTags(b), kind) - searchRelevance(a, q, navTags(a), kind) || String(a.title).localeCompare(String(b.title), "fr"); });
+    html += '<p class="nav-section-title">🔎 Résultats · ' + results.length + '</p>';
+    html += results.length ? '<div class="anlist sq-results">' + results.map(function (x) { return isGl ? glSearchRowHtml(x) : medSearchRowHtml(x); }).join("") + '</div>' + sqScrollHint(results.length) : '<div class="nav-empty">Aucune fiche ne correspond.</div>';
+    html += sqElsewhereHtml(kind, st.q, results, st.avOnly);
+    view.innerHTML = html; anLayout(); return;
   }
-
-  /* --- Section 🕘 Récents (uniquement si l'onglet est actif) --- */
-  if (!q && ui.tab === "recent") {
-    var recs = recents.map(function (s) { return fiches.find(function (f) { return f.slug === s; }); })
-      .filter(Boolean).filter(function (f) { return !q || f.text.indexOf(q) >= 0; })
-      .slice(0, 6);
-    if (recs.length) {
-      html += sect(zenTile(ZENOBE_PICTOS.recents) + "Récemment consultées",
-        '<div class="droplist" style="margin-bottom:0">' + recs.map(function (f, i) {
-          return '<div class="dropitem' + (hlKind(f.tags) ? ' ' + hlKind(f.tags) + '-item' : '') + '" onclick="openFiche(\'' + f.slug + '\')">' +
-            (i === 0 ? "▸ " : "· ") + esc(f.title) +
-            '<span class="m" style="float:right;margin-top:2px">' + (i === 0 ? "la plus récente" : (f.updated ? "MAJ : " + esc(f.updated) : "")) + "</span></div>";
-        }).join("") + "</div>");
-    } else {
-      html += sect(zenTile(ZENOBE_PICTOS.recents) + "Récemment consultées", '<div class="empty">Aucune fiche consultée récemment.</div>');
-    }
+  if (st.navCat && navCategory(kind, st.navCat)) {
+    html += navCategoryViewHtml(kind, navCategory(kind, st.navCat), st.avOnly);
+    view.innerHTML = html; anLayout(); return;
   }
-
-  /* v0.4.10 : droplist permanente supprimée — le choix des secteurs se fait dans le menu ☰ (niveau 2) ;
-     le filtre actif s'affiche en pastille « Secteur : … » (sqChipHtml) avec un ✕ pour le retirer */
-
-  /* --- Liste principale : toutes les fiches (filtrée par catégorie si sélectionnée) --- */
-  var list = fiches.filter(function (f) {
-    if (ui.tag) { /* v0.3.32 : filtre par secteur canonique (repli ancien tag pour compatibilité) */
-      var msi = medActiveSecteurIdx();
-      if (msi === -2) ; /* pas de filtre */
-      else if (msi >= 0) { if (!medFicheInSecteur(f, msi)) return false; }
-      else if (f.tags.map(norm).indexOf(norm(ui.tag)) < 0) return false;
-    }
-    if (q && f.text.indexOf(q) < 0) return false;
-    return true;
-  });
-  if (q) list = list.slice().sort(function (a, b) { return searchRelevance(b, q, b.tags) - searchRelevance(a, q, a.tags); });
-  /* v0.4.18 : les fiches-sommaires sont épinglées UNIQUEMENT dans une liste par secteur.
-     Dans la liste générale de Drogues, les filtres par tag simple et les résultats de recherche,
-     elles sont intégrées au classement avec les autres fiches, tout en gardant leur titre coloré. */
-  var pinSommaires = !q && ui.tab === "cats" && medActiveSecteurIdx() >= 0;
-  var soms = pinSommaires ? list.filter(isSommaireFiche) : [];
-  if (pinSommaires) list = list.filter(function (f) { return !isSommaireFiche(f); });
-  if (soms.length) {
-    var somLabel = "Fiches sommaire" + (ui.tag ? " - " + esc(ui.tag) : "");
-    html += '<div class="sommaire-pin" data-sommaire="1"><p class="sommaire-label list-section-label">' + somLabel + '</p><div class="anlist">' +
-      soms.map(function (f) { return anRowHtml(f); }).join("") + '</div></div>';
+  var mode = navMode(kind);
+  if (mode === "fav" || mode === "recent") {
+    html += navFavRecentHtml(kind, mode, st.avOnly);
+  } else if (mode === "cats" && !st.tag) {
+    html += navGridHtml(kind, st.avOnly);
+  } else {
+    var list = navLegacyFilteredList(kind, items.filter(function (x) { return !st.avOnly || isAValiderItem(x); }));
+    list = list.slice().sort(function (a, b) { return String(a.title).localeCompare(String(b.title), "fr"); });
+    var label = st.tag || (isGl ? "Toutes les guidelines" : "Tous les médicaments");
+    html += '<p class="nav-section-title">' + esc(label) + ' · ' + list.length + '</p>' + navAlphaHtml(kind, list);
   }
-  var label = ui.tag ? ui.tag : (q ? "🔎 Résultats" : "Tous les médicaments");
-  /* v0.3.3 : favoris en tete de la liste des drogues (option, defaut non) */
-  if (favTopMode && !q && !ui.tag) {
-    var favRows = list.filter(function (f) { return favs.indexOf(f.slug) >= 0; });
-    if (favRows.length) {
-      html += '<p style="font-size:12.5px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.4px;margin:10px 12px 4px">★ Favoris · ' + favRows.length + ' fiche(s)</p>';
-      html += '<div class="anlist">' + favRows.map(function (f) { return anRowHtml(f); }).join("") + '</div>';
-    }
-  }
-  if (list.length) {
-    if (pinSommaires && ui.tag) html += '<p class="fiches-label list-section-label">Fiches - ' + esc(ui.tag) + '</p>';
-    else html += "<p style='font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:0 0 4px'>" + esc(label) + " \u00b7 " + list.length + "</p>"; /* v0.3.8 : colle la liste */
-    if (q) {
-      html += '<div class="anlist sq-results">' + list.map(function (f) { return anRowHtml(f); }).join("") + "</div>" + sqScrollHint(list.length);
-    } else {
-      var groups = {};
-      list.forEach(function (f) {
-        var L = norm(f.title).replace(/[^a-z0-9]/g, "").charAt(0).toUpperCase();
-        if (!/^[A-Z]$/.test(L)) L = "#";
-        if (!groups[L]) groups[L] = [];
-        groups[L].push(f);
-      });
-      var letters = Object.keys(groups).sort();
-      html += '<div class="annwrap"><div class="anbar-sticky"><div class="anbar" id="anbar">' + letters.map(function (L, li) {
-        /* v0.2.11 : la premiere lettre (A) est activee par defaut a l'ouverture de la liste */
-        return '<button class="anb' + (li === 0 ? " on" : "") + '" id="anb-' + L + '" onclick="anJump(\'' + L + '\')">' + L + "</button>";
-      }).join("") + '</div></div><div class="anlist">';
-      letters.forEach(function (L) {
-        html += '<div class="letterhead" id="anl-' + L + '">' + L + "</div>";
-        groups[L].forEach(function (f) { html += anRowHtml(f); });
-      });
-      html += "</div></div>";
-    }
-  } else if (!soms.length) {
-    var emptyMsg = q || ui.tag ? "Aucune fiche ne correspond." : "Aucune fiche.";
-    html += '<div class="empty">' + emptyMsg + "</div>";
-  }
-
-  if (q) html += sqElsewhereHtml("med", ui.q, list);
-  view.innerHTML = html;
-  anLayout();
+  view.innerHTML = html; anLayout();
 }
+
+/* ---------- Accueil / liste ---------- */
+function renderHome() { navRenderPart("med"); }
 
 /* v0.3.32 audit : cardHtml supprimee (code mort, 0 reference) */
 
 function anRowHtml(f) {
   if (norm(ui.q)) return medSearchRowHtml(f);
-  var isFav = favs.indexOf(f.slug) >= 0;
+  var isFav = favs.indexOf(f.slug) >= 0, avF = isAValiderTags(f.tags);
   return '<div class="anrow' + (isSommaireFiche(f) ? ' sommaire-row' : '') + (liaisonMode && hasLiaisonTags(f.tags) ? ' liaison-item' : '') + '" onclick="openFiche(\'' + f.slug + '\')">' +
-    '<span class="t">' + MED_PICTO + " " + hlMark(f.title, ui.q) + "</span>" +
+    '<span class="t">' + MED_PICTO + " " + hlMark(f.title, ui.q) + (avF ? ' <span class="tagchip" style="background:#b45309;color:#fff">À valider</span>' : '') + "</span>" +
     '<button class="star" style="padding:0 2px" title="Favori" onclick="toggleFavStar(event,\'' + f.slug + '\')">' + (isFav ? "★" : "☆") + "</button></div>";
 }
 function anScrollTo(y) {
@@ -2658,12 +2866,15 @@ function toggleFavStar(ev, slug) {
   render();
   window.scrollTo(0, sy);
 }
-function setTag(t) { ui.tab = "cats"; ui.tag = t || ""; ui.catOpen = false; renderHome(); }
+function setTag(t) {
+  var ci = t ? medSecteurOfTag(t) : -1, id = ci >= 0 ? navCanonicalToId("med", ci) : "";
+  if (id) { navOpenCategory("med", id); return; }
+  ui.tab = "alpha"; ui.tag = t || ""; ui.navCat = ""; ui.catOpen = false; renderHome();
+}
 function setTagTog(t) { setTag(t && norm(ui.tag) === norm(t) ? "" : t); }
-function medOpenSecteur(i) { /* v0.3.32 : depuis une fiche, ouvrir la liste du secteur */
+function medOpenSecteur(i) {
   if (!(i >= 0 && MED_SECTEURS[i])) return;
-  ui.tag = MED_SECTEURS[i].nom; ui.tab = "cats"; ui.catOpen = false;
-  if ((window.location.hash || "") !== "#/drogues") window.location.hash = "#/drogues"; else renderHome();
+  var id = navCanonicalToId("med", i); if (id) navOpenCategory("med", id);
 }
 /* v0.4.10 audit : medSetSecteur et allTags supprimées (droplist permanente retirée, plus aucune référence) */
 /* v0.3.32 audit : clearFilters supprimee (code mort, 0 reference) */
@@ -2695,6 +2906,7 @@ function searchMatchLocation(item, q, tags, kind) {
   var nq = norm(q);
   if (norm(item.title || "").indexOf(nq) >= 0) return "Titre ou nom commercial";
   if ((tags || []).some(function (t) { return norm(t).indexOf(nq) >= 0; })) return kind === "gl" ? "Catégorie ou tag" : "Secteur ou tag";
+  if ((kind === "gl" || kind === "med") && norm(navItemAliasText(kind, item)).indexOf(nq) >= 0) return kind === "gl" ? "Catégorie ou alias" : "Secteur ou alias";
   return kind === "gl" ? "Contenu de la guideline" : kind === "normes" ? "Contenu de la mesure" : "Contenu de la fiche";
 }
 function sqResultMainHtml(item, q, opt) {
@@ -2708,7 +2920,7 @@ function sqScrollHint(n) {
 }
 /* v0.5.2 : après les résultats de la partie courante, cherche le titre, les tags,
    la description et le contenu intégral des deux autres parties. Aucun menu flottant. */
-function sqElsewhereHtml(current, q, currentItems) {
+function sqElsewhereHtml(current, q, currentItems, avOnly) {
   var nq = norm(q);
   if (!nq) return "";
   var seenFiles = {}, seenSlugs = {}, seenHrefs = {};
@@ -2730,13 +2942,15 @@ function sqElsewhereHtml(current, q, currentItems) {
       remember(item); return true;
     });
   }
-  function matches(item) {
+  function matches(item, kind) {
+    if (avOnly && (kind === "med" || kind === "gl") && !isAValiderItem(item)) return false;
+    if (kind === "med" || kind === "gl") return navItemMatches(kind, item, nq);
     var text = item.text || norm((item.title || "") + " " + (item.tags || []).join(" ") + " " + (item.md || ""));
     return text.indexOf(nq) >= 0;
   }
-  function byRelevance(items, tagsOf) {
+  function byRelevance(items, tagsOf, kind) {
     return items.slice().sort(function (a, b) {
-      return searchRelevance(b, nq, tagsOf(b)) - searchRelevance(a, nq, tagsOf(a)) ||
+      return searchRelevance(b, nq, tagsOf(b), kind) - searchRelevance(a, nq, tagsOf(a), kind) ||
         String(a.title || "").localeCompare(String(b.title || ""), "fr");
     });
   }
@@ -2748,11 +2962,11 @@ function sqElsewhereHtml(current, q, currentItems) {
       '</p><div class="anlist sq-results">' + rows.map(rowHtml).join("") + "</div>" + sqScrollHint(rows.length) + "</div>");
   }
   if (current !== "med") {
-    var meds = byRelevance(fiches.filter(matches), function (f) { return f.tags || []; });
+    var meds = byRelevance(fiches.filter(function (f) { return matches(f, "med"); }), function (f) { return f.tags || []; }, "med");
     addGroup("Drogues", meds, function (f) { return medSearchRowHtml(f, q); });
   }
   if (current !== "gl") {
-    var otherGuides = byRelevance(guides.filter(matches), function (g) { return glTags(g); });
+    var otherGuides = byRelevance(guides.filter(function (g) { return matches(g, "gl"); }), function (g) { return glTags(g); }, "gl");
     addGroup("Guidelines", otherGuides, function (g) { return glSearchRowHtml(g, q); });
   }
   if (current !== "normes") {
@@ -2766,7 +2980,8 @@ function sqElsewhereHtml(current, q, currentItems) {
 function medSearchRowHtml(f, query) {
   var q = typeof query === "string" ? query : ui.q;
   var isFav = favs.indexOf(f.slug) >= 0;
-  var main = sqResultMainHtml(f, q, { icon: MED_PICTO, type: isSommaireFiche(f) ? "Fiche sommaire" : "Fiche médicament", tags: f.tags, kind: "med" });
+  var main = sqResultMainHtml(f, q, { icon: MED_PICTO, type: isSommaireFiche(f) ? "Fiche sommaire" : "Fiche médicament", tags: f.tags, kind: "med",
+    titleExtra: isAValiderTags(f.tags) ? ' <span class="tagchip" style="background:#b45309;color:#fff">À valider</span>' : '' });
   return '<div class="anrow sq-result' + (isSommaireFiche(f) ? ' sommaire-row' : '') + (liaisonMode && hasLiaisonTags(f.tags) ? ' liaison-item' : '') + '" onclick="openFiche(\'' + f.slug + '\')">' + main +
     '<span class="anrow-r">' + ((f.poso || []).length ? '<a class="sq-calc" href="#/calculateur?f=' + encodeURIComponent(f.slug) + '" onclick="event.stopPropagation()">Calculateur</a>' : '') +
     '<button class="star" style="padding:0 2px" title="Favori" onclick="toggleFavStar(event,\'' + f.slug + '\')">' + (isFav ? "★" : "☆") + '</button></span></div>';
@@ -2789,17 +3004,16 @@ function toggleGlFavStar(ev, slug) {
   render();
   window.scrollTo(0, sy);
 }
-function glOpenCat(i) { /* v0.3.4 : ouvre la page Guidelines sur une categorie */
-  glUi.cat = (typeof i === "number" && i >= 0 && i < GL_SECTORS.length) ? i : -1;
-  glUi.tag = ""; glUi.tab = ""; glUi.catOpen = false;
-  if (window.location.hash.indexOf("#/guidelines") !== 0) { window.location.hash = "#/guidelines"; return; }
-  renderGuidelines();
+function glOpenCat(i) {
+  if (!(typeof i === "number" && i >= 0 && i < GL_SECTORS.length)) return;
+  if (i === 19) { glUi.avOnly = true; glUi.navCat = ""; glUi.tab = "alpha"; renderGuidelines(); return; }
+  var id = navCanonicalToId("gl", i); if (id) navOpenCategory("gl", id);
 }
 function setGlTag(t) {
-  var ci = t ? glSectorIdxOfTags([t]) : -1;
+  var ci = t ? glSectorIdxOfTags([t]) : -1, id = ci >= 0 ? navCanonicalToId("gl", ci) : "";
   glUi.catOpen = false;
-  if (ci >= 0) { glUi.tag = ""; glUi.cat = ci; } else { glUi.tag = t || ""; glUi.cat = -1; }
-  renderGuidelines();
+  if (id) { navOpenCategory("gl", id); return; }
+  glUi.tag = t || ""; glUi.cat = -1; glUi.navCat = ""; glUi.tab = "alpha"; renderGuidelines();
 }
 /* v0.3.32 audit : setGlTagTog supprimee (code mort, 0 reference) */
 /* v0.3.32 audit : clearGlFilters supprimee (code mort, 0 reference) */
@@ -2808,7 +3022,7 @@ var GL_PICTO = '<svg width="18" height="18" viewBox="0 0 24 24" style="vertical-
 function glSearchRowHtml(g, query) {
   var q = typeof query === "string" ? query : glUi.q;
   var isFav = glFavs.indexOf(g.slug) >= 0;
-  var avG = (g.tags || []).some(function (t) { return normKey(t) === "a_valider"; });
+  var avG = isAValiderTags(g.tags);
   var main = sqResultMainHtml(g, q, { icon: GL_PICTO, type: isSommaireFiche(g) ? "Fiche sommaire" : "Guideline", tags: glTags(g), kind: "gl",
     titleExtra: avG ? ' <span class="tagchip" style="background:#b45309;color:#fff">À valider</span>' : '' });
   return '<div class="anrow sq-result' + (isSommaireFiche(g) ? ' sommaire-row' : '') + '" onclick="openGuide(\'' + g.slug + '\')">' + main +
@@ -2817,7 +3031,7 @@ function glSearchRowHtml(g, query) {
 function glRowHtml(g) {
   if (norm(glUi.q)) return glSearchRowHtml(g);
   var isFav = glFavs.indexOf(g.slug) >= 0;
-  var avG = (g.tags || []).some(function (t) { return normKey(t) === "a_valider"; });
+  var avG = isAValiderTags(g.tags);
   var hl = hlKind(g.tags);
   return '<div class="anrow' + (hl ? ' ' + hl : '') + (isSommaireFiche(g) ? ' sommaire-row' : '') + '" onclick="openGuide(\'' + g.slug + '\')">' +
     '<span class="t">' + GL_PICTO + ' ' + hlMark(g.title, glUi.q) + (avG ? ' <span class="tagchip" style="background:#b45309;color:#fff">À valider</span>' : '') + '</span>' +
@@ -2851,6 +3065,29 @@ var GL_SECTORS = [ /* v0.3.4 : 20 categories (spec du 14/12/2026) */
   { nom: "Greffe et th\u00e9rapies cellulaires", tags: ["hsct", "therapiescellulaires", "rcell"] },
   { nom: "Divers", tags: ["divers"] },
   { nom: "\u00c0 valider", tags: ["avalider"] }
+];
+
+/* v0.5.3 : 18 catégories de présentation ; Divers (18) est fusionné avec Tumeurs rares (13),
+   À valider (19) reste hors grille et est traité par le filtre transversal. */
+var GL_NAV = [
+  { id: "pediatrie", nom: "Pédiatrie", long: "Pédiatrie", icon: "baby", color: "#3E7E9B", idx: [0], alias: ["Pédiatrie", "Pediatrie generale"] },
+  { id: "hemato-benigne", nom: "Hémato bénigne", long: "Hématologie bénigne", icon: "droplet", color: "#A94452", idx: [1], alias: ["Hématologie bénigne", "Hémato bénigne"] },
+  { id: "onco-generale", nom: "Onco générale", long: "Oncologie-généralités", icon: "ribbon", color: "#76559A", idx: [2], alias: ["Oncologie-généralités", "Oncologie générale", "Généralités"] },
+  { id: "genetique", nom: "Génétique", long: "Génétique et prédisposition", icon: "dna", color: "#65709F", idx: [5], alias: ["Génétique et prédisposition", "Prédisposition"] },
+  { id: "soins-support", nom: "Soins support", long: "Supportifs", icon: "heart", color: "#B45F69", idx: [3], alias: ["Supportifs", "Supportif", "Soins de support"] },
+  { id: "soins-palliatifs", nom: "Soins palliatifs", long: "Soins palliatifs et liaison", icon: "link", color: "#64748B", idx: [4], alias: ["Soins palliatifs et liaison", "Palliatifs", "Liaison"] },
+  { id: "leucemies-lymphomes", nom: "Leucémies / lymphomes", long: "Leucémies et lymphomes", icon: "droplet", color: "#9B4656", idx: [6], alias: ["Leucémies et lymphomes", "Leucémies", "Lymphomes"] },
+  { id: "tumeurs-snc", nom: "Tumeurs SNC", long: "Tumeurs SNC et rétinoblastome", icon: "brain", color: "#65709F", idx: [7], alias: ["Tumeurs SNC et rétinoblastome", "Rétinoblastome"] },
+  { id: "tumeurs-snp", nom: "Tumeurs SNP", long: "Neuroblastome et tumeurs SNP", icon: "brain", color: "#5D6F9E", idx: [8], alias: ["Neuroblastome et tumeurs SNP", "Neuroblastome"] },
+  { id: "tumeurs-renales", nom: "Tumeurs rénales", long: "Tumeurs rénales", icon: "kidney", color: "#8B5E52", idx: [9], alias: ["Tumeurs rénales"] },
+  { id: "tumeurs-hepatiques", nom: "Tumeurs hépatiques", long: "Tumeurs hépatiques", icon: "circle", color: "#9A674C", idx: [10], alias: ["Tumeurs hépatiques"] },
+  { id: "sarcomes", nom: "Sarcomes", long: "Tumeurs osseuses et sarcomes", icon: "bone", color: "#8A6D4F", idx: [11], alias: ["Tumeurs osseuses et sarcomes", "Tumeurs osseuses", "Sarcome"] },
+  { id: "tumeurs-germinales", nom: "Tumeurs germinales", long: "Tumeurs germinales et des gonades", icon: "circle", color: "#9B6C8D", idx: [12], alias: ["Tumeurs germinales et des gonades", "Gonades"] },
+  { id: "tumeurs-rares-autres", nom: "Tumeurs rares et autres", long: "Tumeurs rares et Divers", icon: "ribbon", color: "#805D91", idx: [13, 18], alias: ["Tumeurs rares", "Divers", "Tumeurs rares et autres"] },
+  { id: "histiocytoses", nom: "Histiocytoses", long: "Histiocytoses", icon: "shield", color: "#3F7E72", idx: [14], alias: ["Histiocytose"] },
+  { id: "immuno", nom: "Immuno", long: "Immunologie", icon: "shield", color: "#3F7E72", idx: [15], alias: ["Immunologie"] },
+  { id: "coagulation", nom: "Coagulation", long: "Coagulation", icon: "droplet", color: "#A94452", idx: [16], alias: ["Coagulation"] },
+  { id: "greffe", nom: "Greffe", long: "Greffe et thérapies cellulaires", icon: "cell", color: "#4F7E8A", idx: [17], alias: ["Greffe et thérapies cellulaires", "HSCT", "Thérapies cellulaires"] }
 ];
 /* v0.3 : secteur d'une fiche par ses tags, insensible a la casse et aux accents ; -1 = non presentee */
 function glTagKey(t) { return norm(t).replace(/[^a-z0-9]+/g, ""); }
@@ -2934,59 +3171,7 @@ function glSectoredList(list) {
   });
   return html + "</div>";
 }
-function renderGuidelines() {
-  reconcilePersist(reconcileCollections()); /* v0.4.15 : répare aussi les doubles appartenances en cache */
-  var view = document.getElementById("view");
-  var q = norm(glUi.q);
-  var html = "";
-  if (!guides.length) {
-    html += '<div class="card" style="text-align:center"><div class="page-title">Guidelines</div>' +
-      "<div class='empty'>Aucune fiche guideline pour le moment.<br/>" +
-      "Utilisez <a href='#/reglages/import'>R\u00e9glages \u2192 Importer / Synchroniser</a> : les fiches tagu\u00e9es \u00ab guidelines \u00bb du d\u00e9p\u00f4t Compendium appara\u00eetront ici.</div></div>";
-    if (q) html += sqElsewhereHtml("gl", glUi.q, []);
-    view.innerHTML = html; anLayout(); return;
-  }
-  html += sqChipHtml("gl");
-  var sect = function (title, cardsHtml) {
-    return "<p class='sectp' style='font-size:12.5px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px'>" + title + "</p>" + cardsHtml + "<div style='height:16px'></div>";
-  };
-  if (!q && glUi.tab === "fav") {
-    var favList = guides.filter(function (g) { return glFavs.indexOf(g.slug) >= 0 && (!q || g.text.indexOf(q) >= 0); });
-    html += favList.length
-      ? sect("Mes favoris · " + favList.length, '<div class="anlist">' + favList.map(glRowHtml).join("") + "</div>")
-      : sect("Mes favoris", '<div class="empty">Aucune fiche guideline en favori — touchez l\'étoile ☆ d\'une fiche pour l\'ajouter.</div>');
-  }
-  if (!q && glUi.tab === "recent") {
-    var recs = glRecents.map(function (s) { return guides.find(function (g) { return g.slug === s; }); })
-      .filter(Boolean).filter(function (g) { return !q || g.text.indexOf(q) >= 0; }).slice(0, 6);
-    html += recs.length
-      ? sect("Récemment consultées", '<div class="anlist">' + recs.map(glRowHtml).join("") + "</div>")
-      : sect("Récemment consultées", '<div class="empty">Aucune fiche guideline consultée récemment.</div>');
-  }
-  if (glUi.tab === "cats") {
-    /* v0.4.10 : droplist permanente supprimée — le choix des catégories se fait dans le menu ☰ (niveau 2) */
-  }
-  var list = guides.filter(function (g) {
-    if (glUi.tag && glTags(g).indexOf(glUi.tag) < 0) return false;
-    if (q && g.text.indexOf(q) < 0) return false;
-    return true;
-  });
-  if (q) list = list.slice().sort(function (a, b) { return searchRelevance(b, q, glTags(b)) - searchRelevance(a, q, glTags(a)); });
-  var label = glUi.tag || (q ? "🔎 Résultats" : "Toutes les guidelines");
-  if (list.length) {
-    html += "<p style='font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:0 0 4px'>" + esc(label) + " \u00b7 " + list.length + "</p>"; /* v0.3.8 : colle la liste */
-    html += q ? '<div class="anlist sq-results">' + list.map(glRowHtml).join("") + "</div>" + sqScrollHint(list.length) : glSectoredList(list); /* v0.3.4 : plus de section Favoris en tete */
-  } else if (!glUi.tab || glUi.tab === "cats") {
-    html += '<div class="empty">' + (q || glUi.tag ? "Aucune fiche guideline ne correspond." : "Aucune fiche guideline.") + "</div>";
-  }
-  if (q) html += sqElsewhereHtml("gl", glUi.q, list);
-  view.innerHTML = html;
-  anLayout();
-  if (glUi.cat >= 0 && !q) { /* v0.3.4 : categorie demandee -> ouverte et a l'ecran */
-    var elc = document.getElementById("glsec-" + glUi.cat);
-    if (elc) { elc.classList.add("open"); glJump(glUi.cat); }
-  }
-}
+function renderGuidelines() { navRenderPart("gl"); }
 function renderGuideView(slug) {
   var view = document.getElementById("view");
   var g = guides.find(function (x) { return x.slug === slug; });
@@ -3000,9 +3185,9 @@ function renderGuideView(slug) {
   if (g.author) meta.push(esc(g.author));
   if (g.created) meta.push("Créée : " + esc(g.created));
   if (g.updated) meta.push("MAJ : " + esc(g.updated));
-  var isAVg = (g.tags || []).some(function (t) { return normKey(t) === "a_valider"; }); /* v0.5.14 */
+  var isAVg = isAValiderTags(g.tags); /* v0.5.14 */
   var tags = g.tags.map(function (t) { /* v0.3.4 : un tag de categorie renvoie vers la liste de cette categorie */
-    if (normKey(t) === "a_valider") return '<span class="tagchip" style="background:#b45309;color:#fff">À valider</span>';
+    if (isAValiderTag(t)) return '<span class="tagchip" style="background:#b45309;color:#fff">À valider</span>';
     var ci = glSectorIdxOfTags([t]);
     if (ci < 0) return '<span class="tagchip">' + esc(t) + "</span>";
     return '<span class="tagchip tagcat" onclick="glOpenCat(' + ci + ')" title="Voir cette catégorie">' + esc(t) + "</span>";
@@ -3207,7 +3392,7 @@ var SQ_STAR = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" strok
 var SQ_TAG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.4" fill="currentColor" stroke="none"/></svg>';
 var SQ_CLOCK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
 var SQ_X = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-var SQ_MENUS = { fav: { label: "Favoris", icon: SQ_STAR }, cats: { label: "Catégories", icon: SQ_TAG }, recent: { label: "Récents", icon: SQ_CLOCK } }; /* v0.3.4 : renomme */
+var SQ_MENUS = { fav: { label: "Favoris", icon: SQ_STAR }, recent: { label: "Récents", icon: SQ_CLOCK }, alpha: { label: "Alphabétique", icon: SQ_TAG }, cats: { label: "Catégories", icon: SQ_TAG } }; /* v0.5.3 : ordre validé */
 var sqHold = false, sqOpen = false, sqHoverKey = "", sqLvl = false, sqMenuCorpus = "med"; /* v0.4.10 : sqLvl = niveau 2 ouvert ; sqMenuCorpus = corpus mémorisé à l'ouverture du menu (☐ drogues / guidelines) */
 function sqCorpus() {
   var h = window.location.hash || "";
@@ -3215,36 +3400,24 @@ function sqCorpus() {
   if (h.indexOf("#/laboratoire") === 0 || h.indexOf("#/scores") === 0 || h.indexOf("#/douleur") === 0 || h.indexOf("#/biometrie") === 0 || h.indexOf("#/protocoles") === 0) return "normes";
   return "med";
 }
-function sqLvl2Html() { /* v0.4.15 : liste épurée — pas de ligne Retour ni compteurs */
-  var c = sqMenuCorpus;
-  if (c === "gl") {
-    var hg = '<div class="sq-l2-t">Cat\u00e9gories</div>';
-    GL_SECTORS.forEach(function (sc, i) {
-      hg += '<div class="sq-mi sq-si' + (glUi.cat === i ? ' hov' : '') + '" data-sec="' + i + '">' + esc(sc.nom) + '</div>';
-    });
-    return hg;
-  }
-  var h = '<div class="sq-l2-t">Secteurs</div>';
-  MED_SECTEURS.forEach(function (sc, i) {
-    h += '<div class="sq-mi sq-si' + (norm(ui.tag) === norm(sc.nom) ? ' hov' : '') + '" data-sec="' + i + '">' + esc(sc.nom) + '</div>';
-  });
-  return h;
+function sqLvl2Html() {
+  var c = sqMenuCorpus === "gl" ? "gl" : "med", a = navTable(c);
+  return '<div class="sq-l2-t">' + (c === "gl" ? 'Catégories' : 'Secteurs') + '</div>' + a.map(function (sc, i) {
+    return '<div class="sq-mi sq-si" data-sec="' + i + '">' + esc(sc.nom) + '</div>';
+  }).join("");
 }
-function sqLvlSet(v) { /* ouvre/ferme le niveau 2 ; contenu régénéré à l'ouverture */
-  if (!!v === sqLvl) return;
-  sqLvl = !!v;
-  if (sqLvl) { var l2 = document.getElementById("sq-l2"); if (l2) l2.innerHTML = sqLvl2Html(); }
-  sqApply();
-}
+function sqLvlSet(v) { sqLvl = false; sqApply(); }
 function sqApply() {
-  var m = document.getElementById("sq-menu");
-  var b = document.getElementById("sq-burger");
-  if (m) { m.classList.toggle("open", sqOpen); m.classList.toggle("l2", sqLvl); }
+  var m = document.getElementById("sq-menu"), b = document.getElementById("sq-burger");
+  if (m) { m.classList.toggle("open", sqOpen); m.classList.remove("l2"); }
   if (b) b.classList.toggle("held", sqHold);
-  ["fav", "cats", "recent"].forEach(function (k) {
-    var el = document.getElementById("sq-mi-" + k);
-    if (el) el.classList.toggle("hov", sqHold && sqHoverKey === k);
+  var c = (sqOpen || sqHold) ? sqMenuCorpus : sqCorpus(), active = navMode(c), gl = c === "gl";
+  Object.keys(SQ_MENUS).forEach(function (k) {
+    var el = document.getElementById("sq-mi-" + k), check = document.getElementById("sq-check-" + k);
+    if (el) { el.classList.toggle("on", active === k); el.classList.toggle("hov", sqHold && sqHoverKey === k); }
+    if (check) check.textContent = active === k ? "✓" : "";
   });
+  var lbl = document.getElementById("sq-mi-cats-lbl"); if (lbl) lbl.textContent = gl ? "Catégories" : "Secteurs";
 }
 function sqHoldStart(ev) {
   /* v0.4.60 : preventDefault aussi a la souris (pas de selection de texte pendant le glisse) */
@@ -3255,19 +3428,10 @@ function sqHoldStart(ev) {
   if (sqLbl) sqLbl.textContent = sqCorpus() === "gl" ? "Cat\u00e9gories" : "Secteurs";
   sqApply();
 }
-function sqPoint(el) { /* v0.4.10 : règle unique des 2 niveaux — la liste reste ouverte ssi le pointeur est sur « Secteurs » ou DANS la liste ; sinon elle se referme toute seule (aucun clic requis) */
-  var inL2 = el && el.closest && el.closest(".sq-l2");
+function sqPoint(el) {
   var mi = el && el.closest ? el.closest(".sq-mi") : null;
-  var key = mi ? (mi.getAttribute("data-key") || "") : "";
-  sqLvlSet(key === "cats" || !!inL2);
-  if (sqHoverKey !== key) sqHoverKey = key;
-  var si = el && el.closest ? el.closest(".sq-si") : null;
-  var l2 = document.getElementById("sq-l2");
-  if (l2 && l2.querySelectorAll) {
-    var items = l2.querySelectorAll(".sq-si");
-    for (var k = 0; k < items.length; k++) { if (items[k] === si) items[k].classList.add("hov"); else if (items[k].classList && items[k].classList.remove) items[k].classList.remove("hov"); }
-  }
-  sqApply();
+  sqHoverKey = mi ? (mi.getAttribute("data-key") || "") : "";
+  sqLvl = false; sqApply();
 }
 function sqDocMove(ev) {
   /* v0.4.60 : suivi du curseur pendant la pression maintenue (meme logique que le doigt) */
@@ -3278,12 +3442,8 @@ function sqDocMove(ev) {
   if (sqOpen && sqLvl && (ev.type === "mousemove" || ev.type === "pointermove")) sqPoint(el);
 }
 function sqHover(key) {
-  if (sqHold) {
-    if (sqHoverKey === key) return;
-    sqHoverKey = key; sqLvlSet(key === "cats"); sqApply(); return;
-  }
-  /* v0.4.10 : mode clic — survoler « Secteurs » ouvre la liste, survoler un autre choix la referme */
-  if (sqOpen) { sqLvlSet(key === "cats"); sqApply(); }
+  sqHoverKey = key; sqLvl = false;
+  if (sqHold || sqOpen) sqApply();
 }
 function sqTouchMove(ev) {
   if (!sqHold) return;
@@ -3292,45 +3452,23 @@ function sqTouchMove(ev) {
   if (!t || !document.elementFromPoint) return;
   sqPoint(document.elementFromPoint(t.clientX, t.clientY));
 }
-function sqCatsUp(ev) { /* v0.4.10 : appui sur « Secteurs » = ouvre la liste en niveau 2 ; nouvel appui = retour aux 3 choix (la fermeture est sinon automatique dès qu'on quitte la zone) */
-  if (ev) { if (ev.stopPropagation) ev.stopPropagation(); if (ev.preventDefault) ev.preventDefault(); }
-  sqLvlSet(!sqLvl);
-}
-function sqCommitSec(i) { /* v0.4.10 : choisit un secteur (ou une catégorie guideline) depuis le niveau 2 du menu */
-  i = parseInt(i, 10);
-  if (isNaN(i) || i < 0) return;
+function sqCatsUp(ev) { sqCommit("cats", ev); }
+function sqCommitSec(i) {
+  i = parseInt(i, 10); if (isNaN(i) || i < 0) return;
   sqHold = false; sqOpen = false; sqLvl = false; sqHoverKey = ""; sqApply();
-  if (sqMenuCorpus === "normes") return;
-  if (sqMenuCorpus === "gl") {
-    if (!GL_SECTORS[i]) return;
-    glUi.cat = i; glUi.tag = ""; glUi.tab = ""; glUi.catOpen = false;
-    var h = window.location.hash || "";
-    if (h.indexOf("#/guidelines") !== 0) window.location.hash = "#/guidelines";
-    renderGuidelines();
-    return;
-  }
-  if (!MED_SECTEURS[i]) return;
-  ui.tab = "cats"; ui.tag = MED_SECTEURS[i].nom; ui.catOpen = false;
-  var h2 = window.location.hash || "";
-  if (h2 !== "#/drogues" && h2 !== "#") window.location.hash = "#/drogues";
-  renderHome();
+  var c = sqMenuCorpus === "gl" ? "gl" : "med", table = navTable(c);
+  if (table[i]) navOpenCategory(c, table[i].id);
 }
 function sqCommit(key, ev) {
   if (ev) { if (ev.stopPropagation) ev.stopPropagation(); if (ev.preventDefault) ev.preventDefault(); }
-  sqHold = false; sqOpen = false; sqLvl = false; sqHoverKey = "";
-  sqApply();
-  if (sqCorpus() === "normes") return; /* v0.4.65 : menus Favoris/Secteurs/Récents = corpus médicaments uniquement */
-  if (sqCorpus() === "gl") {
-    glUi.tab = key; glUi.catOpen = key === "cats";
-    if (key !== "cats") { glUi.tag = ""; glUi.cat = -1; } /* Favoris/Récents ne restent pas prisonniers d'un ancien filtre */
-    var h = window.location.hash || "#/guidelines";
-    if (h.indexOf("#/guidelines") !== 0) window.location.hash = "#/guidelines"; else renderGuidelines();
-  } else {
-    ui.tab = key; ui.catOpen = key === "cats";
-    if (key !== "cats") ui.tag = "";
-    var h2 = window.location.hash || "#/drogues";
-    if (h2 !== "#/drogues" && h2 !== "#") window.location.hash = "#/drogues"; else renderHome();
-  }
+  if (!SQ_MENUS[key]) return;
+  sqHold = false; sqOpen = false; sqLvl = false; sqHoverKey = ""; sqApply();
+  var c = sqCorpus(); if (c === "normes") return;
+  var st = navState(c);
+  st.tab = key; st.navCat = ""; st.tag = ""; st.catOpen = false; st.filter = "all";
+  if (c === "gl") st.cat = -1;
+  var target = c === "gl" ? "#/guidelines" : "#/drogues";
+  if ((window.location.hash || "") !== target) window.location.hash = target; else navRenderPart(c);
 }
 function sqTouchTarget(ev) {
   var t = ev.changedTouches && ev.changedTouches[0];
@@ -3416,7 +3554,7 @@ function sqSearchListActive() {
   return h === "#/drogues";
 }
 function sqLexiconItems(c) {
-  if (c === "gl") return guides.map(function (g) { return { title: g.title, tags: glTags(g), md: g.md || "" }; });
+  if (c === "gl") return guides.map(function (g) { return { title: g.title, tags: glTags(g), shortAliases: navItemShortAliasText("gl", g), aliases: navItemAliasText("gl", g), md: g.md || "" }; });
   if (c === "normes") {
     return Object.keys(DOCS_CACHE.files || {}).sort().map(function (n) {
       var parts = splitFiche(DOCS_CACHE.files[n].md || "");
@@ -3424,7 +3562,7 @@ function sqLexiconItems(c) {
       return { title: parts.fm.titre || n.replace(/\.md$/i, ""), tags: tags, description: parts.fm.description || "", md: parts.body || "" };
     });
   }
-  return fiches.map(function (f) { return { title: f.title, tags: f.tags || [], md: f.md || "" }; });
+  return fiches.map(function (f) { return { title: f.title, tags: f.tags || [], shortAliases: navItemShortAliasText("med", f), aliases: navItemAliasText("med", f), md: f.md || "" }; });
 }
 function sqLexiconStamp(c) {
   if (c === "gl") return guides.map(function (g) { return g.slug + ":" + (g.md || "").length + ":" + (g.updated || ""); }).join("|");
@@ -3447,7 +3585,7 @@ function sqLexicon(c) {
     });
   }
   sqLexiconItems(c).forEach(function (item) {
-    addWords(item.title, 30); addWords((item.tags || []).join(" "), 12); addWords(item.description || "", 8); addWords(item.md, 1);
+    addWords(item.title, 30); addWords((item.tags || []).join(" "), 12); addWords(item.shortAliases || "", 24); addWords(item.aliases || "", 18); addWords(item.description || "", 8); addWords(item.md, 1);
   });
   sqLexiconCache[c] = { stamp: stamp, lexicon: lexicon };
   return lexicon;
@@ -3533,24 +3671,19 @@ function sqBoot() {
   }
   sqSyncBar();
 }
-function sqTabClear(view) { /* v0.4.10 : le ✕ retire aussi le filtre secteur/catégorie actif */
-  if (view === "gl") { glUi.tab = ""; glUi.tag = ""; glUi.cat = -1; glUi.catOpen = false; renderGuidelines(); }
-  else { ui.tab = ""; ui.tag = ""; ui.catOpen = false; renderHome(); }
+function sqTabClear(view) {
+  var st = navState(view); st.tab = "cats"; st.tag = ""; st.navCat = ""; st.catOpen = false; st.filter = "all";
+  if (view === "gl") st.cat = -1;
+  navRenderPart(view);
 }
 function sqChipHtml(view) {
-  var gl = view === "gl";
-  var t = gl ? glUi.tab : ui.tab;
-  var orphanFilter = gl ? (glUi.tag || glUi.cat >= 0) : ui.tag;
-  if ((!t || !SQ_MENUS[t]) && !orphanFilter) return "";
-  if (!SQ_MENUS[t]) t = "cats"; /* v0.4.16 : un filtre actif ne doit jamais être invisible */
-  var m = SQ_MENUS[t];
-  /* v0.4.10 : pastille « Secteur : … » / « Catégorie : … » quand un filtre est actif */
-  var lbl = (t === "cats")
-    ? (gl ? (glUi.cat >= 0 && GL_SECTORS[glUi.cat] ? "Cat\u00e9gorie : " + esc(GL_SECTORS[glUi.cat].nom) : "Cat\u00e9gories")
-          : (ui.tag ? "Secteur : " + esc(ui.tag) : "Secteurs"))
-    : m.label;
-  return '<div class="sq-chipbar"><span class="sq-chip"><span class="sq-ico">' + m.icon + '</span>' + lbl +
-    '<button type="button" onclick="sqTabClear(\'' + view + '\')" title="Fermer cette section" aria-label="Fermer">' + SQ_X + '</button></span></div>';
+  var gl = view === "gl", st = navState(view), mode = navMode(view), cat = st.navCat ? navCategory(view, st.navCat) : null;
+  if (mode === "cats" && !cat && !st.tag) return "";
+  var m = SQ_MENUS[mode] || SQ_MENUS.cats;
+  var label = cat ? (gl ? "Catégorie : " : "Secteur : ") + esc(cat.nom) : (mode === "cats" ? (gl ? "Catégories" : "Secteurs") : m.label);
+  if (st.tag && !cat) label = (gl ? "Catégorie : " : "Secteur : ") + esc(st.tag);
+  return '<div class="sq-chipbar"><span class="sq-chip"><span class="sq-ico">' + m.icon + '</span>' + label +
+    '<button type="button" onclick="sqTabClear(\'' + view + '\')" title="Revenir à la grille" aria-label="Fermer">' + SQ_X + '</button></span></div>';
 }
 function renderFiche(slug, from) {
   glViewFolder = (cfg.folder || "").replace(/^\/+|\/+$/g, ""); /* v0.3.31 audit : contexte des liens relatifs = dossier des fiches medicaments */
@@ -3568,6 +3701,7 @@ function renderFiche(slug, from) {
   /* v0.3.32 : tags triés alphabétiquement (normalisé) ; les secteurs canoniques sont soulignés
      dans la couleur du thème et cliquables (ouverture du secteur filtré), comme les catégories guidelines */
   var tags = f.tags.slice().sort(medTagCmp).map(function (t) {
+    if (isAValiderTag(t)) return '<span class="tagchip" style="background:#b45309;color:#fff">À valider</span>';
     var si = medSecteurOfTag(t);
     if (si < 0) return '<span class="tagchip">' + esc(t) + "</span>";
     return '<span class="tagchip tagcat" onclick="medOpenSecteur(' + si + ')" title="Voir ce secteur">' + esc(MED_SECTEURS[si].nom) + "</span>";
