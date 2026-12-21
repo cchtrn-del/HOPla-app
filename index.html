@@ -574,7 +574,7 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
   .gl-group.fold > .gl-sector { cursor: pointer; position: relative; top: auto; } /* v0.3.14 : top neutralise ; v0.3.28 : chevron de bord droit retiré, la flèche est à gauche */
   .gl-group.fold.open > .fold-body { padding-bottom: 20px; } /* v0.3.19 : espace de rupture sous la liste de fiches d'une catégorie ouverte */
   /* v0.3 : surlignage des termes de recherche */
-  mark { background: var(--accent-soft); color: inherit; padding: 0 1px; border-radius: 3px; }
+  mark { background: var(--accent-soft); color: inherit; padding: 0; margin: 0; border-radius: 3px; } /* v0.5.7 : fond conservé, aucun espacement ajouté */
   html.dark mark { background: #3A3A3A; color: #F5F5F5; }
 .anrow.liaison { background: var(--liaison-soft); }
 .anrow.hema { background: var(--hema-soft); }
@@ -920,6 +920,97 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
   /* ---------- v0.5.5 : À valider intégré au menu de recherche ---------- */
   .sq-burger.av-active::after { content: ""; position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
   .sq-chipbar { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* v0.5.8 : thèmes Jump et naturels, sélecteur responsive et accessibilité. */
+  .theme-group-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); align-items: stretch; }
+  .theme-btn { justify-content: flex-start; min-height: 44px; text-align: left; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible,
+  [role="button"]:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--accent-graphic, var(--accent)); outline-offset: 3px; }
+  html.logo-aligned .hopla .hl-h, html.logo-aligned .hopla .hl-p,
+  html.logo-aligned .hopla .hl-la, html.logo-aligned .hopla .hl-b { transform: none; }
+  html.logo-aligned .hopla .hl-o { font-size: 1em; transform: none; }
+  html.logo-aligned .hopla .hl-la, html.logo-aligned .hopla .hl-b { font-size: .8em; }
+  html.t-v058 .btn-primary { background: var(--button-bg); border-color: var(--button-bg); color: var(--button-ink); }
+  html.t-v058 .btn-primary:hover { background: var(--button-bg); border-color: var(--button-bg); color: var(--button-ink); text-decoration: underline; }
+
+  /* Jump et Minimal naturel conservent la mise en page Minimal, avec leurs propres neutres. */
+  html.t-v058.t-minimal:not(.t-campus) body { background: var(--bg); color: var(--ink); font-family: var(--title-font); }
+  html.t-v058.t-minimal:not(.t-campus) .card,
+  html.t-v058.t-minimal:not(.t-campus) .anlist,
+  html.t-v058.t-minimal:not(.t-campus) .gltoc,
+  html.t-v058.t-minimal:not(.t-campus) .sq-menu,
+  html.t-v058.t-minimal:not(.t-campus) .sq-l2,
+  html.t-v058.t-minimal:not(.t-campus) .dropbar,
+  html.t-v058.t-minimal:not(.t-campus) .droplist { background: var(--card); border-color: var(--border); color: var(--ink); }
+  html.t-v058.t-minimal:not(.t-campus) .card,
+  html.t-v058.t-minimal:not(.t-campus) .anlist,
+  html.t-v058.t-minimal:not(.t-campus) .nav-cat-open { border-radius: var(--radius); }
+  html.t-v058.t-minimal:not(.t-campus) .nav-grid-frame { background: var(--bg); border-color: var(--border); }
+  html.t-v058.t-minimal:not(.t-campus) .nav-cat-open { background: var(--card); border-color: var(--border); color: var(--ink); }
+  html.t-v058.t-minimal:not(.t-campus) .btn,
+  html.t-v058.t-minimal:not(.t-campus) .theme-btn,
+  html.t-v058.t-minimal:not(.t-campus) .nav-filter-btn,
+  html.t-v058.t-minimal:not(.t-campus) .nav-back-btn,
+  html.t-v058.t-minimal:not(.t-campus) .nav-reorder-btn { background: var(--card); border-color: var(--border); color: var(--ink); border-radius: var(--button-radius); }
+  html.t-v058.t-minimal:not(.t-campus) .btn-primary,
+  html.t-v058.t-minimal:not(.t-campus) .chip.on,
+  html.t-v058.t-minimal:not(.t-campus) .dropitem.on { background: var(--button-bg); border-color: var(--button-bg); color: var(--button-ink); }
+  html.t-v058.t-minimal:not(.t-campus) .theme-btn.on { background: var(--accent-soft); border-color: var(--accent-graphic); color: var(--accent-text); }
+  html.t-v058.t-minimal:not(.t-campus) input,
+  html.t-v058.t-minimal:not(.t-campus) select,
+  html.t-v058.t-minimal:not(.t-campus) textarea { background: var(--card); border-color: var(--border); color: var(--ink); border-radius: var(--button-radius); }
+  html.t-v058.t-minimal:not(.t-campus) .fold > h2.picto-head,
+  html.t-v058.t-minimal:not(.t-campus) .fold > h3.picto-head,
+  html.t-v058.t-minimal:not(.t-campus) .fold.open > h2.picto-head,
+  html.t-v058.t-minimal:not(.t-campus) .fold.open > h3.picto-head,
+  html.t-v058.t-minimal:not(.t-campus) h2.f-section { color: var(--ink); }
+  html.t-v058.t-minimal:not(.t-campus) .anrow,
+  html.t-v058.t-minimal:not(.t-campus) .gl-sector { border-bottom-color: var(--border); }
+  html.t-v058.t-minimal:not(.t-campus) .gl-sector { background: var(--bg); color: var(--muted); }
+  html.t-v058.t-minimal:not(.t-campus) .gl-group.fold.open > .gl-sector { color: var(--ink); }
+
+  /* Bandeau clair ou sombre des nouveaux thèmes, sans hériter des blancs Minimal historiques. */
+  html.t-v058.t-minimal:not(.t-campus) .topbar,
+  html.t-v058.t-minimal:not(.t-campus):not(.dark):not(.glass) .topbar,
+  html.t-v058.t-minimal:not(.t-campus).dark .topbar,
+  html.t-v058.t-minimal:not(.t-campus).glass .topbar { background: var(--header-bg); border-bottom: 1px solid var(--header-line); box-shadow: none; }
+  html.t-v058.t-minimal:not(.t-campus) .topbar .nav a,
+  html.t-v058.t-minimal:not(.t-campus):not(.dark):not(.glass) .topbar .nav a,
+  html.t-v058.t-minimal:not(.t-campus).dark .topbar .nav a { background: none; color: var(--header-muted); box-shadow: none; }
+  html.t-v058.t-minimal:not(.t-campus) .topbar .nav a.on,
+  html.t-v058.t-minimal:not(.t-campus):not(.dark):not(.glass) .topbar .nav a.on,
+  html.t-v058.t-minimal:not(.t-campus).dark .topbar .nav a.on { background: none; color: var(--header-ink); box-shadow: inset 0 -2px 0 var(--accent-graphic); }
+  html.t-v058.t-minimal:not(.t-campus) .topbar .nav a:hover { background: var(--accent-soft); color: var(--header-ink); }
+  html.t-v058.t-minimal:not(.t-campus) .topbar .searchbar input[type=text],
+  html.t-v058.t-minimal:not(.t-campus):not(.dark):not(.glass) .topbar .searchbar input[type=text],
+  html.t-v058.t-minimal:not(.t-campus).dark .topbar .searchbar input[type=text] { background: var(--card); color: var(--header-ink); border: 1px solid var(--header-line); }
+  html.t-v058.t-minimal:not(.t-campus) .topbar .searchbar input[type=text]::placeholder { color: var(--header-muted); -webkit-text-fill-color: var(--header-muted); opacity: 1; }
+  html.t-v058.t-minimal:not(.t-campus) .topbar .sq-loupe,
+  html.t-v058.t-minimal:not(.t-campus) .topbar .sq-burger { color: var(--header-muted); }
+  html.t-v058.t-minimal:not(.t-campus) .topbar .sq-x,
+  html.t-v058.t-minimal:not(.t-campus) .topbar .sq-accept { background: var(--accent-soft); color: var(--header-accent-text); }
+  html.t-v058.t-minimal:not(.t-campus) .topbar .count-pill { background: transparent; color: var(--header-ink); border: 1px solid var(--header-line); }
+  html.t-v058.t-minimal:not(.t-campus) .topbar .count-pill svg { fill: var(--header-ink); }
+  html.t-v058.t-minimal:not(.t-campus) .topbar .count-pill.sync-alert,
+  html.t-v058.t-minimal:not(.t-campus) .topbar .count-pill.syncing { background: var(--button-bg); border-color: var(--button-bg); color: var(--button-ink); }
+  html.t-v058.t-minimal:not(.t-campus) .topbar .count-pill.sync-alert svg,
+  html.t-v058.t-minimal:not(.t-campus) .topbar .count-pill.syncing svg { fill: var(--button-ink); }
+  html.t-v058.t-minimal:not(.t-campus) .topbar .hopla .hl-h { color: var(--lg-h); }
+  html.t-v058.t-minimal:not(.t-campus) .topbar .hopla .hl-o { color: var(--lg-o); }
+  html.t-v058.t-minimal:not(.t-campus) .topbar .hopla .hl-p { color: var(--lg-p); }
+  html.t-v058.t-minimal:not(.t-campus) .topbar .hopla .hl-la { color: var(--lg-la); }
+  html.t-v058.t-minimal:not(.t-campus) .topbar .hopla .hl-b { color: var(--lg-b); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .count-pill.sync-alert, .count-pill.syncing, .hopla b, .gl-sector::before, .fiche-card { animation: none !important; transition: none !important; }
+  }
+  @media print {
+    html.t-v058 body, html.t-v058 .card, html.t-v058 .anlist, html.t-v058 .fold,
+    html.t-v058 .tbl-wrap, html.t-v058 .nav-grid-frame, html.t-v058 .nav-cat-open { background: #FFFFFF !important; color: #111827 !important; border-color: #D1D5DB !important; box-shadow: none !important; }
+    html.t-v058 a, html.t-v058 .page-title, html.t-v058 h1, html.t-v058 h2,
+    html.t-v058 h3, html.t-v058 .picto-head, html.t-v058 .anrow .t { color: #111827 !important; }
+    html.t-v058 .nav-cat-icon { background: #FFFFFF !important; color: #111827 !important; border: 1px solid #111827; }
+  }
 </style>
 </head>
 <body>
@@ -962,7 +1053,7 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.5.6 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.5.8 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -972,7 +1063,7 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.5.6"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.5.8"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v5" /* v0.4.17 : relecture complète après suppression du filtre Dossier, puis synchros différentielles */, favtop: "hop.favtop.v1", nav053: "hop.nav053.v1" };
 
@@ -1138,6 +1229,352 @@ var THEMES = {
   },
 };
 var curTheme = loadLs(LS.theme, "corail");
+/* v0.5.8 : styles validés dans la simulation autonome v5. */
+var V058_STYLES = {
+  "jump_ambre": {
+    "nom": "Jump Ambre",
+    "famille": "Jump",
+    "logo": "dansant",
+    "jour": {
+      "bg": "#FFFFFF",
+      "card": "#FFFFFF",
+      "ink": "#111827",
+      "muted": "#667085",
+      "border": "#E4E4E1",
+      "header": "#FAFAFA",
+      "headerInk": "#111827",
+      "headerMuted": "#667085",
+      "headerLine": "#E4E4E1",
+      "accentGraphic": "#BF8332",
+      "cardAccentGraphic": "#BF8332",
+      "accentText": "#9E6400",
+      "headerAccentText": "#9E6400",
+      "soft": "#FFF9E8",
+      "logoO": "#F59E0B",
+      "buttonBg": "#9E6400",
+      "buttonInk": "#FFFFFF",
+      "radius": "12px",
+      "buttonRadius": "9px",
+      "titleFont": "Inter, Arial, sans-serif",
+      "logoOAccessible": "#BF8332",
+      "logoOAccessibleContrast": 3.0915685320193127
+    },
+    "nuit": {
+      "bg": "#121212",
+      "card": "#1C1C1C",
+      "ink": "#EDEDED",
+      "muted": "#9A9A9A",
+      "border": "#333333",
+      "header": "#1C1C1C",
+      "headerInk": "#EDEDED",
+      "headerMuted": "#9A9A9A",
+      "headerLine": "#333333",
+      "accentGraphic": "#E4A558",
+      "cardAccentGraphic": "#E4A558",
+      "accentText": "#E4A558",
+      "headerAccentText": "#E4A558",
+      "soft": "#3A2D17",
+      "logoO": "#FBBF24",
+      "buttonBg": "#E4A558",
+      "buttonInk": "#111827",
+      "radius": "12px",
+      "buttonRadius": "9px",
+      "titleFont": "Inter, Arial, sans-serif",
+      "logoOAccessible": "#E4A558",
+      "logoOAccessibleContrast": 7.970627900482305
+    }
+  },
+  "jump_lagune": {
+    "nom": "Jump Lagune",
+    "famille": "Jump",
+    "logo": "dansant",
+    "jour": {
+      "bg": "#FFFFFF",
+      "card": "#FFFFFF",
+      "ink": "#111827",
+      "muted": "#667085",
+      "border": "#E4E4E1",
+      "header": "#FAFAFA",
+      "headerInk": "#111827",
+      "headerMuted": "#667085",
+      "headerLine": "#E4E4E1",
+      "accentGraphic": "#008B95",
+      "cardAccentGraphic": "#008B95",
+      "accentText": "#007D88",
+      "headerAccentText": "#007D88",
+      "soft": "#F2FBFA",
+      "logoO": "#0FA3B1",
+      "buttonBg": "#007D88",
+      "buttonInk": "#FFFFFF",
+      "radius": "12px",
+      "buttonRadius": "9px",
+      "titleFont": "Inter, Arial, sans-serif",
+      "logoOAccessible": "#008B95",
+      "logoOAccessibleContrast": 3.9241931889340225
+    },
+    "nuit": {
+      "bg": "#121212",
+      "card": "#1C1C1C",
+      "ink": "#EDEDED",
+      "muted": "#9A9A9A",
+      "border": "#333333",
+      "header": "#1C1C1C",
+      "headerInk": "#EDEDED",
+      "headerMuted": "#9A9A9A",
+      "headerLine": "#333333",
+      "accentGraphic": "#5FD6CC",
+      "cardAccentGraphic": "#5FD6CC",
+      "accentText": "#5FD6CC",
+      "headerAccentText": "#5FD6CC",
+      "soft": "#16333A",
+      "logoO": "#5FD6CC",
+      "buttonBg": "#5FD6CC",
+      "buttonInk": "#111827",
+      "radius": "12px",
+      "buttonRadius": "9px",
+      "titleFont": "Inter, Arial, sans-serif",
+      "logoOAccessible": "#5FD6CC",
+      "logoOAccessibleContrast": 9.719766556956971
+    }
+  },
+  "minimal_lin": {
+    "nom": "Minimal Lin",
+    "famille": "Minimal",
+    "logo": "aligne",
+    "jour": {
+      "bg": "#F7F5EF",
+      "card": "#FFFEFB",
+      "ink": "#263027",
+      "muted": "#686D62",
+      "border": "#DCD8CE",
+      "header": "#F2EFE7",
+      "headerInk": "#263027",
+      "headerMuted": "#686D62",
+      "headerLine": "#DCD8CE",
+      "radius": "14px",
+      "buttonRadius": "10px",
+      "titleFont": "Inter, Arial, sans-serif",
+      "accentGraphic": "#9B7653",
+      "cardAccentGraphic": "#9B7653",
+      "accentText": "#7E5B3C",
+      "headerAccentText": "#7E5B3C",
+      "soft": "#F1E8DB",
+      "logoO": "#9B7653",
+      "buttonBg": "#7E5B3C",
+      "buttonInk": "#FFFFFF"
+    },
+    "nuit": {
+      "bg": "#141613",
+      "card": "#1D201B",
+      "ink": "#ECEFE8",
+      "muted": "#A6AC9F",
+      "border": "#3B4038",
+      "header": "#1D201B",
+      "headerInk": "#ECEFE8",
+      "headerMuted": "#A6AC9F",
+      "headerLine": "#3B4038",
+      "radius": "14px",
+      "buttonRadius": "10px",
+      "titleFont": "Inter, Arial, sans-serif",
+      "accentGraphic": "#D3B28C",
+      "cardAccentGraphic": "#D3B28C",
+      "accentText": "#D3B28C",
+      "headerAccentText": "#D3B28C",
+      "soft": "#342C23",
+      "logoO": "#D3B28C",
+      "buttonBg": "#D3B28C",
+      "buttonInk": "#20251F"
+    }
+  },
+  "minimal_sauge": {
+    "nom": "Minimal Sauge",
+    "famille": "Minimal",
+    "logo": "aligne",
+    "jour": {
+      "bg": "#F7F5EF",
+      "card": "#FFFEFB",
+      "ink": "#263027",
+      "muted": "#686D62",
+      "border": "#DCD8CE",
+      "header": "#F2EFE7",
+      "headerInk": "#263027",
+      "headerMuted": "#686D62",
+      "headerLine": "#DCD8CE",
+      "radius": "14px",
+      "buttonRadius": "10px",
+      "titleFont": "Inter, Arial, sans-serif",
+      "accentGraphic": "#6F8B76",
+      "cardAccentGraphic": "#6F8B76",
+      "accentText": "#526E5B",
+      "headerAccentText": "#526E5B",
+      "soft": "#E8EEE7",
+      "logoO": "#6F8B76",
+      "buttonBg": "#526E5B",
+      "buttonInk": "#FFFFFF"
+    },
+    "nuit": {
+      "bg": "#141613",
+      "card": "#1D201B",
+      "ink": "#ECEFE8",
+      "muted": "#A6AC9F",
+      "border": "#3B4038",
+      "header": "#1D201B",
+      "headerInk": "#ECEFE8",
+      "headerMuted": "#A6AC9F",
+      "headerLine": "#3B4038",
+      "radius": "14px",
+      "buttonRadius": "10px",
+      "titleFont": "Inter, Arial, sans-serif",
+      "accentGraphic": "#A9C5AE",
+      "cardAccentGraphic": "#A9C5AE",
+      "accentText": "#A9C5AE",
+      "headerAccentText": "#A9C5AE",
+      "soft": "#263229",
+      "logoO": "#A9C5AE",
+      "buttonBg": "#A9C5AE",
+      "buttonInk": "#20251F"
+    }
+  },
+  "campus_bordeaux": {
+    "nom": "Campus Bordeaux",
+    "famille": "Campus",
+    "logo": "aligne",
+    "jour": {
+      "card": "#FFFCF7",
+      "ink": "#302A27",
+      "muted": "#6B5F54",
+      "header": "#71343F",
+      "headerSearch": "#824854",
+      "headerInk": "#FFFFFF",
+      "headerMuted": "#F0DCE0",
+      "headerLine": "#A87883",
+      "accent2": "#B08A4A",
+      "logoO": "#E2BE78",
+      "quick": "#F5E9DC",
+      "warning": "#F4E7D2",
+      "radius": "14px",
+      "buttonRadius": "10px",
+      "titleFont": "Georgia, 'Times New Roman', serif",
+      "bg": "#F4EEE3",
+      "accent": "#8B3F4D",
+      "soft": "#F0E6D8",
+      "border": "#DED2C0",
+      "accentGraphic": "#B08A4A",
+      "cardAccentGraphic": "#8B3F4D",
+      "accentText": "#8B3F4D",
+      "headerAccentText": "#FFFFFF",
+      "buttonBg": "#8B3F4D",
+      "buttonInk": "#FFFFFF"
+    },
+    "nuit": {
+      "accent": "#E0A8B4",
+      "soft": "#2A2025",
+      "bg": "#171215",
+      "card": "#211A1D",
+      "ink": "#F3ECEA",
+      "muted": "#C0AFB2",
+      "border": "#3A2E33",
+      "deep": "#F3ECEA",
+      "header": "#4A2832",
+      "headerSearch": "#5B3540",
+      "headerInk": "#FFF9F0",
+      "headerMuted": "#E7CDD3",
+      "headerLine": "#76505B",
+      "accent2": "#D8B365",
+      "logoO": "#E2BE78",
+      "quick": "#2C2226",
+      "warning": "#382527",
+      "radius": "14px",
+      "buttonRadius": "10px",
+      "titleFont": "Georgia, 'Times New Roman', serif",
+      "accentGraphic": "#D8B365",
+      "cardAccentGraphic": "#E0A8B4",
+      "accentText": "#E0A8B4",
+      "headerAccentText": "#FFF9F0",
+      "buttonBg": "#E0A8B4",
+      "buttonInk": "#111827"
+    }
+  },
+  "campus_marine": {
+    "nom": "Campus Marine",
+    "famille": "Campus",
+    "logo": "aligne",
+    "jour": {
+      "card": "#FFFFFF",
+      "ink": "#1F2E3D",
+      "muted": "#596673",
+      "header": "#21384A",
+      "headerSearch": "#2E4A5E",
+      "headerInk": "#FFFFFF",
+      "headerMuted": "#D5E0E7",
+      "headerLine": "#647D8E",
+      "accent2": "#C5A256",
+      "logoO": "#D8B365",
+      "quick": "#F4F0E8",
+      "warning": "#F7E9E2",
+      "radius": "8px",
+      "buttonRadius": "6px",
+      "titleFont": "Georgia, 'Times New Roman', serif",
+      "bg": "#F2F0EA",
+      "accent": "#A34C36",
+      "soft": "#E9EEF1",
+      "border": "#D7D5CE",
+      "accentGraphic": "#C5A256",
+      "cardAccentGraphic": "#A34C36",
+      "accentText": "#A34C36",
+      "headerAccentText": "#FFFFFF",
+      "buttonBg": "#A34C36",
+      "buttonInk": "#FFFFFF"
+    },
+    "nuit": {
+      "accent": "#E5A48D",
+      "soft": "#22303B",
+      "bg": "#101820",
+      "card": "#18232D",
+      "ink": "#EDF3F7",
+      "muted": "#AEBBC5",
+      "border": "#31404C",
+      "deep": "#EDF3F7",
+      "header": "#182C3B",
+      "headerSearch": "#24404F",
+      "headerInk": "#FFFFFF",
+      "headerMuted": "#C7D5DE",
+      "headerLine": "#4C6575",
+      "accent2": "#D8B365",
+      "logoO": "#D8B365",
+      "quick": "#22303B",
+      "warning": "#3A2A25",
+      "radius": "8px",
+      "buttonRadius": "6px",
+      "titleFont": "Georgia, 'Times New Roman', serif",
+      "accentGraphic": "#D8B365",
+      "cardAccentGraphic": "#E5A48D",
+      "accentText": "#E5A48D",
+      "headerAccentText": "#FFFFFF",
+      "buttonBg": "#E5A48D",
+      "buttonInk": "#111827"
+    }
+  }
+};
+var NAV_PALETTES_V058 = {"jump_ambre":[["MED_NAV","algo-liaison","#A26700","#AB7F00"],["MED_NAV","allergo-dermato","#7C63C7","#9375DB"],["MED_NAV","cardio","#C1503B","#D66547"],["MED_NAV","chimio","#7C63C7","#9375DB"],["MED_NAV","endocrino","#00808C","#00978E"],["MED_NAV","gastro","#A26700","#AB7F00"],["MED_NAV","hemato","#C1503B","#D66547"],["MED_NAV","immuno-rhumato","#28852F","#46983D"],["MED_NAV","infectio","#4471CC","#3689DD"],["MED_NAV","neonat","#BC4D78","#CF6195"],["MED_NAV","nephro","#A26700","#AB7F00"],["MED_NAV","neuro","#4471CC","#3689DD"],["MED_NAV","onco","#7C63C7","#9375DB"],["MED_NAV","pedgen","#00808C","#00978E"],["MED_NAV","pneumo","#00808C","#00978E"],["MED_NAV","urgences-rea","#C1503B","#D66547"],["GL_NAV","pediatrie","#00808C","#00978E"],["GL_NAV","hemato-benigne","#C1503B","#D66547"],["GL_NAV","onco-generale","#7C63C7","#9375DB"],["GL_NAV","genetique","#7C63C7","#9375DB"],["GL_NAV","soins-support","#BC4D78","#CF6195"],["GL_NAV","soins-palliatifs","#4471CC","#3689DD"],["GL_NAV","leucemies-lymphomes","#C1503B","#D66547"],["GL_NAV","tumeurs-snc","#4471CC","#3689DD"],["GL_NAV","tumeurs-snp","#4471CC","#3689DD"],["GL_NAV","tumeurs-renales-hepatiques","#A26700","#AB7F00"],["GL_NAV","sarcomes","#A26700","#AB7F00"],["GL_NAV","tumeurs-germinales","#BC4D78","#CF6195"],["GL_NAV","tumeurs-rares-autres","#7C63C7","#9375DB"],["GL_NAV","immuno-histiocytoses","#28852F","#46983D"],["GL_NAV","coagulation","#C1503B","#D66547"],["GL_NAV","greffe","#00808C","#00978E"]],"jump_lagune":[["MED_NAV","algo-liaison","#A26700","#AB7F00"],["MED_NAV","allergo-dermato","#7C63C7","#9375DB"],["MED_NAV","cardio","#C1503B","#D66547"],["MED_NAV","chimio","#7C63C7","#9375DB"],["MED_NAV","endocrino","#00808C","#00978E"],["MED_NAV","gastro","#A26700","#AB7F00"],["MED_NAV","hemato","#C1503B","#D66547"],["MED_NAV","immuno-rhumato","#28852F","#46983D"],["MED_NAV","infectio","#4471CC","#3689DD"],["MED_NAV","neonat","#BC4D78","#CF6195"],["MED_NAV","nephro","#A26700","#AB7F00"],["MED_NAV","neuro","#4471CC","#3689DD"],["MED_NAV","onco","#7C63C7","#9375DB"],["MED_NAV","pedgen","#00808C","#00978E"],["MED_NAV","pneumo","#00808C","#00978E"],["MED_NAV","urgences-rea","#C1503B","#D66547"],["GL_NAV","pediatrie","#00808C","#00978E"],["GL_NAV","hemato-benigne","#C1503B","#D66547"],["GL_NAV","onco-generale","#7C63C7","#9375DB"],["GL_NAV","genetique","#7C63C7","#9375DB"],["GL_NAV","soins-support","#BC4D78","#CF6195"],["GL_NAV","soins-palliatifs","#4471CC","#3689DD"],["GL_NAV","leucemies-lymphomes","#C1503B","#D66547"],["GL_NAV","tumeurs-snc","#4471CC","#3689DD"],["GL_NAV","tumeurs-snp","#4471CC","#3689DD"],["GL_NAV","tumeurs-renales-hepatiques","#A26700","#AB7F00"],["GL_NAV","sarcomes","#A26700","#AB7F00"],["GL_NAV","tumeurs-germinales","#BC4D78","#CF6195"],["GL_NAV","tumeurs-rares-autres","#7C63C7","#9375DB"],["GL_NAV","immuno-histiocytoses","#28852F","#46983D"],["GL_NAV","coagulation","#C1503B","#D66547"],["GL_NAV","greffe","#00808C","#00978E"]],"minimal_lin":[["MED_NAV","algo-liaison","#847052","#9A8667"],["MED_NAV","allergo-dermato","#7D6D8B","#9383A2"],["MED_NAV","cardio","#906A61","#A78077"],["MED_NAV","chimio","#7D6D8B","#9383A2"],["MED_NAV","endocrino","#4F7B76","#64918C"],["MED_NAV","gastro","#847052","#9A8667"],["MED_NAV","hemato","#906A61","#A78077"],["MED_NAV","immuno-rhumato","#63795D","#788F72"],["MED_NAV","infectio","#5A768F","#708CA5"],["MED_NAV","neonat","#8E6975","#A57F8A"],["MED_NAV","nephro","#847052","#9A8667"],["MED_NAV","neuro","#5A768F","#708CA5"],["MED_NAV","onco","#7D6D8B","#9383A2"],["MED_NAV","pedgen","#4F7B76","#64918C"],["MED_NAV","pneumo","#4F7B76","#64918C"],["MED_NAV","urgences-rea","#906A61","#A78077"],["GL_NAV","pediatrie","#4F7B76","#64918C"],["GL_NAV","hemato-benigne","#906A61","#A78077"],["GL_NAV","onco-generale","#7D6D8B","#9383A2"],["GL_NAV","genetique","#7D6D8B","#9383A2"],["GL_NAV","soins-support","#8E6975","#A57F8A"],["GL_NAV","soins-palliatifs","#5A768F","#708CA5"],["GL_NAV","leucemies-lymphomes","#906A61","#A78077"],["GL_NAV","tumeurs-snc","#5A768F","#708CA5"],["GL_NAV","tumeurs-snp","#5A768F","#708CA5"],["GL_NAV","tumeurs-renales-hepatiques","#847052","#9A8667"],["GL_NAV","sarcomes","#847052","#9A8667"],["GL_NAV","tumeurs-germinales","#8E6975","#A57F8A"],["GL_NAV","tumeurs-rares-autres","#7D6D8B","#9383A2"],["GL_NAV","immuno-histiocytoses","#63795D","#788F72"],["GL_NAV","coagulation","#906A61","#A78077"],["GL_NAV","greffe","#4F7B76","#64918C"]],"minimal_sauge":[["MED_NAV","algo-liaison","#847052","#9A8667"],["MED_NAV","allergo-dermato","#7D6D8B","#9383A2"],["MED_NAV","cardio","#906A61","#A78077"],["MED_NAV","chimio","#7D6D8B","#9383A2"],["MED_NAV","endocrino","#4F7B76","#64918C"],["MED_NAV","gastro","#847052","#9A8667"],["MED_NAV","hemato","#906A61","#A78077"],["MED_NAV","immuno-rhumato","#63795D","#788F72"],["MED_NAV","infectio","#5A768F","#708CA5"],["MED_NAV","neonat","#8E6975","#A57F8A"],["MED_NAV","nephro","#847052","#9A8667"],["MED_NAV","neuro","#5A768F","#708CA5"],["MED_NAV","onco","#7D6D8B","#9383A2"],["MED_NAV","pedgen","#4F7B76","#64918C"],["MED_NAV","pneumo","#4F7B76","#64918C"],["MED_NAV","urgences-rea","#906A61","#A78077"],["GL_NAV","pediatrie","#4F7B76","#64918C"],["GL_NAV","hemato-benigne","#906A61","#A78077"],["GL_NAV","onco-generale","#7D6D8B","#9383A2"],["GL_NAV","genetique","#7D6D8B","#9383A2"],["GL_NAV","soins-support","#8E6975","#A57F8A"],["GL_NAV","soins-palliatifs","#5A768F","#708CA5"],["GL_NAV","leucemies-lymphomes","#906A61","#A78077"],["GL_NAV","tumeurs-snc","#5A768F","#708CA5"],["GL_NAV","tumeurs-snp","#5A768F","#708CA5"],["GL_NAV","tumeurs-renales-hepatiques","#847052","#9A8667"],["GL_NAV","sarcomes","#847052","#9A8667"],["GL_NAV","tumeurs-germinales","#8E6975","#A57F8A"],["GL_NAV","tumeurs-rares-autres","#7D6D8B","#9383A2"],["GL_NAV","immuno-histiocytoses","#63795D","#788F72"],["GL_NAV","coagulation","#906A61","#A78077"],["GL_NAV","greffe","#4F7B76","#64918C"]],"campus_bordeaux":[["MED_NAV","algo-liaison","#A8614A","#BD735C"],["MED_NAV","allergo-dermato","#7E69AA","#907BBE"],["MED_NAV","cardio","#AA5D68","#BE707A"],["MED_NAV","chimio","#8965A3","#9C78B7"],["MED_NAV","endocrino","#007F95","#2392AA"],["MED_NAV","gastro","#A36538","#B7784B"],["MED_NAV","hemato","#AA5D65","#BF7077"],["MED_NAV","immuno-rhumato","#008372","#279684"],["MED_NAV","infectio","#3F78AB","#528BBF"],["MED_NAV","neonat","#A95D6B","#BE707E"],["MED_NAV","nephro","#A9604D","#BE735F"],["MED_NAV","neuro","#6270B0","#7483C4"],["MED_NAV","onco","#8467A6","#9779BA"],["MED_NAV","pedgen","#1F7CA1","#378FB5"],["MED_NAV","pneumo","#007F96","#2392AA"],["MED_NAV","urgences-rea","#AA5F52","#BE7264"],["GL_NAV","pediatrie","#1F7CA1","#378FB5"],["GL_NAV","hemato-benigne","#AA5D65","#BF7077"],["GL_NAV","onco-generale","#8467A6","#9779BA"],["GL_NAV","genetique","#6270B0","#7483C4"],["GL_NAV","soins-support","#AA5D66","#BF7078"],["GL_NAV","soins-palliatifs","#4D75AE","#5F88C2"],["GL_NAV","leucemies-lymphomes","#A95D6A","#BE707C"],["GL_NAV","tumeurs-snc","#6270B0","#7483C4"],["GL_NAV","tumeurs-snp","#5B72B0","#6D85C4"],["GL_NAV","tumeurs-renales-hepatiques","#A9604D","#BE735F"],["GL_NAV","sarcomes","#9C692D","#B07B41"],["GL_NAV","tumeurs-germinales","#9D5F8C","#B1729F"],["GL_NAV","tumeurs-rares-autres","#8D64A0","#A077B4"],["GL_NAV","immuno-histiocytoses","#008372","#279684"],["GL_NAV","coagulation","#AA5D65","#BF7077"],["GL_NAV","greffe","#007F95","#2392AA"]],"campus_marine":[["MED_NAV","algo-liaison","#A8614A","#C37861"],["MED_NAV","allergo-dermato","#7E69AA","#9581C3"],["MED_NAV","cardio","#AA5D68","#C4757F"],["MED_NAV","chimio","#8965A3","#A27DBC"],["MED_NAV","endocrino","#007F95","#2B98AF"],["MED_NAV","gastro","#A36538","#BD7D50"],["MED_NAV","hemato","#AA5D65","#C4757C"],["MED_NAV","immuno-rhumato","#008372","#2F9B8A"],["MED_NAV","infectio","#3F78AB","#5790C5"],["MED_NAV","neonat","#A95D6B","#C37583"],["MED_NAV","nephro","#A9604D","#C37864"],["MED_NAV","neuro","#6270B0","#7988CA"],["MED_NAV","onco","#8467A6","#9C7FC0"],["MED_NAV","pedgen","#1F7CA1","#3D95BA"],["MED_NAV","pneumo","#007F96","#2B98B0"],["MED_NAV","urgences-rea","#AA5F52","#C47769"],["GL_NAV","pediatrie","#1F7CA1","#3D95BA"],["GL_NAV","hemato-benigne","#AA5D65","#C4757C"],["GL_NAV","onco-generale","#8467A6","#9C7FC0"],["GL_NAV","genetique","#6270B0","#7988CA"],["GL_NAV","soins-support","#AA5D66","#C4757D"],["GL_NAV","soins-palliatifs","#4D75AE","#648DC8"],["GL_NAV","leucemies-lymphomes","#A95D6A","#C47581"],["GL_NAV","tumeurs-snc","#6270B0","#7988CA"],["GL_NAV","tumeurs-snp","#5B72B0","#728ACA"],["GL_NAV","tumeurs-renales-hepatiques","#A9604D","#C37864"],["GL_NAV","sarcomes","#9C692D","#B68146"],["GL_NAV","tumeurs-germinales","#9D5F8C","#B777A5"],["GL_NAV","tumeurs-rares-autres","#8D64A0","#A57CB9"],["GL_NAV","immuno-histiocytoses","#008372","#2F9B8A"],["GL_NAV","coagulation","#AA5D65","#C4757C"],["GL_NAV","greffe","#007F95","#2B98AF"]]};
+function hopV058Theme(id) {
+  var s = V058_STYLES[id], d = s.jour, n = s.nuit;
+  return { nom: s.nom, famille: s.famille, accent: d.accentText, soft: d.soft, bg: d.bg,
+    border: d.border, g1: d.header, g2: d.header, deep: d.ink, swatch: d.accentGraphic,
+    hopL: [d.headerInk, d.logoO, d.headerInk, d.headerInk, d.headerInk],
+    hopN: [n.headerInk, n.logoO, n.headerInk, n.headerInk, n.headerInk], logo: s.logo };
+}
+["jump_ambre", "jump_lagune", "minimal_lin", "minimal_sauge"].forEach(function (id) { THEMES[id] = hopV058Theme(id); });
+THEMES.campus_bordeaux.logo = "aligne";
+THEMES.campus_marine.logo = "aligne";
+var jumpOContrast = loadLs("hop.jumpO.v1", false); /* clé additive, les clés historiques sont inchangées */
+function navColor(kind, c) {
+  var rows = NAV_PALETTES_V058[curTheme];
+  if (!rows) return c.color;
+  var table = kind === "gl" ? "GL_NAV" : "MED_NAV";
+  for (var i = 0; i < rows.length; i++) if (rows[i][0] === table && rows[i][1] === c.id) return rows[i][darkMode ? 3 : 2];
+  return c.color;
+}
 /* v0.2.9 : migration des anciens themes vers la gamme Minimal */
 if (!THEMES[curTheme]) curTheme = ({ snow: "bleu", prisme: "corail", soleil: "magenta", magenta: "magenta", verger: "vert", minimal: "corail", aqua: "sarcelle", encre: "bleu", bleu: "bleu", forêt: "vert", emeraude: "vert" })[curTheme] || "corail";
 var liaisonMode = loadLs(LS.liaison, false);
@@ -1176,7 +1613,30 @@ function applyTheme(id) {
   var campus = t.famille === "Campus";
   var p = null;
   var r = document.documentElement.style;
-  if (campus) {
+  var v058 = V058_STYLES[curTheme] || null;
+  ["--accent-text", "--accent-graphic", "--header-bg", "--header-ink", "--header-muted",
+   "--header-line", "--header-accent-text", "--button-bg", "--button-ink", "--button-radius",
+   "--title-font", "--soft", "--campus-header", "--campus-header-search", "--campus-header-ink",
+   "--campus-header-muted", "--campus-header-line", "--campus-accent2", "--campus-logo-o",
+   "--campus-quick", "--campus-warning", "--campus-radius", "--campus-button-radius",
+   "--campus-title-font", "--radius", "--warn-soft", "--warn"].forEach(function (prop) {
+    try { r.removeProperty(prop); } catch (e) {}
+  });
+  setRootClass("t-v058", false); setRootClass("t-jump", false);
+  setRootClass("t-natural", false); setRootClass("logo-aligned", false);
+  if (v058 && !campus) {
+    p = darkMode ? v058.nuit : v058.jour;
+    r.setProperty("--accent", p.accentText);
+    r.setProperty("--accent-soft", p.soft);
+    r.setProperty("--bg", p.bg);
+    r.setProperty("--border", p.border);
+    r.setProperty("--g1", p.header);
+    r.setProperty("--g2", p.header);
+    r.setProperty("--deep", p.ink);
+    r.setProperty("--card", p.card);
+    r.setProperty("--ink", p.ink);
+    r.setProperty("--muted", p.muted);
+  } else if (campus) {
     var source = darkMode ? t.nuit : t.campus;
     p = {};
     for (var k in source) if (Object.prototype.hasOwnProperty.call(source, k)) p[k] = source[k];
@@ -1236,25 +1696,50 @@ function applyTheme(id) {
      "--campus-button-radius", "--campus-title-font", "--radius", "--warn-soft", "--warn"]
       .forEach(function (prop) { try { r.removeProperty(prop); } catch (e) {} });
   }
+  if (v058) {
+    var vs = darkMode ? v058.nuit : v058.jour;
+    r.setProperty("--accent-text", vs.accentText);
+    r.setProperty("--accent-graphic", vs.accentGraphic);
+    r.setProperty("--header-bg", vs.header);
+    r.setProperty("--header-ink", vs.headerInk);
+    r.setProperty("--header-muted", vs.headerMuted);
+    r.setProperty("--header-line", vs.headerLine);
+    r.setProperty("--header-accent-text", vs.headerAccentText);
+    r.setProperty("--button-bg", vs.buttonBg);
+    r.setProperty("--button-ink", vs.buttonInk);
+    r.setProperty("--button-radius", vs.buttonRadius);
+    r.setProperty("--title-font", vs.titleFont);
+    r.setProperty("--soft", vs.soft);
+    r.setProperty("--radius", vs.radius);
+  }
   var hl = darkMode ? t.hopN : t.hopL;
   var lgf = darkMode ? "#eef4fb" : null;
   if (hl && hl.length >= 5) {
-    r.setProperty("--lg-h", hl[0]); r.setProperty("--lg-o", hl[1]);
+    var logoO = hl[1];
+    if (v058 && t.famille === "Jump" && jumpOContrast) {
+      var jumpStyle = darkMode ? v058.nuit : v058.jour;
+      if (jumpStyle.logoOAccessible) logoO = jumpStyle.logoOAccessible;
+    }
+    r.setProperty("--lg-h", hl[0]); r.setProperty("--lg-o", logoO);
     r.setProperty("--lg-p", hl[2]); r.setProperty("--lg-la", hl[3]); r.setProperty("--lg-b", hl[4]);
   } else if (lgf) {
     ["--lg-h", "--lg-o", "--lg-p", "--lg-la", "--lg-b"].forEach(function (prop) { r.setProperty(prop, lgf); });
   }
   /* v0.5.1 : anciens noms erronés retirés ; Minimal retrouve H/P/La/! noirs et seul O coloré. */
   ["--lg-l", "--lg-a"].forEach(function (prop) { try { r.removeProperty(prop); } catch (e) {} });
-  r.setProperty("--accent-lt", campus ? p.accent : ((darkMode && t.hopN) ? t.hopN[1] : t.accent));
+  r.setProperty("--accent-lt", v058 && !campus ? p.accentText : (campus ? p.accent : ((darkMode && t.hopN) ? t.hopN[1] : t.accent)));
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", campus ? p.header : t.g1);
+  if (meta) meta.setAttribute("content", (v058 || campus) ? p.header : t.g1);
   setRootClass("dark", !!darkMode);
   setRootClass("glass", !!glassMode);
   setRootClass("t-aqua", curTheme === "aqua");
   setRootClass("t-snow", false);
   setRootClass("t-minimal", !campus);
   setRootClass("t-campus", campus);
+  setRootClass("t-v058", !!v058);
+  setRootClass("t-jump", !!v058 && t.famille === "Jump");
+  setRootClass("t-natural", !!v058 && t.famille === "Minimal");
+  setRootClass("logo-aligned", !!v058 && t.logo === "aligne");
   saveLs(LS.theme, curTheme);
 }
 function setDark(v) { darkMode = !!v; saveLs(LS.dark, darkMode); applyTheme(curTheme); render(); }
@@ -1272,7 +1757,7 @@ function applyFont() {
   } catch (e) {}
 }
 function exportData() {
-  var data = { app: "HOPLa", v: 1, date: new Date().toISOString(), fiches: fiches.map(slimFiche), favs: favs, recents: recents, guides: guides, glFavs: glFavs, glRecents: glRecents, theme: curTheme, dark: darkMode, glass: glassMode, glassAuto: glassAuto, glassPrev: glassPrev, font: fontScale, nav053: nav053, cfg: { user: cfg.user, repo: cfg.repo, branch: cfg.branch, folder: cfg.folder } };
+  var data = { app: "HOPLa", v: 1, date: new Date().toISOString(), fiches: fiches.map(slimFiche), favs: favs, recents: recents, guides: guides, glFavs: glFavs, glRecents: glRecents, theme: curTheme, jumpOContrast: jumpOContrast, dark: darkMode, glass: glassMode, glassAuto: glassAuto, glassPrev: glassPrev, font: fontScale, nav053: nav053, cfg: { user: cfg.user, repo: cfg.repo, branch: cfg.branch, folder: cfg.folder } };
   try { saveLs(LS.exportAt, new Date().toISOString()); } catch (e) {}
   var a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
@@ -1325,7 +1810,9 @@ function importDataText(raw) {
     }
     if (d.cfg) { cfg.user = d.cfg.user || cfg.user; cfg.repo = d.cfg.repo || cfg.repo; cfg.branch = d.cfg.branch || cfg.branch; cfg.folder = d.cfg.folder || cfg.folder; persistCfg(); }
     persistFiches();
+    if (d.jumpOContrast !== undefined) { jumpOContrast = !!d.jumpOContrast; saveLs("hop.jumpO.v1", jumpOContrast); }
     if (d.theme && THEMES[d.theme]) applyTheme(d.theme);
+    else if (d.jumpOContrast !== undefined) applyTheme(curTheme);
     if (d.dark !== undefined) setDark(!!d.dark);
     if (d.glass !== undefined) setGlass(!!d.glass);
     if (d.glassAuto !== undefined) { glassAuto = !!d.glassAuto; saveLs(LS.glassAuto, glassAuto); }
@@ -2473,7 +2960,10 @@ var sqLastView = { med: "", gl: "" }; /* v0.4.13 : dernier AFFICHAGE par partie 
 function render() {
   var sqCC = sqCorpus();
   var sqH = window.location.hash || "";
-  var sqRestoreBack = hopBackRestoreOnce; hopBackRestoreOnce = false;
+  navSyncReorderRoute(sqH, lastRenderHash);
+  var sqPartTitle = hopPartTitlePending; hopPartTitlePending = "";
+  var sqPartRestored = !!sqPartTitle && hopRestorePartAfterSearch(sqH, lastRenderHash, sqPartTitle);
+  var sqRestoreBack = hopBackRestoreOnce || sqPartRestored; hopBackRestoreOnce = false;
   /* v0.4.13 (retour du Dr Chantrain sur la suppression v0.4.11, trop radicale) : chaque partie
      mémorise son DERNIER AFFICHAGE, fiche OU listing — quitter la partie puis y revenir réaffiche
      ce qui y était affiché en dernier ; le stockage se fait APRÈS le test de redirection,
@@ -2552,6 +3042,7 @@ function renderInner() {
   }
   else if (h.indexOf("#/guidelines") === 0) renderGuidelines();
   else if (h.indexOf("#/biometrie") === 0) renderBiometrie();
+  else if (h.indexOf("#/reglages/reordonner/") === 0) renderReglReorder(decodeURIComponent(h.slice("#/reglages/reordonner/".length)));
   else if (h.indexOf("#/reglages/apropos") === 0) renderAPropos();
   else if (h.indexOf("#/reglages/import") === 0) renderImport();
   else if (h.indexOf("#/reglages/sauvegarde") === 0) renderReglSauvegarde();
@@ -2597,6 +3088,54 @@ function navTags(kind, item) { return kind === "gl" ? glTags(item) : tagList(ite
    y compris lors d'une chaîne Guidelines -> médicament -> guideline. */
 var hopBackStack = [];
 var hopBackRestoreOnce = false;
+var hopPartTitlePending = "";
+var hopLastListStates = { med: null, gl: null }; /* v0.5.7 : derniers écrans de liste hors recherche, en mémoire seulement */
+function hopRememberListState(kind) {
+  var st = navState(kind), base = kind === "gl" ? "#/guidelines" : "#/drogues";
+  if (!norm(st.q || "") && (window.location.hash || "") === base) hopLastListStates[kind] = hopNavSnapshot(kind);
+}
+function hopBackChainHasSearch() {
+  for (var i = hopBackStack.length - 1; i >= 0; i--) {
+    var source = hopBackStack[i];
+    if (source && source.state && norm(source.state.q || "")) return true;
+  }
+  return false;
+}
+function hopFallbackListState(kind) {
+  return { q: "", tag: "", tab: "alpha", catOpen: false, navCat: "", filter: "all", avOnly: false, reorder: false, cat: -1 };
+}
+function hopRestorePartAfterSearch(h, previousHash, requestedKind) {
+  var kind = h === "#/guidelines" ? "gl" : (h === "#/drogues" ? "med" : "");
+  if (!kind || kind !== requestedKind || !hopDocKeyFromHash(previousHash) || !hopBackChainHasSearch()) return false;
+  var snap = hopLastListStates[kind], i;
+  if (!snap) {
+    for (i = hopBackStack.length - 1; i >= 0; i--) {
+      if (hopBackStack[i] && hopBackStack[i].kind === kind && hopBackStack[i].state) { snap = hopBackStack[i].state; break; }
+    }
+  }
+  if (!snap) snap = hopFallbackListState(kind);
+  hopApplyNavSnapshot(kind, snap);
+  var st = navState(kind); st.q = ""; st.reorder = false;
+  hopBackStack = [];
+  var s = document.getElementById("search");
+  if (s) { s.value = ""; if (document.activeElement === s && s.blur) s.blur(); }
+  var x = document.getElementById("sq-x"); if (x) x.classList.remove("show");
+  sqDismissedQuery = null; sqHideSuggestion(); setRootClass("sq-searching", false);
+  return true;
+}
+function hopPrepareDocumentOpen() {
+  /* iOS peut conserver le focus et la classe de recherche après un tap sur une ligne.
+     Le blur explicite rétablit immédiatement Guidelines/Drogues/Mesures. */
+  var s = document.getElementById("search");
+  if (s && document.activeElement === s && s.blur) s.blur();
+  setRootClass("sq-searching", false); sqHideSuggestion();
+}
+document.addEventListener("click", function (e) {
+  var a = e.target && e.target.closest ? e.target.closest('#nav a[href="#/guidelines"], #nav a[href="#/drogues"]') : null;
+  if (!a || e.defaultPrevented) return;
+  var href = a.getAttribute("href") || "";
+  hopPartTitlePending = href === "#/guidelines" ? "gl" : (href === "#/drogues" ? "med" : "");
+});
 function hopDocKeyFromHash(h) {
   var m = /^#\/fiche\/([^?]+)/.exec(h || "");
   if (m) { try { return "med:" + decodeURIComponent(m[1]); } catch (e) { return "med:" + m[1]; } }
@@ -2644,6 +3183,7 @@ function hopListBackSource(kind) {
 function hopCaptureBack(targetHash) {
   var targetKey = hopDocKeyFromHash(targetHash);
   if (!targetKey) return;
+  hopPrepareDocumentOpen();
   var h = window.location.hash || "", currentKey = hopDocKeyFromHash(h);
   if (currentKey === targetKey) return;
   var source = null;
@@ -2736,27 +3276,53 @@ function navSanitizeOrder(kind, arr) {
 function navOrderIds(kind) { var k = navKey(kind, "Order"); nav053[k] = navSanitizeOrder(kind, nav053[k]); return nav053[k]; }
 function navOrderedCategories(kind) { return navOrderIds(kind).map(function (id) { return navCategory(kind, id); }).filter(Boolean); }
 function navReordering(kind) { var st = navState(kind); return !!st.reorder && navMode(kind) === "cats" && !st.navCat && !st.tag && !norm(st.q || "") && !st.avOnly; }
+function navReorderRoute(kind) { return "#/reglages/reordonner/" + (kind === "gl" ? "gl" : "med"); }
+function navPrepareReorder(kind) {
+  var st = navState(kind);
+  st.reorder = true; st.tab = "cats"; st.navCat = ""; st.tag = ""; st.q = ""; st.avOnly = false; st.filter = "all"; st.catOpen = false;
+  if (kind === "gl") st.cat = -1;
+  var s = document.getElementById("search"); if (s) s.value = "";
+  var x = document.getElementById("sq-x"); if (x) x.classList.remove("show");
+  sqDismissedQuery = null; sqHideSuggestion(); setRootClass("sq-searching", false);
+}
+function navRefreshReorder(kind) {
+  if ((window.location.hash || "") === navReorderRoute(kind) && navState(kind).reorder) renderReglReorder(kind);
+  else navRenderPart(kind);
+}
 function navToggleReorder(kind) {
-  var st = navState(kind); st.reorder = !st.reorder;
-  if (st.reorder) { st.tab = "cats"; st.navCat = ""; st.tag = ""; st.q = ""; st.avOnly = false; st.filter = "all"; }
-  var y = window.scrollY || 0; navRenderPart(kind); window.scrollTo(0, y);
+  /* Compatibilité pour les anciens appels : la grille n'affiche plus ce bouton. */
+  if (navState(kind).reorder) { navFinishReorder(kind); return; }
+  navPrepareReorder(kind);
+  var target = navReorderRoute(kind);
+  if ((window.location.hash || "") !== target) window.location.hash = target;
+  renderReglReorder(kind);
+}
+function navFinishReorder(kind) {
+  if (kind !== "med" && kind !== "gl") return;
+  navState(kind).reorder = false; navPersist();
+  if ((window.location.hash || "") === "#/reglages") renderReglages();
+  else window.location.hash = "#/reglages";
+}
+function navSyncReorderRoute(h, previousHash) {
+  var m = /^#\/reglages\/reordonner\/(med|gl)/.exec(previousHash || "");
+  if (m && (h || "").indexOf("#/reglages/reordonner/" + m[1]) !== 0) navState(m[1]).reorder = false;
 }
 function navMoveCategory(kind, id, delta) {
   var ids = navOrderIds(kind).slice(), from = ids.indexOf(id), to = from + parseInt(delta, 10);
   if (from < 0 || isNaN(to) || to < 0 || to >= ids.length || from === to) return;
   ids.splice(from, 1); ids.splice(to, 0, id); nav053[navKey(kind, "Order")] = ids; navPersist();
-  var y = window.scrollY || 0; navRenderPart(kind); window.scrollTo(0, y);
+  var y = window.scrollY || 0; navRefreshReorder(kind); window.scrollTo(0, y);
 }
 function navReorderTo(kind, id, targetId) {
   if (!id || !targetId || id === targetId) return;
   var ids = navOrderIds(kind).slice(), from = ids.indexOf(id), to = ids.indexOf(targetId);
   if (from < 0 || to < 0) return;
   ids.splice(from, 1); ids.splice(to, 0, id); nav053[navKey(kind, "Order")] = ids; navPersist();
-  var y = window.scrollY || 0; navRenderPart(kind); window.scrollTo(0, y);
+  var y = window.scrollY || 0; navRefreshReorder(kind); window.scrollTo(0, y);
 }
 function navResetOrder(kind) {
   nav053[navKey(kind, "Order")] = navTable(kind).map(function (c) { return c.id; }); navPersist();
-  var y = window.scrollY || 0; navRenderPart(kind); window.scrollTo(0, y);
+  var y = window.scrollY || 0; navRefreshReorder(kind); window.scrollTo(0, y);
 }
 function navMigrateLegacyIds() {
   var changed = false;
@@ -2837,7 +3403,7 @@ function navToggleCatFav(ev, kind, id) {
   var k = navKey(kind, "Fav"), a = navCatFavs(kind), i = a.indexOf(id);
   if (i >= 0) a.splice(i, 1); else a.push(id);
   nav053[k] = a; navPersist();
-  var y = window.scrollY || 0; navRenderPart(kind); window.scrollTo(0, y);
+  var y = window.scrollY || 0; navRefreshReorder(kind); window.scrollTo(0, y);
 }
 function navOpenCategory(kind, id) {
   var c = navCategory(kind, id); if (!c) return;
@@ -2923,7 +3489,7 @@ function navTypeHtml(kind) {
 }
 function navCatCardHtml(kind, c, count, reorder, position, total) {
   var fav = navCatFavs(kind).indexOf(c.id) >= 0;
-  var inner = '<span class="nav-cat-icon" style="background:' + esc(c.color) + '">' + navIcon(c.icon) + '</span>' +
+  var inner = '<span class="nav-cat-icon" style="background:' + esc(navColor(kind, c)) + '">' + navIcon(c.icon) + '</span>' +
     '<span class="nav-cat-name">' + esc(c.nom) + '</span><span class="nav-cat-count">' + count + ' fiche' + (count > 1 ? 's' : '') + '</span>';
   if (reorder) {
     return '<div class="nav-cat-card nav-reorder-item" data-cat-id="' + esc(c.id) + '" data-nav-kind="' + kind + '">' +
@@ -2943,10 +3509,11 @@ function navGridHtml(kind, avOnly) {
   if (!cats.length) return '<div class="nav-empty">' + (kind === "gl" ? "Aucune catégorie ne contient" : "Aucun secteur ne contient") + ' de fiche À valider.</div>';
   var reorder = navReordering(kind) && !avOnly;
   var cards = cats.map(function (c, i) { return navCatCardHtml(kind, c, navItemsInCategory(kind, c.id, avOnly).length, reorder, i, cats.length); });
-  var html = '<div class="nav-toolbar nav-reorder-toolbar">' +
-    '<button type="button" class="nav-reorder-btn' + (reorder ? ' on' : '') + '" onclick="navToggleReorder(\'' + kind + '\')" aria-pressed="' + reorder + '">' + (reorder ? '✓ Terminer' : '↕ Réordonner') + '</button>' +
-    (reorder ? '<button type="button" class="nav-reorder-btn" onclick="navResetOrder(\'' + kind + '\')">Réinitialiser l’ordre</button>' : '') + '</div>';
-  if (reorder) html += '<p class="nav-reorder-help" id="nav-reorder-help">Glissez la poignée ⠿ ou utilisez les flèches ← →. L’ordre est enregistré sur cet appareil.</p>';
+  var html = "";
+  if (reorder) {
+    html += '<div class="nav-toolbar nav-reorder-toolbar"><button type="button" class="nav-reorder-btn" onclick="navResetOrder(\'' + kind + '\')">Réinitialiser l’ordre</button></div>';
+    html += '<p class="nav-reorder-help" id="nav-reorder-help">Glissez la poignée ⠿ ou utilisez les flèches ← →. L’ordre est enregistré sur cet appareil.</p>';
+  }
   html += '<div class="nav-grid-frame"><div class="nav-grid' + (reorder ? ' nav-reorder-grid' : '') + '" data-nav-kind="' + kind + '">' + cards.join('') + '</div></div>';
   return html;
 }
@@ -2974,7 +3541,7 @@ function navCategoryViewHtml(kind, c, avOnly) {
   var soms = list.filter(isSommaireFiche), others = list.filter(function (x) { return !isSommaireFiche(x); });
   var fav = navCatFavs(kind).indexOf(c.id) >= 0;
   var html = '<button type="button" class="nav-back-btn" onclick="navBackToGrid(\'' + kind + '\')">← ' + (kind === "gl" ? "Toutes les catégories" : "Tous les secteurs") + '</button>';
-  html += '<div class="nav-cat-head"><span class="nav-cat-icon" style="background:' + esc(c.color) + '">' + navIcon(c.icon) + '</span><div class="nav-cat-head-text"><div class="nav-cat-head-title">' + esc(c.nom) + '</div><div class="nav-cat-head-sub">' + esc(c.long) + ' · ' + list.length + ' fiche' + (list.length > 1 ? 's' : '') + '</div></div><button type="button" class="nav-cat-star' + (fav ? ' on' : '') + '" style="position:static" onclick="navToggleCatFav(event,\'' + kind + '\',\'' + esc(c.id) + '\')">' + (fav ? '★' : '☆') + '</button></div>';
+  html += '<div class="nav-cat-head"><span class="nav-cat-icon" style="background:' + esc(navColor(kind, c)) + '">' + navIcon(c.icon) + '</span><div class="nav-cat-head-text"><div class="nav-cat-head-title">' + esc(c.nom) + '</div><div class="nav-cat-head-sub">' + esc(c.long) + ' · ' + list.length + ' fiche' + (list.length > 1 ? 's' : '') + '</div></div><button type="button" class="nav-cat-star' + (fav ? ' on' : '') + '" style="position:static" onclick="navToggleCatFav(event,\'' + kind + '\',\'' + esc(c.id) + '\')">' + (fav ? '★' : '☆') + '</button></div>';
   if (soms.length) html += '<div class="sommaire-pin" data-sommaire="' + kind + '"><p class="sommaire-label list-section-label">Fiches sommaire - ' + esc(c.nom) + '</p><div class="anlist">' + soms.map(function (x) { return navRowHtml(kind, x); }).join("") + '</div></div>';
   if (others.length) html += '<p class="fiches-label list-section-label">Fiches - ' + esc(c.nom) + '</p><div class="anlist">' + others.map(function (x) { return navRowHtml(kind, x); }).join("") + '</div>';
   if (!list.length) html += '<div class="nav-empty">Aucune fiche dans ' + (kind === "gl" ? "cette catégorie" : "ce secteur") + (avOnly ? ' avec le filtre À valider' : '') + '.</div>';
@@ -3015,6 +3582,7 @@ function navFavRecentHtml(kind, mode, avOnly) {
 function navRenderPart(kind) {
   reconcilePersist(reconcileCollections());
   var isGl = kind === "gl", st = navState(kind), items = navItems(kind), q = norm(st.q), html = "";
+  if (!q) hopRememberListState(kind);
   if (!items.length) {
     if (isGl) {
       html += '<div class="card" style="text-align:center"><div class="page-title">Guidelines</div>' +
@@ -3668,6 +4236,8 @@ var SQ_MENUS = { fav: { label: "Favoris", icon: SQ_STAR }, recent: { label: "Ré
 var sqHold = false, sqOpen = false, sqHoverKey = "", sqLvl = false, sqMenuCorpus = "med"; /* v0.4.10 : sqLvl = niveau 2 ouvert ; sqMenuCorpus = corpus mémorisé à l'ouverture du menu (☐ drogues / guidelines) */
 function sqCorpus() {
   var h = window.location.hash || "";
+  if (h.indexOf("#/reglages/reordonner/gl") === 0) return "gl";
+  if (h.indexOf("#/reglages/reordonner/med") === 0) return "med";
   if (h.indexOf("#/guideline") === 0) return "gl";
   if (h.indexOf("#/laboratoire") === 0 || h.indexOf("#/scores") === 0 || h.indexOf("#/douleur") === 0 || h.indexOf("#/biometrie") === 0 || h.indexOf("#/protocoles") === 0) return "normes";
   return "med";
@@ -3833,7 +4403,7 @@ var SQ_STOP_WORDS = new Set(("a au aux avec ce cela celle celles celui ceux chez
 function sqSearchListActive() {
   var c = sqCorpus(), h = window.location.hash || "";
   if (c === "gl") return h === "#/guidelines";
-  if (c === "normes") return h.indexOf("#/laboratoire") === 0 || h.indexOf("#/scores") === 0 || h.indexOf("#/douleur") === 0 || h.indexOf("#/biometrie") === 0 || h.indexOf("#/protocoles") === 0;
+  if (c === "normes") return h === "#/laboratoire" || h === "#/scores" || h === "#/douleur" || h === "#/biometrie" || h === "#/protocoles"; /* une fiche Mesure n est plus une liste de recherche */
   return h === "#/drogues";
 }
 function sqLexiconItems(c) {
@@ -3938,7 +4508,8 @@ function sqSyncBar() {
   var x = document.getElementById("sq-x");
   var q = c === "normes" ? nmUi.q : (gl ? glUi.q : ui.q);
   if (x) x.classList.toggle("show", !!q);
-  setRootClass("sq-searching", !!q && sqSearchListActive());
+  var sqFocused = !!(s && document.activeElement === s);
+  setRootClass("sq-searching", !!q && sqFocused && sqSearchListActive()); /* v0.5.7 : le menu réapparaît dès que le champ perd le focus */
   if (!sqHold && !sqOpen) sqApply();
   sqUpdateSuggestion();
 }
@@ -4895,6 +5466,8 @@ function renderReglages() {
   html += reglLink("#/reglages/apropos", RG_ICO.info, "À propos de HOPLa", "Version, créateur et informations.");
   html += reglLink("#/reglages/import", RG_ICO.sync, "Importer / Synchroniser", "Ajouter des fiches et les mettre à jour depuis GitHub.");
   html += reglLink("#/reglages/sauvegarde", RG_ICO.save, "Sauvegarde / Restauration", "Exporter ou restaurer toutes vos données en un fichier JSON.");
+  html += reglLink("#/reglages/reordonner/gl", RG_ICO.reorder, "Réordonner l’affichage des Guidelines", "Glisser-déposer ou flèches pour réorganiser les catégories.");
+  html += reglLink("#/reglages/reordonner/med", RG_ICO.reorder, "Réordonner l’affichage des secteurs", "Glisser-déposer ou flèches pour réorganiser les secteurs de Drogues.");
   html += reglLink("#/reglages/interface", RG_ICO.palette, "Thèmes / Interface", "Couleur, mode nuit et taille du texte.", true);
   html += "</div>";
   view.innerHTML = html;
@@ -4905,6 +5478,7 @@ var RG_ICO = {
   sync: '<svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" style="vertical-align:-3px"><path d="M12 4V1L8 5l4 4V6a6 6 0 0 1 5.65 8.05l1.5 1.5A8 8 0 0 0 12 4zm-1 14a6 6 0 0 1-5.65-8.05l-1.5-1.5A8 8 0 0 0 12 20v3l4-4-4-4v3z"/></svg>',
   save: '<svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" style="vertical-align:-3px"><path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4zM12 19a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm3-10H5V5h10v4z"/></svg>',
   palette: '<svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" style="vertical-align:-3px"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1a1.5 1.5 0 0 1-.11-2.13c.28-.31.69-.5 1.14-.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8zM6.5 13a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>',
+  reorder: '<svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" style="vertical-align:-3px"><path d="M7 3 3 7h3v5h2V7h3L7 3zm10 18 4-4h-3v-5h-2v5h-3l4 4zM3 14h8v2H3v-2zm10-9h8v2h-8V5z"/></svg>',
   back: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M15 18l-6-6 6-6"/></svg>'
 };
 function reglLink(href, ico, t, d, last) {
@@ -4917,6 +5491,18 @@ function reglLink(href, ico, t, d, last) {
 }
 function reglBack() {
   return '<a class="back" href="#/reglages">' + RG_ICO.back + " Réglages</a>";
+}
+
+function renderReglReorder(kind) {
+  if (kind !== "med" && kind !== "gl") { window.location.hash = "#/reglages"; return; }
+  navPrepareReorder(kind);
+  var gl = kind === "gl";
+  var html = '<button type="button" class="back hop-back-btn" onclick="navFinishReorder(\'' + kind + '\')">' + RG_ICO.back + ' Réglages</button>';
+  html += '<div class="card"><div class="page-title">' + RG_ICO.reorder + (gl ? ' Réordonner l’affichage des Guidelines' : ' Réordonner l’affichage des secteurs') + '</div>';
+  html += '<p style="font-size:13px;color:var(--muted);margin:4px 0 10px">Glissez une poignée ⠿ ou utilisez les flèches ← →. Les déplacements sont conservés sur cet appareil ; touchez ensuite Enregistrer pour revenir aux Réglages.</p>';
+  html += navGridHtml(kind, false);
+  html += '<div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" class="btn btn-primary" onclick="navFinishReorder(\'' + kind + '\')">Enregistrer et retourner aux Réglages</button></div></div>';
+  view.innerHTML = html; anLayout();
 }
 
 function renderAPropos() {
@@ -4996,21 +5582,28 @@ function renderReglSauvegarde() {
 function renderReglInterface() {
   var html = reglBack() + '<div class="card"><div class="page-title">' + RG_ICO.palette + " Thèmes / Interface</div>";
   html += "<h3>Thème de l'interface</h3>";
-  html += "<p style='font-size:13px;color:var(--muted);margin:4px 0 10px'>Choisissez une famille Minimal ou Campus, puis son thème. Le choix est mémorisé sur cet appareil.</p>";
-  ["Minimal", "Campus"].forEach(function (famille) {
+  html += "<p style='font-size:13px;color:var(--muted);margin:4px 0 10px'>Choisissez une famille Minimal, Jump ou Campus, puis son thème. Le choix est mémorisé sur cet appareil.</p>";
+  ["Minimal", "Jump", "Campus"].forEach(function (famille) {
     var ids = Object.keys(THEMES).filter(function (id) { return THEMES[id].famille === famille; });
     if (!ids.length) return;
     html += '<div class="theme-group" data-famille="' + famille + '"><div class="theme-group-title">' + famille + '</div><div class="theme-group-buttons">';
     ids.forEach(function (id) {
       var t = THEMES[id];
       var actif = curTheme === id;
-      html += '<button class="theme-btn' + (actif ? " on" : "") + '" onclick="setTheme(\'' + id + '\')" ' +
+      html += '<button type="button" class="theme-btn' + (actif ? " on" : "") + '" onclick="setTheme(\'' + id + '\')" aria-pressed="' + actif + '" ' +
         'style="display:flex;align-items:center;gap:8px;font-size:14px">' +
         '<span style="width:16px;height:16px;border-radius:50%;background:' + (t.swatch || t.accent) + ';border:1px solid rgba(0,0,0,.15);display:inline-block;flex:0 0 auto"></span>' +
         (actif ? "✓ " : "") + t.nom + "</button>";
     });
     html += "</div></div>";
   });
+  if (THEMES[curTheme] && THEMES[curTheme].famille === "Jump") {
+    html += "<div style='height:18px'></div><h3>O du logo Jump</h3>";
+    html += "<p style='font-size:13px;color:var(--muted);margin:4px 0 10px'>Historique conserve le O orange ou sarcelle demandé. Contrasté utilise une variante d'au moins 3:1 sur le bandeau jour.</p>";
+    html += '<button type="button" class="btn' + (jumpOContrast ? "" : " btn-primary") + '" onclick="setJumpOContrast(false)" aria-pressed="' + (!jumpOContrast) + '">O historique</button> ';
+    html += '<button type="button" class="btn' + (jumpOContrast ? " btn-primary" : "") + '" onclick="setJumpOContrast(true)" aria-pressed="' + (!!jumpOContrast) + '">O contrasté</button>';
+    html += "<p class='field-note'>Avec les O historiques, les ratios jour sont 2,06:1 pour Ambre et 2,92:1 pour Lagune. Les textes et boutons conservent leurs couleurs contrastées.</p>";
+  }
   html += "<div style='height:18px'></div><h3>Mode nuit</h3>";
   html += "<p style='font-size:13px;color:var(--muted);margin:4px 0 10px'>Affichage sombre — confort des gardes de nuit. Mémorisé sur cet appareil.</p>";
   html += '<button class="btn' + (darkMode ? "" : " btn-primary") + '" onclick="setDark(false)">Jour</button> <button class="btn' + (darkMode ? " btn-primary" : "") + '" onclick="setDark(true)">Nuit</button>';
@@ -5031,6 +5624,11 @@ function renderReglInterface() {
   view.innerHTML = html;
 }
 
+function setJumpOContrast(v) {
+  jumpOContrast = !!v;
+  saveLs("hop.jumpO.v1", jumpOContrast);
+  applyTheme(curTheme); render();
+}
 function setTheme(id) {
   var wasAqua = curTheme === "aqua", isAqua = id === "aqua";
   if (isAqua && !wasAqua && !glassAuto) { glassPrev = glassMode; saveLs(LS.glassPrev, glassPrev); glassAuto = true; saveLs(LS.glassAuto, true); if (!glassMode) { glassMode = true; saveLs(LS.glass, true); } }
