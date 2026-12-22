@@ -1019,6 +1019,26 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
   html.t-herbier:not(.dark) .nav-cat-icon { color: #FFFFFF; }
   html.t-herbier.dark .nav-cat-icon { color: #20251F; }
 
+  /* v0.5.15 : titres et retours des Réglages, bordure Jump et pictogrammes lisibles. */
+  html.regl-open.t-campus .back,
+  html.regl-open.t-campus .back:hover { color: var(--accent); }
+  html.regl-open.t-v058.t-jump .page-title,
+  html.regl-open.t-v058.t-jump .back,
+  html.regl-open.t-v058.t-jump .back:hover { color: var(--lg-o); }
+  html.regl-open .page-title > svg { fill: currentColor; }
+  html.t-v058.t-jump.t-minimal:not(.t-campus) .topbar,
+  html.t-v058.t-jump.t-minimal:not(.t-campus):not(.dark):not(.glass) .topbar,
+  html.t-v058.t-jump.t-minimal:not(.t-campus).dark .topbar,
+  html.t-v058.t-jump.t-minimal:not(.t-campus).glass .topbar { border-bottom: none; }
+
+  /* v0.5.16 : Campus Marine, titres et retours des Réglages dans la gamme marine. */
+  html.regl-open.t-campus-marine .page-title,
+  html.regl-open.t-campus-marine .back,
+  html.regl-open.t-campus-marine .back:hover { color: var(--campus-header); }
+  html.regl-open.t-campus-marine.dark .page-title,
+  html.regl-open.t-campus-marine.dark .back,
+  html.regl-open.t-campus-marine.dark .back:hover { color: var(--campus-header-muted); }
+
   @media (prefers-reduced-motion: reduce) {
     .count-pill.sync-alert, .count-pill.syncing, .hopla b, .gl-sector::before, .fiche-card { animation: none !important; transition: none !important; }
   }
@@ -1071,7 +1091,7 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.5.14 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.5.16 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -1081,7 +1101,7 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.5.14"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.5.16"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v5" /* v0.4.17 : relecture complète après suppression du filtre Dossier, puis synchros différentielles */, favtop: "hop.favtop.v1", nav053: "hop.nav053.v1" };
 
@@ -1456,8 +1476,8 @@ var V058_STYLES = {
     }
   },
   "minimal_lin": {
-    "nom": "Minimal Lin",
-    "famille": "Minimal",
+    "nom": "Natural Lin",
+    "famille": "Natural",
     "logo": "aligne",
     "jour": {
       "bg": "#F7F5EF",
@@ -1505,8 +1525,8 @@ var V058_STYLES = {
     }
   },
   "minimal_sauge": {
-    "nom": "Minimal Sauge",
-    "famille": "Minimal",
+    "nom": "Natural Sauge",
+    "famille": "Natural",
     "logo": "aligne",
     "jour": {
       "bg": "#F7F5EF",
@@ -1832,7 +1852,7 @@ function applyTheme(id) {
   /* v0.5.12 : comportement historique par défaut pour les dix autres thèmes. */
   r.setProperty("--nm-pastille-bg", "linear-gradient(180deg,var(--g1),var(--accent))");
   r.setProperty("--nm-active-bg", "var(--accent)");
-  setRootClass("t-v058", false); setRootClass("t-jump", false);
+  setRootClass("t-v058", false); setRootClass("t-jump", false); setRootClass("t-campus-marine", false);
   setRootClass("t-natural", false); setRootClass("t-herbier", false); setRootClass("logo-aligned", false);
   if (v058 && !campus) {
     p = darkMode ? v058.nuit : v058.jour;
@@ -1951,9 +1971,10 @@ function applyTheme(id) {
   setRootClass("t-snow", false);
   setRootClass("t-minimal", !campus);
   setRootClass("t-campus", campus);
+  setRootClass("t-campus-marine", curTheme === "campus_marine");
   setRootClass("t-v058", !!v058);
   setRootClass("t-jump", !!v058 && t.famille === "Jump");
-  setRootClass("t-natural", !!v058 && t.famille === "Minimal");
+  setRootClass("t-natural", !!v058 && t.famille === "Natural");
   setRootClass("t-herbier", curTheme === "campus_clairiere");
   setRootClass("logo-aligned", !!v058 && t.logo === "aligne");
   saveLs(LS.theme, curTheme);
@@ -3212,6 +3233,7 @@ function render() {
 }
 function renderInner() {
   var h = window.location.hash || "#/";
+  setRootClass("regl-open", h.indexOf("#/reglages") === 0 || h.indexOf("#/import") === 0);
   if (h === "#/" || h === "#" || h === "") { window.location.hash = "#/guidelines"; return; } /* HOPLa v0.2 : premiere page = Guidelines */
   lastRenderHash = h;
   hopSyncBackStack(h);
@@ -5813,8 +5835,8 @@ function renderReglSauvegarde() {
 function renderReglInterface() {
   var html = reglBack() + '<div class="card"><div class="page-title">' + RG_ICO.palette + " Thèmes / Interface</div>";
   html += "<h3>Thème de l'interface</h3>";
-  html += "<p style='font-size:13px;color:var(--muted);margin:4px 0 10px'>Choisissez une famille Minimal, Jump ou Campus, puis son thème. Le choix est mémorisé sur cet appareil.</p>";
-  ["Minimal", "Jump", "Campus"].forEach(function (famille) {
+  html += "<p style='font-size:13px;color:var(--muted);margin:4px 0 10px'>Choisissez une famille Minimal, Jump, Natural ou Campus, puis son thème. Le choix est mémorisé sur cet appareil.</p>";
+  ["Minimal", "Jump", "Natural", "Campus"].forEach(function (famille) {
     var ids = Object.keys(THEMES).filter(function (id) { return THEMES[id].famille === famille; });
     if (!ids.length) return;
     html += '<div class="theme-group" data-famille="' + famille + '"><div class="theme-group-title">' + famille + '</div><div class="theme-group-buttons">';
