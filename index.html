@@ -1001,6 +1001,19 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
   html.t-v058.t-minimal:not(.t-campus) .topbar .hopla .hl-la { color: var(--lg-la); }
   html.t-v058.t-minimal:not(.t-campus) .topbar .hopla .hl-b { color: var(--lg-b); }
 
+  /* v0.5.10 : Jump, libellé actif gras et filet fixe de 2 px dans la couleur exacte du O. */
+  html.t-v058.t-jump.t-minimal:not(.t-campus) .topbar .nav a.on,
+  html.t-v058.t-jump.t-minimal:not(.t-campus):not(.dark):not(.glass) .topbar .nav a.on,
+  html.t-v058.t-jump.t-minimal:not(.t-campus).dark .topbar .nav a.on { background: none; color: var(--header-ink); font-weight: 800; box-shadow: inset 0 -2px 0 var(--lg-o); border-radius: 0; }
+  html.t-jump .nav-cat-icon { color: #FFFFFF; }
+
+  /* v0.5.11 : Herbier doux, Minimal Lin et Sauge. Le filet actif reprend le O. */
+  html.t-v058.t-natural.t-minimal:not(.t-campus) .topbar .nav a.on,
+  html.t-v058.t-natural.t-minimal:not(.t-campus):not(.dark):not(.glass) .topbar .nav a.on,
+  html.t-v058.t-natural.t-minimal:not(.t-campus).dark .topbar .nav a.on { background: none; color: var(--header-ink); font-weight: 800; box-shadow: inset 0 -2px 0 var(--lg-o); border-radius: 0; }
+  html.t-natural:not(.dark) .nav-cat-icon { color: #FFFFFF; }
+  html.t-natural.dark .nav-cat-icon { color: #20251F; }
+
   @media (prefers-reduced-motion: reduce) {
     .count-pill.sync-alert, .count-pill.syncing, .hopla b, .gl-sector::before, .fiche-card { animation: none !important; transition: none !important; }
   }
@@ -1053,7 +1066,7 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.5.9 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.5.11 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -1063,7 +1076,7 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.5.9"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.5.11"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v5" /* v0.4.17 : relecture complète après suppression du filtre Dossier, puis synchros différentielles */, favtop: "hop.favtop.v1", nav053: "hop.nav053.v1" };
 
@@ -1096,9 +1109,7 @@ var cfg = loadLs(LS.cfg, { user: "cchtrn-del", repo: "Compendium", branch: "main
 var favs = loadLs(LS.fav, []);
 var recents = loadLs(LS.rec, []);
 var darkMode = loadLs(LS.dark, false);
-var glassMode = loadLs(LS.glass, false);
-var glassAuto = loadLs(LS.glassAuto, false); /* Glass activé automatiquement par le thème Twenty7 */
-var glassPrev = loadLs(LS.glassPrev, false); /* valeur Glass à restaurer en quittant Twenty7 */
+/* v0.5.10 : option Glass retirée ; les anciennes clés locales sont conservées mais ignorées. */
 var fontScale = loadLs(LS.font, 100);
 var glUi = { q: "", tag: "", tab: "cats", catOpen: false, cat: -1, navCat: "", filter: "all", avOnly: false, reorder: false }; /* v0.5.3+ : navigation par identifiants stables */
 function glHydrate(g) {
@@ -1231,8 +1242,8 @@ var THEMES = {
 var curTheme = loadLs(LS.theme, "corail");
 /* v0.5.8 : styles validés dans la simulation autonome v5. */
 var V058_STYLES = {
-  "jump_ambre": {
-    "nom": "Jump Ambre",
+  "jump_miel": {
+    "nom": "Jump Miel",
     "famille": "Jump",
     "logo": "dansant",
     "jour": {
@@ -1245,19 +1256,18 @@ var V058_STYLES = {
       "headerInk": "#111827",
       "headerMuted": "#667085",
       "headerLine": "#E4E4E1",
-      "accentGraphic": "#BF8332",
-      "cardAccentGraphic": "#BF8332",
-      "accentText": "#9E6400",
-      "headerAccentText": "#9E6400",
-      "soft": "#FFF9E8",
+      "accent": "#F59E0B",
+      "accentGraphic": "#F59E0B",
+      "cardAccentGraphic": "#F59E0B",
+      "accentText": "#111827",
+      "headerAccentText": "#111827",
+      "soft": "#FEF3D6",
       "logoO": "#F59E0B",
-      "buttonBg": "#9E6400",
-      "buttonInk": "#FFFFFF",
+      "buttonBg": "#F59E0B",
+      "buttonInk": "#111827",
       "radius": "12px",
       "buttonRadius": "9px",
-      "titleFont": "Inter, Arial, sans-serif",
-      "logoOAccessible": "#BF8332",
-      "logoOAccessibleContrast": 3.0915685320193127
+      "titleFont": "Inter, Arial, sans-serif"
     },
     "nuit": {
       "bg": "#121212",
@@ -1269,19 +1279,69 @@ var V058_STYLES = {
       "headerInk": "#EDEDED",
       "headerMuted": "#9A9A9A",
       "headerLine": "#333333",
-      "accentGraphic": "#E4A558",
-      "cardAccentGraphic": "#E4A558",
-      "accentText": "#E4A558",
-      "headerAccentText": "#E4A558",
+      "accent": "#F59E0B",
+      "accentGraphic": "#F59E0B",
+      "cardAccentGraphic": "#F59E0B",
+      "accentText": "#F59E0B",
+      "headerAccentText": "#F59E0B",
       "soft": "#3A2D17",
-      "logoO": "#FBBF24",
-      "buttonBg": "#E4A558",
+      "logoO": "#F59E0B",
+      "buttonBg": "#F59E0B",
       "buttonInk": "#111827",
       "radius": "12px",
       "buttonRadius": "9px",
-      "titleFont": "Inter, Arial, sans-serif",
-      "logoOAccessible": "#E4A558",
-      "logoOAccessibleContrast": 7.970627900482305
+      "titleFont": "Inter, Arial, sans-serif"
+    }
+  },
+  "jump_aube": {
+    "nom": "Jump Aube",
+    "famille": "Jump",
+    "logo": "dansant",
+    "jour": {
+      "bg": "#FFFFFF",
+      "card": "#FFFFFF",
+      "ink": "#111827",
+      "muted": "#667085",
+      "border": "#E4E4E1",
+      "header": "#FAFAFA",
+      "headerInk": "#111827",
+      "headerMuted": "#667085",
+      "headerLine": "#E4E4E1",
+      "accent": "#FF5A3C",
+      "accentGraphic": "#FF5A3C",
+      "cardAccentGraphic": "#FF5A3C",
+      "accentText": "#111827",
+      "headerAccentText": "#111827",
+      "soft": "#FFF0EC",
+      "logoO": "#FF5A3C",
+      "buttonBg": "#FF5A3C",
+      "buttonInk": "#111827",
+      "radius": "12px",
+      "buttonRadius": "9px",
+      "titleFont": "Inter, Arial, sans-serif"
+    },
+    "nuit": {
+      "bg": "#121212",
+      "card": "#1C1C1C",
+      "ink": "#EDEDED",
+      "muted": "#9A9A9A",
+      "border": "#333333",
+      "header": "#1C1C1C",
+      "headerInk": "#EDEDED",
+      "headerMuted": "#9A9A9A",
+      "headerLine": "#333333",
+      "accent": "#FF5A3C",
+      "accentGraphic": "#FF5A3C",
+      "cardAccentGraphic": "#FF5A3C",
+      "accentText": "#FF5A3C",
+      "headerAccentText": "#FF5A3C",
+      "soft": "#3A2320",
+      "logoO": "#FF5A3C",
+      "buttonBg": "#FF5A3C",
+      "buttonInk": "#111827",
+      "radius": "12px",
+      "buttonRadius": "9px",
+      "titleFont": "Inter, Arial, sans-serif"
     }
   },
   "jump_lagune": {
@@ -1298,6 +1358,7 @@ var V058_STYLES = {
       "headerInk": "#111827",
       "headerMuted": "#667085",
       "headerLine": "#E4E4E1",
+      "accent": "#008B95",
       "accentGraphic": "#008B95",
       "cardAccentGraphic": "#008B95",
       "accentText": "#007D88",
@@ -1308,9 +1369,7 @@ var V058_STYLES = {
       "buttonInk": "#FFFFFF",
       "radius": "12px",
       "buttonRadius": "9px",
-      "titleFont": "Inter, Arial, sans-serif",
-      "logoOAccessible": "#008B95",
-      "logoOAccessibleContrast": 3.9241931889340225
+      "titleFont": "Inter, Arial, sans-serif"
     },
     "nuit": {
       "bg": "#121212",
@@ -1322,19 +1381,18 @@ var V058_STYLES = {
       "headerInk": "#EDEDED",
       "headerMuted": "#9A9A9A",
       "headerLine": "#333333",
-      "accentGraphic": "#5FD6CC",
-      "cardAccentGraphic": "#5FD6CC",
+      "accent": "#0FA3B1",
+      "accentGraphic": "#0FA3B1",
+      "cardAccentGraphic": "#0FA3B1",
       "accentText": "#5FD6CC",
       "headerAccentText": "#5FD6CC",
       "soft": "#16333A",
-      "logoO": "#5FD6CC",
-      "buttonBg": "#5FD6CC",
+      "logoO": "#0FA3B1",
+      "buttonBg": "#0FA3B1",
       "buttonInk": "#111827",
       "radius": "12px",
       "buttonRadius": "9px",
-      "titleFont": "Inter, Arial, sans-serif",
-      "logoOAccessible": "#5FD6CC",
-      "logoOAccessibleContrast": 9.719766556956971
+      "titleFont": "Inter, Arial, sans-serif"
     }
   },
   "minimal_lin": {
@@ -1354,13 +1412,13 @@ var V058_STYLES = {
       "radius": "14px",
       "buttonRadius": "10px",
       "titleFont": "Inter, Arial, sans-serif",
-      "accentGraphic": "#9B7653",
-      "cardAccentGraphic": "#9B7653",
-      "accentText": "#7E5B3C",
-      "headerAccentText": "#7E5B3C",
+      "accentGraphic": "#967B61",
+      "cardAccentGraphic": "#967B61",
+      "accentText": "#7C6249",
+      "headerAccentText": "#7C6249",
       "soft": "#F1E8DB",
-      "logoO": "#9B7653",
-      "buttonBg": "#7E5B3C",
+      "logoO": "#967B61",
+      "buttonBg": "#7C6249",
       "buttonInk": "#FFFFFF"
     },
     "nuit": {
@@ -1376,13 +1434,13 @@ var V058_STYLES = {
       "radius": "14px",
       "buttonRadius": "10px",
       "titleFont": "Inter, Arial, sans-serif",
-      "accentGraphic": "#D3B28C",
-      "cardAccentGraphic": "#D3B28C",
-      "accentText": "#D3B28C",
-      "headerAccentText": "#D3B28C",
+      "accentGraphic": "#AE9278",
+      "cardAccentGraphic": "#AE9278",
+      "accentText": "#AE9278",
+      "headerAccentText": "#AE9278",
       "soft": "#342C23",
-      "logoO": "#D3B28C",
-      "buttonBg": "#D3B28C",
+      "logoO": "#AE9278",
+      "buttonBg": "#AE9278",
       "buttonInk": "#20251F"
     }
   },
@@ -1403,13 +1461,13 @@ var V058_STYLES = {
       "radius": "14px",
       "buttonRadius": "10px",
       "titleFont": "Inter, Arial, sans-serif",
-      "accentGraphic": "#6F8B76",
-      "cardAccentGraphic": "#6F8B76",
-      "accentText": "#526E5B",
-      "headerAccentText": "#526E5B",
+      "accentGraphic": "#688770",
+      "cardAccentGraphic": "#688770",
+      "accentText": "#516F59",
+      "headerAccentText": "#516F59",
       "soft": "#E8EEE7",
-      "logoO": "#6F8B76",
-      "buttonBg": "#526E5B",
+      "logoO": "#688770",
+      "buttonBg": "#516F59",
       "buttonInk": "#FFFFFF"
     },
     "nuit": {
@@ -1425,13 +1483,13 @@ var V058_STYLES = {
       "radius": "14px",
       "buttonRadius": "10px",
       "titleFont": "Inter, Arial, sans-serif",
-      "accentGraphic": "#A9C5AE",
-      "cardAccentGraphic": "#A9C5AE",
-      "accentText": "#A9C5AE",
-      "headerAccentText": "#A9C5AE",
+      "accentGraphic": "#81A189",
+      "cardAccentGraphic": "#81A189",
+      "accentText": "#81A189",
+      "headerAccentText": "#81A189",
       "soft": "#263229",
-      "logoO": "#A9C5AE",
-      "buttonBg": "#A9C5AE",
+      "logoO": "#81A189",
+      "buttonBg": "#81A189",
       "buttonInk": "#20251F"
     }
   },
@@ -1556,7 +1614,7 @@ var V058_STYLES = {
     }
   }
 };
-var NAV_PALETTES_V058 = {"jump_ambre":[["MED_NAV","algo-liaison","#A26700","#AB7F00"],["MED_NAV","allergo-dermato","#7C63C7","#9375DB"],["MED_NAV","cardio","#C1503B","#D66547"],["MED_NAV","chimio","#7C63C7","#9375DB"],["MED_NAV","endocrino","#00808C","#00978E"],["MED_NAV","gastro","#A26700","#AB7F00"],["MED_NAV","hemato","#C1503B","#D66547"],["MED_NAV","immuno-rhumato","#28852F","#46983D"],["MED_NAV","infectio","#4471CC","#3689DD"],["MED_NAV","neonat","#BC4D78","#CF6195"],["MED_NAV","nephro","#A26700","#AB7F00"],["MED_NAV","neuro","#4471CC","#3689DD"],["MED_NAV","onco","#7C63C7","#9375DB"],["MED_NAV","pedgen","#00808C","#00978E"],["MED_NAV","pneumo","#00808C","#00978E"],["MED_NAV","urgences-rea","#C1503B","#D66547"],["GL_NAV","pediatrie","#00808C","#00978E"],["GL_NAV","hemato-benigne","#C1503B","#D66547"],["GL_NAV","onco-generale","#7C63C7","#9375DB"],["GL_NAV","genetique","#7C63C7","#9375DB"],["GL_NAV","soins-support","#BC4D78","#CF6195"],["GL_NAV","soins-palliatifs","#4471CC","#3689DD"],["GL_NAV","leucemies-lymphomes","#C1503B","#D66547"],["GL_NAV","tumeurs-snc","#4471CC","#3689DD"],["GL_NAV","tumeurs-snp","#4471CC","#3689DD"],["GL_NAV","tumeurs-renales-hepatiques","#A26700","#AB7F00"],["GL_NAV","sarcomes","#A26700","#AB7F00"],["GL_NAV","tumeurs-germinales","#BC4D78","#CF6195"],["GL_NAV","tumeurs-rares-autres","#7C63C7","#9375DB"],["GL_NAV","immuno-histiocytoses","#28852F","#46983D"],["GL_NAV","coagulation","#C1503B","#D66547"],["GL_NAV","greffe","#00808C","#00978E"]],"jump_lagune":[["MED_NAV","algo-liaison","#A26700","#AB7F00"],["MED_NAV","allergo-dermato","#7C63C7","#9375DB"],["MED_NAV","cardio","#C1503B","#D66547"],["MED_NAV","chimio","#7C63C7","#9375DB"],["MED_NAV","endocrino","#00808C","#00978E"],["MED_NAV","gastro","#A26700","#AB7F00"],["MED_NAV","hemato","#C1503B","#D66547"],["MED_NAV","immuno-rhumato","#28852F","#46983D"],["MED_NAV","infectio","#4471CC","#3689DD"],["MED_NAV","neonat","#BC4D78","#CF6195"],["MED_NAV","nephro","#A26700","#AB7F00"],["MED_NAV","neuro","#4471CC","#3689DD"],["MED_NAV","onco","#7C63C7","#9375DB"],["MED_NAV","pedgen","#00808C","#00978E"],["MED_NAV","pneumo","#00808C","#00978E"],["MED_NAV","urgences-rea","#C1503B","#D66547"],["GL_NAV","pediatrie","#00808C","#00978E"],["GL_NAV","hemato-benigne","#C1503B","#D66547"],["GL_NAV","onco-generale","#7C63C7","#9375DB"],["GL_NAV","genetique","#7C63C7","#9375DB"],["GL_NAV","soins-support","#BC4D78","#CF6195"],["GL_NAV","soins-palliatifs","#4471CC","#3689DD"],["GL_NAV","leucemies-lymphomes","#C1503B","#D66547"],["GL_NAV","tumeurs-snc","#4471CC","#3689DD"],["GL_NAV","tumeurs-snp","#4471CC","#3689DD"],["GL_NAV","tumeurs-renales-hepatiques","#A26700","#AB7F00"],["GL_NAV","sarcomes","#A26700","#AB7F00"],["GL_NAV","tumeurs-germinales","#BC4D78","#CF6195"],["GL_NAV","tumeurs-rares-autres","#7C63C7","#9375DB"],["GL_NAV","immuno-histiocytoses","#28852F","#46983D"],["GL_NAV","coagulation","#C1503B","#D66547"],["GL_NAV","greffe","#00808C","#00978E"]],"minimal_lin":[["MED_NAV","algo-liaison","#847052","#9A8667"],["MED_NAV","allergo-dermato","#7D6D8B","#9383A2"],["MED_NAV","cardio","#906A61","#A78077"],["MED_NAV","chimio","#7D6D8B","#9383A2"],["MED_NAV","endocrino","#4F7B76","#64918C"],["MED_NAV","gastro","#847052","#9A8667"],["MED_NAV","hemato","#906A61","#A78077"],["MED_NAV","immuno-rhumato","#63795D","#788F72"],["MED_NAV","infectio","#5A768F","#708CA5"],["MED_NAV","neonat","#8E6975","#A57F8A"],["MED_NAV","nephro","#847052","#9A8667"],["MED_NAV","neuro","#5A768F","#708CA5"],["MED_NAV","onco","#7D6D8B","#9383A2"],["MED_NAV","pedgen","#4F7B76","#64918C"],["MED_NAV","pneumo","#4F7B76","#64918C"],["MED_NAV","urgences-rea","#906A61","#A78077"],["GL_NAV","pediatrie","#4F7B76","#64918C"],["GL_NAV","hemato-benigne","#906A61","#A78077"],["GL_NAV","onco-generale","#7D6D8B","#9383A2"],["GL_NAV","genetique","#7D6D8B","#9383A2"],["GL_NAV","soins-support","#8E6975","#A57F8A"],["GL_NAV","soins-palliatifs","#5A768F","#708CA5"],["GL_NAV","leucemies-lymphomes","#906A61","#A78077"],["GL_NAV","tumeurs-snc","#5A768F","#708CA5"],["GL_NAV","tumeurs-snp","#5A768F","#708CA5"],["GL_NAV","tumeurs-renales-hepatiques","#847052","#9A8667"],["GL_NAV","sarcomes","#847052","#9A8667"],["GL_NAV","tumeurs-germinales","#8E6975","#A57F8A"],["GL_NAV","tumeurs-rares-autres","#7D6D8B","#9383A2"],["GL_NAV","immuno-histiocytoses","#63795D","#788F72"],["GL_NAV","coagulation","#906A61","#A78077"],["GL_NAV","greffe","#4F7B76","#64918C"]],"minimal_sauge":[["MED_NAV","algo-liaison","#847052","#9A8667"],["MED_NAV","allergo-dermato","#7D6D8B","#9383A2"],["MED_NAV","cardio","#906A61","#A78077"],["MED_NAV","chimio","#7D6D8B","#9383A2"],["MED_NAV","endocrino","#4F7B76","#64918C"],["MED_NAV","gastro","#847052","#9A8667"],["MED_NAV","hemato","#906A61","#A78077"],["MED_NAV","immuno-rhumato","#63795D","#788F72"],["MED_NAV","infectio","#5A768F","#708CA5"],["MED_NAV","neonat","#8E6975","#A57F8A"],["MED_NAV","nephro","#847052","#9A8667"],["MED_NAV","neuro","#5A768F","#708CA5"],["MED_NAV","onco","#7D6D8B","#9383A2"],["MED_NAV","pedgen","#4F7B76","#64918C"],["MED_NAV","pneumo","#4F7B76","#64918C"],["MED_NAV","urgences-rea","#906A61","#A78077"],["GL_NAV","pediatrie","#4F7B76","#64918C"],["GL_NAV","hemato-benigne","#906A61","#A78077"],["GL_NAV","onco-generale","#7D6D8B","#9383A2"],["GL_NAV","genetique","#7D6D8B","#9383A2"],["GL_NAV","soins-support","#8E6975","#A57F8A"],["GL_NAV","soins-palliatifs","#5A768F","#708CA5"],["GL_NAV","leucemies-lymphomes","#906A61","#A78077"],["GL_NAV","tumeurs-snc","#5A768F","#708CA5"],["GL_NAV","tumeurs-snp","#5A768F","#708CA5"],["GL_NAV","tumeurs-renales-hepatiques","#847052","#9A8667"],["GL_NAV","sarcomes","#847052","#9A8667"],["GL_NAV","tumeurs-germinales","#8E6975","#A57F8A"],["GL_NAV","tumeurs-rares-autres","#7D6D8B","#9383A2"],["GL_NAV","immuno-histiocytoses","#63795D","#788F72"],["GL_NAV","coagulation","#906A61","#A78077"],["GL_NAV","greffe","#4F7B76","#64918C"]],"campus_bordeaux":[["MED_NAV","algo-liaison","#A8614A","#BD735C"],["MED_NAV","allergo-dermato","#7E69AA","#907BBE"],["MED_NAV","cardio","#AA5D68","#BE707A"],["MED_NAV","chimio","#8965A3","#9C78B7"],["MED_NAV","endocrino","#007F95","#2392AA"],["MED_NAV","gastro","#A36538","#B7784B"],["MED_NAV","hemato","#AA5D65","#BF7077"],["MED_NAV","immuno-rhumato","#008372","#279684"],["MED_NAV","infectio","#3F78AB","#528BBF"],["MED_NAV","neonat","#A95D6B","#BE707E"],["MED_NAV","nephro","#A9604D","#BE735F"],["MED_NAV","neuro","#6270B0","#7483C4"],["MED_NAV","onco","#8467A6","#9779BA"],["MED_NAV","pedgen","#1F7CA1","#378FB5"],["MED_NAV","pneumo","#007F96","#2392AA"],["MED_NAV","urgences-rea","#AA5F52","#BE7264"],["GL_NAV","pediatrie","#1F7CA1","#378FB5"],["GL_NAV","hemato-benigne","#AA5D65","#BF7077"],["GL_NAV","onco-generale","#8467A6","#9779BA"],["GL_NAV","genetique","#6270B0","#7483C4"],["GL_NAV","soins-support","#AA5D66","#BF7078"],["GL_NAV","soins-palliatifs","#4D75AE","#5F88C2"],["GL_NAV","leucemies-lymphomes","#A95D6A","#BE707C"],["GL_NAV","tumeurs-snc","#6270B0","#7483C4"],["GL_NAV","tumeurs-snp","#5B72B0","#6D85C4"],["GL_NAV","tumeurs-renales-hepatiques","#A9604D","#BE735F"],["GL_NAV","sarcomes","#9C692D","#B07B41"],["GL_NAV","tumeurs-germinales","#9D5F8C","#B1729F"],["GL_NAV","tumeurs-rares-autres","#8D64A0","#A077B4"],["GL_NAV","immuno-histiocytoses","#008372","#279684"],["GL_NAV","coagulation","#AA5D65","#BF7077"],["GL_NAV","greffe","#007F95","#2392AA"]],"campus_marine":[["MED_NAV","algo-liaison","#A8614A","#C37861"],["MED_NAV","allergo-dermato","#7E69AA","#9581C3"],["MED_NAV","cardio","#AA5D68","#C4757F"],["MED_NAV","chimio","#8965A3","#A27DBC"],["MED_NAV","endocrino","#007F95","#2B98AF"],["MED_NAV","gastro","#A36538","#BD7D50"],["MED_NAV","hemato","#AA5D65","#C4757C"],["MED_NAV","immuno-rhumato","#008372","#2F9B8A"],["MED_NAV","infectio","#3F78AB","#5790C5"],["MED_NAV","neonat","#A95D6B","#C37583"],["MED_NAV","nephro","#A9604D","#C37864"],["MED_NAV","neuro","#6270B0","#7988CA"],["MED_NAV","onco","#8467A6","#9C7FC0"],["MED_NAV","pedgen","#1F7CA1","#3D95BA"],["MED_NAV","pneumo","#007F96","#2B98B0"],["MED_NAV","urgences-rea","#AA5F52","#C47769"],["GL_NAV","pediatrie","#1F7CA1","#3D95BA"],["GL_NAV","hemato-benigne","#AA5D65","#C4757C"],["GL_NAV","onco-generale","#8467A6","#9C7FC0"],["GL_NAV","genetique","#6270B0","#7988CA"],["GL_NAV","soins-support","#AA5D66","#C4757D"],["GL_NAV","soins-palliatifs","#4D75AE","#648DC8"],["GL_NAV","leucemies-lymphomes","#A95D6A","#C47581"],["GL_NAV","tumeurs-snc","#6270B0","#7988CA"],["GL_NAV","tumeurs-snp","#5B72B0","#728ACA"],["GL_NAV","tumeurs-renales-hepatiques","#A9604D","#C37864"],["GL_NAV","sarcomes","#9C692D","#B68146"],["GL_NAV","tumeurs-germinales","#9D5F8C","#B777A5"],["GL_NAV","tumeurs-rares-autres","#8D64A0","#A57CB9"],["GL_NAV","immuno-histiocytoses","#008372","#2F9B8A"],["GL_NAV","coagulation","#AA5D65","#C4757C"],["GL_NAV","greffe","#007F95","#2B98AF"]]};
+var NAV_PALETTES_V058 = {"jump_miel":[["MED_NAV","algo-liaison","#F59E0B","#F59E0B"],["MED_NAV","allergo-dermato","#8B5CF6","#8B5CF6"],["MED_NAV","cardio","#FF5A3C","#FF5A3C"],["MED_NAV","chimio","#8B5CF6","#8B5CF6"],["MED_NAV","endocrino","#0FA3B1","#0FA3B1"],["MED_NAV","gastro","#F59E0B","#F59E0B"],["MED_NAV","hemato","#FF5A3C","#FF5A3C"],["MED_NAV","immuno-rhumato","#009253","#009253"],["MED_NAV","infectio","#2563EB","#2563EB"],["MED_NAV","neonat","#E6007E","#E6007E"],["MED_NAV","nephro","#F59E0B","#F59E0B"],["MED_NAV","neuro","#2563EB","#2563EB"],["MED_NAV","onco","#8B5CF6","#8B5CF6"],["MED_NAV","pedgen","#72B500","#72B500"],["MED_NAV","pneumo","#0FA3B1","#0FA3B1"],["MED_NAV","urgences-rea","#FF5A3C","#FF5A3C"],["GL_NAV","pediatrie","#72B500","#72B500"],["GL_NAV","hemato-benigne","#FF5A3C","#FF5A3C"],["GL_NAV","onco-generale","#8B5CF6","#8B5CF6"],["GL_NAV","genetique","#8B5CF6","#8B5CF6"],["GL_NAV","soins-support","#E6007E","#E6007E"],["GL_NAV","soins-palliatifs","#2563EB","#2563EB"],["GL_NAV","leucemies-lymphomes","#FF5A3C","#FF5A3C"],["GL_NAV","tumeurs-snc","#2563EB","#2563EB"],["GL_NAV","tumeurs-snp","#2563EB","#2563EB"],["GL_NAV","tumeurs-renales-hepatiques","#F59E0B","#F59E0B"],["GL_NAV","sarcomes","#F59E0B","#F59E0B"],["GL_NAV","tumeurs-germinales","#E6007E","#E6007E"],["GL_NAV","tumeurs-rares-autres","#8B5CF6","#8B5CF6"],["GL_NAV","immuno-histiocytoses","#009253","#009253"],["GL_NAV","coagulation","#FF5A3C","#FF5A3C"],["GL_NAV","greffe","#0FA3B1","#0FA3B1"]],"jump_aube":[["MED_NAV","algo-liaison","#F59E0B","#F59E0B"],["MED_NAV","allergo-dermato","#8B5CF6","#8B5CF6"],["MED_NAV","cardio","#FF5A3C","#FF5A3C"],["MED_NAV","chimio","#8B5CF6","#8B5CF6"],["MED_NAV","endocrino","#0FA3B1","#0FA3B1"],["MED_NAV","gastro","#F59E0B","#F59E0B"],["MED_NAV","hemato","#FF5A3C","#FF5A3C"],["MED_NAV","immuno-rhumato","#009253","#009253"],["MED_NAV","infectio","#2563EB","#2563EB"],["MED_NAV","neonat","#E6007E","#E6007E"],["MED_NAV","nephro","#F59E0B","#F59E0B"],["MED_NAV","neuro","#2563EB","#2563EB"],["MED_NAV","onco","#8B5CF6","#8B5CF6"],["MED_NAV","pedgen","#72B500","#72B500"],["MED_NAV","pneumo","#0FA3B1","#0FA3B1"],["MED_NAV","urgences-rea","#FF5A3C","#FF5A3C"],["GL_NAV","pediatrie","#72B500","#72B500"],["GL_NAV","hemato-benigne","#FF5A3C","#FF5A3C"],["GL_NAV","onco-generale","#8B5CF6","#8B5CF6"],["GL_NAV","genetique","#8B5CF6","#8B5CF6"],["GL_NAV","soins-support","#E6007E","#E6007E"],["GL_NAV","soins-palliatifs","#2563EB","#2563EB"],["GL_NAV","leucemies-lymphomes","#FF5A3C","#FF5A3C"],["GL_NAV","tumeurs-snc","#2563EB","#2563EB"],["GL_NAV","tumeurs-snp","#2563EB","#2563EB"],["GL_NAV","tumeurs-renales-hepatiques","#F59E0B","#F59E0B"],["GL_NAV","sarcomes","#F59E0B","#F59E0B"],["GL_NAV","tumeurs-germinales","#E6007E","#E6007E"],["GL_NAV","tumeurs-rares-autres","#8B5CF6","#8B5CF6"],["GL_NAV","immuno-histiocytoses","#009253","#009253"],["GL_NAV","coagulation","#FF5A3C","#FF5A3C"],["GL_NAV","greffe","#0FA3B1","#0FA3B1"]],"jump_lagune":[["MED_NAV","algo-liaison","#F59E0B","#F59E0B"],["MED_NAV","allergo-dermato","#8B5CF6","#8B5CF6"],["MED_NAV","cardio","#FF5A3C","#FF5A3C"],["MED_NAV","chimio","#8B5CF6","#8B5CF6"],["MED_NAV","endocrino","#0FA3B1","#0FA3B1"],["MED_NAV","gastro","#F59E0B","#F59E0B"],["MED_NAV","hemato","#FF5A3C","#FF5A3C"],["MED_NAV","immuno-rhumato","#009253","#009253"],["MED_NAV","infectio","#2563EB","#2563EB"],["MED_NAV","neonat","#E6007E","#E6007E"],["MED_NAV","nephro","#F59E0B","#F59E0B"],["MED_NAV","neuro","#2563EB","#2563EB"],["MED_NAV","onco","#8B5CF6","#8B5CF6"],["MED_NAV","pedgen","#72B500","#72B500"],["MED_NAV","pneumo","#0FA3B1","#0FA3B1"],["MED_NAV","urgences-rea","#FF5A3C","#FF5A3C"],["GL_NAV","pediatrie","#72B500","#72B500"],["GL_NAV","hemato-benigne","#FF5A3C","#FF5A3C"],["GL_NAV","onco-generale","#8B5CF6","#8B5CF6"],["GL_NAV","genetique","#8B5CF6","#8B5CF6"],["GL_NAV","soins-support","#E6007E","#E6007E"],["GL_NAV","soins-palliatifs","#2563EB","#2563EB"],["GL_NAV","leucemies-lymphomes","#FF5A3C","#FF5A3C"],["GL_NAV","tumeurs-snc","#2563EB","#2563EB"],["GL_NAV","tumeurs-snp","#2563EB","#2563EB"],["GL_NAV","tumeurs-renales-hepatiques","#F59E0B","#F59E0B"],["GL_NAV","sarcomes","#F59E0B","#F59E0B"],["GL_NAV","tumeurs-germinales","#E6007E","#E6007E"],["GL_NAV","tumeurs-rares-autres","#8B5CF6","#8B5CF6"],["GL_NAV","immuno-histiocytoses","#009253","#009253"],["GL_NAV","coagulation","#FF5A3C","#FF5A3C"],["GL_NAV","greffe","#0FA3B1","#0FA3B1"]],"minimal_lin":[["MED_NAV","algo-liaison","#7F674D","#A1886C"],["MED_NAV","allergo-dermato","#6C6888","#8C88AA"],["MED_NAV","cardio","#88625F","#AB837F"],["MED_NAV","chimio","#6C6888","#8C88AA"],["MED_NAV","endocrino","#467375","#669496"],["MED_NAV","gastro","#7F674D","#A1886C"],["MED_NAV","hemato","#88625F","#AB837F"],["MED_NAV","immuno-rhumato","#56735B","#75937B"],["MED_NAV","infectio","#536F87","#738FA9"],["MED_NAV","neonat","#806379","#A2839A"],["MED_NAV","nephro","#7F674D","#A1886C"],["MED_NAV","neuro","#536F87","#738FA9"],["MED_NAV","onco","#6C6888","#8C88AA"],["MED_NAV","pedgen","#6C6E4C","#8D8F6B"],["MED_NAV","pneumo","#467375","#669496"],["MED_NAV","urgences-rea","#88625F","#AB837F"],["GL_NAV","pediatrie","#6C6E4C","#8D8F6B"],["GL_NAV","hemato-benigne","#88625F","#AB837F"],["GL_NAV","onco-generale","#6C6888","#8C88AA"],["GL_NAV","genetique","#6C6888","#8C88AA"],["GL_NAV","soins-support","#806379","#A2839A"],["GL_NAV","soins-palliatifs","#536F87","#738FA9"],["GL_NAV","leucemies-lymphomes","#88625F","#AB837F"],["GL_NAV","tumeurs-snc","#536F87","#738FA9"],["GL_NAV","tumeurs-snp","#536F87","#738FA9"],["GL_NAV","tumeurs-renales-hepatiques","#7F674D","#A1886C"],["GL_NAV","sarcomes","#7F674D","#A1886C"],["GL_NAV","tumeurs-germinales","#806379","#A2839A"],["GL_NAV","tumeurs-rares-autres","#6C6888","#8C88AA"],["GL_NAV","immuno-histiocytoses","#56735B","#75937B"],["GL_NAV","coagulation","#88625F","#AB837F"],["GL_NAV","greffe","#467375","#669496"]],"minimal_sauge":[["MED_NAV","algo-liaison","#7F674D","#A1886C"],["MED_NAV","allergo-dermato","#6C6888","#8C88AA"],["MED_NAV","cardio","#88625F","#AB837F"],["MED_NAV","chimio","#6C6888","#8C88AA"],["MED_NAV","endocrino","#467375","#669496"],["MED_NAV","gastro","#7F674D","#A1886C"],["MED_NAV","hemato","#88625F","#AB837F"],["MED_NAV","immuno-rhumato","#56735B","#75937B"],["MED_NAV","infectio","#536F87","#738FA9"],["MED_NAV","neonat","#806379","#A2839A"],["MED_NAV","nephro","#7F674D","#A1886C"],["MED_NAV","neuro","#536F87","#738FA9"],["MED_NAV","onco","#6C6888","#8C88AA"],["MED_NAV","pedgen","#6C6E4C","#8D8F6B"],["MED_NAV","pneumo","#467375","#669496"],["MED_NAV","urgences-rea","#88625F","#AB837F"],["GL_NAV","pediatrie","#6C6E4C","#8D8F6B"],["GL_NAV","hemato-benigne","#88625F","#AB837F"],["GL_NAV","onco-generale","#6C6888","#8C88AA"],["GL_NAV","genetique","#6C6888","#8C88AA"],["GL_NAV","soins-support","#806379","#A2839A"],["GL_NAV","soins-palliatifs","#536F87","#738FA9"],["GL_NAV","leucemies-lymphomes","#88625F","#AB837F"],["GL_NAV","tumeurs-snc","#536F87","#738FA9"],["GL_NAV","tumeurs-snp","#536F87","#738FA9"],["GL_NAV","tumeurs-renales-hepatiques","#7F674D","#A1886C"],["GL_NAV","sarcomes","#7F674D","#A1886C"],["GL_NAV","tumeurs-germinales","#806379","#A2839A"],["GL_NAV","tumeurs-rares-autres","#6C6888","#8C88AA"],["GL_NAV","immuno-histiocytoses","#56735B","#75937B"],["GL_NAV","coagulation","#88625F","#AB837F"],["GL_NAV","greffe","#467375","#669496"]],"campus_bordeaux":[["MED_NAV","algo-liaison","#A8614A","#BD735C"],["MED_NAV","allergo-dermato","#7E69AA","#907BBE"],["MED_NAV","cardio","#AA5D68","#BE707A"],["MED_NAV","chimio","#8965A3","#9C78B7"],["MED_NAV","endocrino","#007F95","#2392AA"],["MED_NAV","gastro","#A36538","#B7784B"],["MED_NAV","hemato","#AA5D65","#BF7077"],["MED_NAV","immuno-rhumato","#008372","#279684"],["MED_NAV","infectio","#3F78AB","#528BBF"],["MED_NAV","neonat","#A95D6B","#BE707E"],["MED_NAV","nephro","#A9604D","#BE735F"],["MED_NAV","neuro","#6270B0","#7483C4"],["MED_NAV","onco","#8467A6","#9779BA"],["MED_NAV","pedgen","#1F7CA1","#378FB5"],["MED_NAV","pneumo","#007F96","#2392AA"],["MED_NAV","urgences-rea","#AA5F52","#BE7264"],["GL_NAV","pediatrie","#1F7CA1","#378FB5"],["GL_NAV","hemato-benigne","#AA5D65","#BF7077"],["GL_NAV","onco-generale","#8467A6","#9779BA"],["GL_NAV","genetique","#6270B0","#7483C4"],["GL_NAV","soins-support","#AA5D66","#BF7078"],["GL_NAV","soins-palliatifs","#4D75AE","#5F88C2"],["GL_NAV","leucemies-lymphomes","#A95D6A","#BE707C"],["GL_NAV","tumeurs-snc","#6270B0","#7483C4"],["GL_NAV","tumeurs-snp","#5B72B0","#6D85C4"],["GL_NAV","tumeurs-renales-hepatiques","#A9604D","#BE735F"],["GL_NAV","sarcomes","#9C692D","#B07B41"],["GL_NAV","tumeurs-germinales","#9D5F8C","#B1729F"],["GL_NAV","tumeurs-rares-autres","#8D64A0","#A077B4"],["GL_NAV","immuno-histiocytoses","#008372","#279684"],["GL_NAV","coagulation","#AA5D65","#BF7077"],["GL_NAV","greffe","#007F95","#2392AA"]],"campus_marine":[["MED_NAV","algo-liaison","#A8614A","#C37861"],["MED_NAV","allergo-dermato","#7E69AA","#9581C3"],["MED_NAV","cardio","#AA5D68","#C4757F"],["MED_NAV","chimio","#8965A3","#A27DBC"],["MED_NAV","endocrino","#007F95","#2B98AF"],["MED_NAV","gastro","#A36538","#BD7D50"],["MED_NAV","hemato","#AA5D65","#C4757C"],["MED_NAV","immuno-rhumato","#008372","#2F9B8A"],["MED_NAV","infectio","#3F78AB","#5790C5"],["MED_NAV","neonat","#A95D6B","#C37583"],["MED_NAV","nephro","#A9604D","#C37864"],["MED_NAV","neuro","#6270B0","#7988CA"],["MED_NAV","onco","#8467A6","#9C7FC0"],["MED_NAV","pedgen","#1F7CA1","#3D95BA"],["MED_NAV","pneumo","#007F96","#2B98B0"],["MED_NAV","urgences-rea","#AA5F52","#C47769"],["GL_NAV","pediatrie","#1F7CA1","#3D95BA"],["GL_NAV","hemato-benigne","#AA5D65","#C4757C"],["GL_NAV","onco-generale","#8467A6","#9C7FC0"],["GL_NAV","genetique","#6270B0","#7988CA"],["GL_NAV","soins-support","#AA5D66","#C4757D"],["GL_NAV","soins-palliatifs","#4D75AE","#648DC8"],["GL_NAV","leucemies-lymphomes","#A95D6A","#C47581"],["GL_NAV","tumeurs-snc","#6270B0","#7988CA"],["GL_NAV","tumeurs-snp","#5B72B0","#728ACA"],["GL_NAV","tumeurs-renales-hepatiques","#A9604D","#C37864"],["GL_NAV","sarcomes","#9C692D","#B68146"],["GL_NAV","tumeurs-germinales","#9D5F8C","#B777A5"],["GL_NAV","tumeurs-rares-autres","#8D64A0","#A57CB9"],["GL_NAV","immuno-histiocytoses","#008372","#2F9B8A"],["GL_NAV","coagulation","#AA5D65","#C4757C"],["GL_NAV","greffe","#007F95","#2B98AF"]]};
 function hopV058Theme(id) {
   var s = V058_STYLES[id], d = s.jour, n = s.nuit;
   return { nom: s.nom, famille: s.famille, accent: d.accentText, soft: d.soft, bg: d.bg,
@@ -1564,10 +1622,20 @@ function hopV058Theme(id) {
     hopL: [d.headerInk, d.logoO, d.headerInk, d.headerInk, d.headerInk],
     hopN: [n.headerInk, n.logoO, n.headerInk, n.headerInk, n.headerInk], logo: s.logo };
 }
-["jump_ambre", "jump_lagune", "minimal_lin", "minimal_sauge"].forEach(function (id) { THEMES[id] = hopV058Theme(id); });
+["jump_miel", "jump_aube", "jump_lagune", "minimal_lin", "minimal_sauge"].forEach(function (id) { THEMES[id] = hopV058Theme(id); });
 THEMES.campus_bordeaux.logo = "aligne";
 THEMES.campus_marine.logo = "aligne";
-var jumpOContrast = loadLs("hop.jumpO.v1", false); /* clé additive, les clés historiques sont inchangées */
+function migrateThemeV0510(id) {
+  /* v0.5.10 : Jump Ambre devient Miel ; les autres anciens identifiants suivent
+     la migration Minimal historique et tout identifiant inconnu retombe sur Aube. */
+  var aliases = { snow: "bleu", prisme: "corail", soleil: "magenta", magenta: "magenta", verger: "vert", minimal: "corail", aqua: "sarcelle", encre: "bleu", bleu: "bleu", "forêt": "vert", emeraude: "vert", jump_ambre: "jump_miel" };
+  if (Object.prototype.hasOwnProperty.call(THEMES, id)) return id;
+  var mapped = aliases[id] || "corail";
+  return Object.prototype.hasOwnProperty.call(THEMES, mapped) ? mapped : "corail";
+}
+var themeBeforeMigrationV0510 = curTheme;
+curTheme = migrateThemeV0510(curTheme);
+if (curTheme !== themeBeforeMigrationV0510) saveLs(LS.theme, curTheme);
 function navColor(kind, c) {
   var rows = NAV_PALETTES_V058[curTheme];
   if (!rows) return c.color;
@@ -1575,14 +1643,9 @@ function navColor(kind, c) {
   for (var i = 0; i < rows.length; i++) if (rows[i][0] === table && rows[i][1] === c.id) return rows[i][darkMode ? 3 : 2];
   return c.color;
 }
-/* v0.2.9 : migration des anciens themes vers la gamme Minimal */
-if (!THEMES[curTheme]) curTheme = ({ snow: "bleu", prisme: "corail", soleil: "magenta", magenta: "magenta", verger: "vert", minimal: "corail", aqua: "sarcelle", encre: "bleu", bleu: "bleu", forêt: "vert", emeraude: "vert" })[curTheme] || "corail";
 var liaisonMode = loadLs(LS.liaison, false);
 var hemaMode = loadLs("hop.hema.v1", false);
 var oncoMode = loadLs("hop.onco.v1", false);
-/* v0.3.3 : option « favoris en tete de liste » (defaut : non) */
-var favTopMode = loadLs(LS.favtop, false);
-function setFavTop(v) { favTopMode = !!v; saveLs(LS.favtop, favTopMode); render(); }
 function tagMatch(tags, key) {
   var a = (Array.isArray(tags) ? tags : (tags ? [String(tags)] : []));
   for (var i = 0; i < a.length; i++) { if (normKey(String(a[i])).indexOf(key) >= 0) return true; }
@@ -1608,6 +1671,7 @@ function setRootClass(name, on) {
   } catch (e) {}
 }
 function applyTheme(id) {
+  id = migrateThemeV0510(id);
   var t = THEMES[id] || THEMES.corail;
   curTheme = THEMES[id] ? id : "corail";
   var campus = t.famille === "Campus";
@@ -1716,10 +1780,6 @@ function applyTheme(id) {
   var lgf = darkMode ? "#eef4fb" : null;
   if (hl && hl.length >= 5) {
     var logoO = hl[1];
-    if (v058 && t.famille === "Jump" && jumpOContrast) {
-      var jumpStyle = darkMode ? v058.nuit : v058.jour;
-      if (jumpStyle.logoOAccessible) logoO = jumpStyle.logoOAccessible;
-    }
     r.setProperty("--lg-h", hl[0]); r.setProperty("--lg-o", logoO);
     r.setProperty("--lg-p", hl[2]); r.setProperty("--lg-la", hl[3]); r.setProperty("--lg-b", hl[4]);
   } else if (lgf) {
@@ -1731,7 +1791,7 @@ function applyTheme(id) {
   var meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", (v058 || campus) ? p.header : t.g1);
   setRootClass("dark", !!darkMode);
-  setRootClass("glass", !!glassMode);
+  setRootClass("glass", false); /* v0.5.10 : ancien réglage Glass neutralisé. */
   setRootClass("t-aqua", curTheme === "aqua");
   setRootClass("t-snow", false);
   setRootClass("t-minimal", !campus);
@@ -1743,7 +1803,6 @@ function applyTheme(id) {
   saveLs(LS.theme, curTheme);
 }
 function setDark(v) { darkMode = !!v; saveLs(LS.dark, darkMode); applyTheme(curTheme); render(); }
-function setGlass(v) { glassMode = !!v; saveLs(LS.glass, glassMode); applyTheme(curTheme); render(); }
 function setFont(v) { fontScale = v; saveLs(LS.font, v); applyFont();
  render(); }
 function applyFont() {
@@ -1757,7 +1816,7 @@ function applyFont() {
   } catch (e) {}
 }
 function exportData() {
-  var data = { app: "HOPLa", v: 1, date: new Date().toISOString(), fiches: fiches.map(slimFiche), favs: favs, recents: recents, guides: guides, glFavs: glFavs, glRecents: glRecents, theme: curTheme, jumpOContrast: jumpOContrast, dark: darkMode, glass: glassMode, glassAuto: glassAuto, glassPrev: glassPrev, font: fontScale, nav053: nav053, cfg: { user: cfg.user, repo: cfg.repo, branch: cfg.branch, folder: cfg.folder } };
+  var data = { app: "HOPLa", v: 1, date: new Date().toISOString(), fiches: fiches.map(slimFiche), favs: favs, recents: recents, guides: guides, glFavs: glFavs, glRecents: glRecents, theme: curTheme, dark: darkMode, font: fontScale, nav053: nav053, cfg: { user: cfg.user, repo: cfg.repo, branch: cfg.branch, folder: cfg.folder } };
   try { saveLs(LS.exportAt, new Date().toISOString()); } catch (e) {}
   var a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
@@ -1810,13 +1869,10 @@ function importDataText(raw) {
     }
     if (d.cfg) { cfg.user = d.cfg.user || cfg.user; cfg.repo = d.cfg.repo || cfg.repo; cfg.branch = d.cfg.branch || cfg.branch; cfg.folder = d.cfg.folder || cfg.folder; persistCfg(); }
     persistFiches();
-    if (d.jumpOContrast !== undefined) { jumpOContrast = !!d.jumpOContrast; saveLs("hop.jumpO.v1", jumpOContrast); }
-    if (d.theme && THEMES[d.theme]) applyTheme(d.theme);
-    else if (d.jumpOContrast !== undefined) applyTheme(curTheme);
+    /* v0.5.10 : les anciens champs Glass et de variante du O sont ignorés.
+       Le thème est migré par applyTheme, y compris jump_ambre -> jump_miel. */
+    if (d.theme) applyTheme(d.theme);
     if (d.dark !== undefined) setDark(!!d.dark);
-    if (d.glass !== undefined) setGlass(!!d.glass);
-    if (d.glassAuto !== undefined) { glassAuto = !!d.glassAuto; saveLs(LS.glassAuto, glassAuto); }
-    if (d.glassPrev !== undefined) { glassPrev = !!d.glassPrev; saveLs(LS.glassPrev, glassPrev); }
     if (d.font) setFont(d.font);
     toast("✅ " + d.fiches.length + " fiche(s) restaurée(s)");
     render();
@@ -5616,42 +5672,19 @@ function renderReglInterface() {
     });
     html += "</div></div>";
   });
-  if (THEMES[curTheme] && THEMES[curTheme].famille === "Jump") {
-    html += "<div style='height:18px'></div><h3>O du logo Jump</h3>";
-    html += "<p style='font-size:13px;color:var(--muted);margin:4px 0 10px'>Historique conserve le O orange ou sarcelle demandé. Contrasté utilise une variante d'au moins 3:1 sur le bandeau jour.</p>";
-    html += '<button type="button" class="btn' + (jumpOContrast ? "" : " btn-primary") + '" onclick="setJumpOContrast(false)" aria-pressed="' + (!jumpOContrast) + '">O historique</button> ';
-    html += '<button type="button" class="btn' + (jumpOContrast ? " btn-primary" : "") + '" onclick="setJumpOContrast(true)" aria-pressed="' + (!!jumpOContrast) + '">O contrasté</button>';
-    html += "<p class='field-note'>Avec les O historiques, les ratios jour sont 2,06:1 pour Ambre et 2,92:1 pour Lagune. Les textes et boutons conservent leurs couleurs contrastées.</p>";
-  }
   html += "<div style='height:18px'></div><h3>Mode nuit</h3>";
   html += "<p style='font-size:13px;color:var(--muted);margin:4px 0 10px'>Affichage sombre — confort des gardes de nuit. Mémorisé sur cet appareil.</p>";
   html += '<button class="btn' + (darkMode ? "" : " btn-primary") + '" onclick="setDark(false)">Jour</button> <button class="btn' + (darkMode ? " btn-primary" : "") + '" onclick="setDark(true)">Nuit</button>';
-  html += "<div style='height:18px'></div><h3>Glass</h3>";
-  html += "<p style='font-size:13px;color:var(--muted);margin:4px 0 10px'>Surfaces de navigation translucides avec flou renforc\u00e9 et liser\u00e9 lumineux (bandeau, recherche, barre de lettres, menu \u2630) \u2014 style \u00ab Frost rim \u00bb. Les fiches et tableaux restent opaques. M\u00e9moris\u00e9 sur cet appareil.</p>";
-  html += '<button class="btn' + (glassMode ? "" : " btn-primary") + '" onclick="setGlass(false)">Classique</button> <button class="btn' + (glassMode ? " btn-primary" : "") + '" onclick="setGlass(true)">Glass</button>';
   html += "<div style='height:18px'></div><h3>Taille du texte</h3>";
   html += "<p style='font-size:13px;color:var(--muted);margin:4px 0 10px'>Agrandit tout l'affichage (100 / 110 / 120 %).</p>";
   html += [100, 110, 120].map(function (v) {
     return '<button class="btn' + (fontScale === v ? " btn-primary" : "") + '" onclick="setFont(' + v + ')">' + (v === 100 ? "A" : v === 110 ? "A+" : "A++") + " · " + v + " %</button>";
   }).join(" ");
-  html += "<div style='height:18px'></div><h3>Consultation</h3>";
-  html += "<p style='font-size:13px;color:var(--muted);margin:4px 0 10px'>Affiche les fiches marquées d'une étoile dans une section « ★ Favoris » en tête des listes Guidelines et Drogues. Mémorisé sur cet appareil.</p>";
-  html += '<div style="display:grid;gap:8px">';
-  html += '<label style="display:flex;align-items:center;gap:8px;margin:0;font-size:14px;cursor:pointer"><input type="checkbox" onchange="setFavTop(this.checked)"' + (favTopMode ? " checked" : "") + ' style="width:18px;height:18px"/><span style="width:14px;height:14px;border-radius:4px;display:inline-block;background:var(--accent)"></span> Afficher les fiches favorites en tête de liste</label>';
-  html += '</div>';
   html += "</div>";
   view.innerHTML = html;
 }
 
-function setJumpOContrast(v) {
-  jumpOContrast = !!v;
-  saveLs("hop.jumpO.v1", jumpOContrast);
-  applyTheme(curTheme); render();
-}
 function setTheme(id) {
-  var wasAqua = curTheme === "aqua", isAqua = id === "aqua";
-  if (isAqua && !wasAqua && !glassAuto) { glassPrev = glassMode; saveLs(LS.glassPrev, glassPrev); glassAuto = true; saveLs(LS.glassAuto, true); if (!glassMode) { glassMode = true; saveLs(LS.glass, true); } }
-  else if (!isAqua && wasAqua && glassAuto) { glassAuto = false; saveLs(LS.glassAuto, false); glassMode = !!glassPrev; saveLs(LS.glass, glassMode); }
   applyTheme(id); render();
 }
 
