@@ -1066,7 +1066,7 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.5.11 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.5.12 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -1076,7 +1076,7 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.5.11"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.5.12"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v5" /* v0.4.17 : relecture complète après suppression du filtre Dossier, puis synchros différentielles */, favtop: "hop.favtop.v1", nav053: "hop.nav053.v1" };
 
@@ -1252,10 +1252,11 @@ var V058_STYLES = {
       "ink": "#111827",
       "muted": "#667085",
       "border": "#E4E4E1",
-      "header": "#FAFAFA",
+      "header": "#FFFFFF",
       "headerInk": "#111827",
       "headerMuted": "#667085",
       "headerLine": "#E4E4E1",
+      "g1": "#FAFAFA",
       "accent": "#F59E0B",
       "accentGraphic": "#F59E0B",
       "cardAccentGraphic": "#F59E0B",
@@ -1303,10 +1304,11 @@ var V058_STYLES = {
       "ink": "#111827",
       "muted": "#667085",
       "border": "#E4E4E1",
-      "header": "#FAFAFA",
+      "header": "#FFFFFF",
       "headerInk": "#111827",
       "headerMuted": "#667085",
       "headerLine": "#E4E4E1",
+      "g1": "#FAFAFA",
       "accent": "#FF5A3C",
       "accentGraphic": "#FF5A3C",
       "cardAccentGraphic": "#FF5A3C",
@@ -1354,10 +1356,11 @@ var V058_STYLES = {
       "ink": "#111827",
       "muted": "#667085",
       "border": "#E4E4E1",
-      "header": "#FAFAFA",
+      "header": "#FFFFFF",
       "headerInk": "#111827",
       "headerMuted": "#667085",
       "headerLine": "#E4E4E1",
+      "g1": "#FAFAFA",
       "accent": "#008B95",
       "accentGraphic": "#008B95",
       "cardAccentGraphic": "#008B95",
@@ -1618,7 +1621,7 @@ var NAV_PALETTES_V058 = {"jump_miel":[["MED_NAV","algo-liaison","#F59E0B","#F59E
 function hopV058Theme(id) {
   var s = V058_STYLES[id], d = s.jour, n = s.nuit;
   return { nom: s.nom, famille: s.famille, accent: d.accentText, soft: d.soft, bg: d.bg,
-    border: d.border, g1: d.header, g2: d.header, deep: d.ink, swatch: d.accentGraphic,
+    border: d.border, g1: d.g1 || d.header, g2: d.g1 || d.header, deep: d.ink, swatch: d.accentGraphic,
     hopL: [d.headerInk, d.logoO, d.headerInk, d.headerInk, d.headerInk],
     hopN: [n.headerInk, n.logoO, n.headerInk, n.headerInk, n.headerInk], logo: s.logo };
 }
@@ -1678,7 +1681,7 @@ function applyTheme(id) {
   var p = null;
   var r = document.documentElement.style;
   var v058 = V058_STYLES[curTheme] || null;
-  ["--accent-text", "--accent-graphic", "--header-bg", "--header-ink", "--header-muted",
+  ["--nm-pastille-bg", "--nm-active-bg", "--accent-text", "--accent-graphic", "--header-bg", "--header-ink", "--header-muted",
    "--header-line", "--header-accent-text", "--button-bg", "--button-ink", "--button-radius",
    "--title-font", "--soft", "--campus-header", "--campus-header-search", "--campus-header-ink",
    "--campus-header-muted", "--campus-header-line", "--campus-accent2", "--campus-logo-o",
@@ -1686,6 +1689,9 @@ function applyTheme(id) {
    "--campus-title-font", "--radius", "--warn-soft", "--warn"].forEach(function (prop) {
     try { r.removeProperty(prop); } catch (e) {}
   });
+  /* v0.5.12 : comportement historique par défaut pour les dix autres thèmes. */
+  r.setProperty("--nm-pastille-bg", "linear-gradient(180deg,var(--g1),var(--accent))");
+  r.setProperty("--nm-active-bg", "var(--accent)");
   setRootClass("t-v058", false); setRootClass("t-jump", false);
   setRootClass("t-natural", false); setRootClass("logo-aligned", false);
   if (v058 && !campus) {
@@ -1694,8 +1700,9 @@ function applyTheme(id) {
     r.setProperty("--accent-soft", p.soft);
     r.setProperty("--bg", p.bg);
     r.setProperty("--border", p.border);
-    r.setProperty("--g1", p.header);
-    r.setProperty("--g2", p.header);
+    /* v0.5.12 : g1 peut être dissocié du bandeau pour préserver les autres écrans. */
+    r.setProperty("--g1", p.g1 || p.header);
+    r.setProperty("--g2", p.g1 || p.header);
     r.setProperty("--deep", p.ink);
     r.setProperty("--card", p.card);
     r.setProperty("--ink", p.ink);
@@ -1775,6 +1782,13 @@ function applyTheme(id) {
     r.setProperty("--title-font", vs.titleFont);
     r.setProperty("--soft", vs.soft);
     r.setProperty("--radius", vs.radius);
+    /* v0.5.12 : Mesures revient aux couleurs Minimal pour Jump et Lin/Sauge.
+       Pour Jump, logoO redonne exactement Aube #FF5A3C, Miel #F59E0B et
+       Lagune #0FA3B1, jour et nuit, sans toucher aux 32 palettes NAV. */
+    if (["jump_miel", "jump_aube", "jump_lagune", "minimal_lin", "minimal_sauge"].indexOf(curTheme) >= 0) {
+      r.setProperty("--nm-pastille-bg", "linear-gradient(180deg," + vs.logoO + "," + vs.logoO + ")");
+      r.setProperty("--nm-active-bg", vs.logoO);
+    }
   }
   var hl = darkMode ? t.hopN : t.hopL;
   var lgf = darkMode ? "#eef4fb" : null;
@@ -6364,9 +6378,9 @@ function nmUpdate() {
   var elN = document.getElementById("nm-sex-n");
   var elF = document.getElementById("nm-sex-f");
   if (elM) {
-    var on = "padding:5px 16px;font-weight:800;font-size:14px;cursor:pointer;background:var(--accent);color:#fff";
+    var on = "padding:5px 16px;font-weight:800;font-size:14px;cursor:pointer;background:var(--nm-active-bg);color:#fff";
     var off = "padding:5px 16px;font-weight:800;font-size:14px;cursor:pointer";
-    var onN = "padding:5px 10px;font-weight:800;font-size:14px;cursor:pointer;background:var(--accent);color:#fff";
+    var onN = "padding:5px 10px;font-weight:800;font-size:14px;cursor:pointer;background:var(--nm-active-bg);color:#fff";
     var offN = "padding:5px 10px;font-weight:800;font-size:14px;cursor:pointer";
     elM.setAttribute("style", st.sexe === "M" ? on : off);
     if (elN) elN.setAttribute("style", st.sexe === "" ? onN : offN);
@@ -6422,7 +6436,7 @@ var NM_ICO = {
   douleur: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 10.4v.6M15.5 10.4v.6"/><path d="M8.8 16.2c.9-1.4 2-2.1 3.2-2.1s2.3.7 3.2 2.1"/></svg>',
 };
 var hubBtn = function (opt) {
-  var inner = '<div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(180deg,var(--g1),var(--accent));color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto">' + opt.icon + '</div>' +
+  var inner = '<div style="width:34px;height:34px;border-radius:10px;background:var(--nm-pastille-bg);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto">' + opt.icon + '</div>' +
     '<div style="flex:1">' +
     '<div style="font-size:14.5px;font-weight:700;color:var(--deep)">' + opt.t + '</div>' +
     '<div style="font-size:12px;color:var(--muted);margin-top:2px">' + opt.d + '</div>' +
@@ -6781,7 +6795,7 @@ function docTitre(kind) { return kind === "labo" ? "Laboratoire" : kind === "sco
 function docRow(kind, r, last) {
   return '<a href="' + r.href + '" style="text-decoration:none;display:block">' +
     '<div class="' + (r.li ? "doc-row " + r.li : "doc-row") + '" style="display:flex;align-items:center;gap:14px;padding:13px 4px;' + (last ? "" : "border-bottom:1px solid var(--border);") + '">' +
-    '<span style="width:38px;height:38px;border-radius:11px;background:linear-gradient(180deg,var(--g1),var(--accent));color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto">' +
+    '<span style="width:38px;height:38px;border-radius:11px;background:var(--nm-pastille-bg);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto">' +
     (kind === "labo" ? NM_ICO.labo : kind === "scores" ? NM_ICO.scores : kind === "douleur" ? NM_ICO.douleur : NM_ICO.protocoles) + "</span>" +
     '<span style="flex:1"><span style="font-size:15px;font-weight:700;color:var(--deep)">' + esc(r.t) + "</span><br />" +
     '<span style="font-size:12.5px;color:var(--muted)">' + esc(r.d) + "</span></span>" +
