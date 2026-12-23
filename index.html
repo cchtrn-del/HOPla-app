@@ -333,7 +333,7 @@
   .fiche-head h1 { flex: 1 1 100%; color: var(--deep); font-weight: 600; }
   .meta-line { color: var(--muted); font-size: 13px; margin: 2px 0 10px; }
   .back { text-decoration: none; color: var(--muted); font-size: 13px; font-weight: 600; display: inline-block; margin-bottom: 10px; }
-  .back:hover { color: var(--accent); }
+  .back:hover { color: var(--accent-lt); }
   .back.hop-back-btn { appearance: none; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; max-width: 100%; font-family: inherit; line-height: inherit; }
   /* ---------- Calculateur ---------- */
 /* ---------- Calculateur ---------- */
@@ -831,7 +831,7 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
   .sq-results { overflow-y: auto; max-height: min(64vh, 520px); -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
   .anrow.sq-result { align-items: flex-start; padding: 10px 12px; cursor: pointer; }
   .anrow.sq-result .t { display: block; flex: 1 1 auto; white-space: normal; overflow: visible; text-overflow: clip; min-width: 0; }
-  .sq-result-title { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; color: var(--deep); font-size: 15px; font-weight: 700; line-height: 1.3; }
+  .sq-result-title { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; color: var(--deep); font-size: 15px; font-weight: 600; line-height: 1.3; }
   .sq-result-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 4px; color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.35; }
   .sq-type { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 999px; background: var(--accent-soft); color: var(--deep); font-size: 10px; font-weight: 800; white-space: nowrap; }
   .sq-snippet { display: -webkit-box; overflow: hidden; margin-top: 5px; color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
@@ -886,7 +886,7 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
   html.t-campus .nav-cat-open { box-shadow: none; border-radius: var(--campus-radius, var(--radius)); }
   .nav-cat-icon { width: 44px; height: 44px; min-width: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; }
   .nav-cat-icon svg { width: 25px; height: 25px; }
-  .nav-cat-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: 12px; line-height: 1.18; font-weight: 750; text-align: center; max-width: 100%; padding: 0 10px; }
+  .nav-cat-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: 12px; line-height: 1.18; font-weight: 600; text-align: center; max-width: 100%; padding: 0 10px; }
   .nav-cat-count { color: var(--muted); font-size: 11px; line-height: 1; }
   .nav-cat-star { position: absolute; top: 3px; right: 3px; z-index: 2; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 18px; line-height: 28px; cursor: pointer; }
   .nav-cat-star.on { color: #B45309; }
@@ -1039,6 +1039,18 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
   html.regl-open.t-campus-marine.dark .back,
   html.regl-open.t-campus-marine.dark .back:hover { color: var(--campus-header-muted); }
 
+  /* v0.5.18 : tous les retours utilisent le neutre du thème ; l’accent texte est réservé au survol. */
+  html.t-campus .back,
+  html.regl-open.t-campus .back,
+  html.regl-open.t-v058.t-jump .back,
+  html.regl-open.t-campus-marine .back,
+  html.regl-open.t-campus-marine.dark .back { color: var(--muted); }
+  html.t-campus .back:hover,
+  html.regl-open.t-campus .back:hover,
+  html.regl-open.t-v058.t-jump .back:hover,
+  html.regl-open.t-campus-marine .back:hover,
+  html.regl-open.t-campus-marine.dark .back:hover { color: var(--accent-lt); }
+
   @media (prefers-reduced-motion: reduce) {
     .count-pill.sync-alert, .count-pill.syncing, .hopla b, .gl-sector::before, .fiche-card { animation: none !important; transition: none !important; }
   }
@@ -1091,7 +1103,7 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.5.16 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.5.18 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -1101,7 +1113,7 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.5.16"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.5.18"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v5" /* v0.4.17 : relecture complète après suppression du filtre Dossier, puis synchros différentielles */, favtop: "hop.favtop.v1", nav053: "hop.nav053.v1" };
 
@@ -2585,7 +2597,7 @@ function kvGet(key) {
   } catch (e) {}
 })();
 
-function importMd(filename, md, logFn) {
+function importMd(filename, md, folder) { /* v0.5.17 : folder = dossier source du .md, pour les images et liens relatifs */
   var parts = splitFiche(md);
   var fm = parts.fm, body = parts.body;
   var title = fm.titre || fm.title;
@@ -2598,14 +2610,17 @@ function importMd(filename, md, logFn) {
   else if (fm.tags) tags = [String(fm.tags)];
   if (fm.categorie) tags.push(String(fm.categorie));
   var fiche = {
-    id: slug, slug: slug, title: title, filename: filename,
+    id: slug, slug: slug, title: title, filename: filename, folder: folder || "",
     tags: tags, author: fm.author || "", created: fm.created || "", updated: fm.updated || "",
     md: body, html: mdToHtml(body), poso: extractPoso(body),
     text: norm(title + " " + tags.join(" ") + " " + body)
   };
   var replaced = false;
   for (var i = 0; i < fiches.length; i++) {
-    if (fiches[i].slug === slug) { fiches[i] = fiche; replaced = true; break; }
+    if (fiches[i].slug === slug) {
+      fiche.folder = folder || fiches[i].folder || ""; /* ne pas perdre le dossier lors d’un import local ou d’une édition */
+      fiches[i] = fiche; replaced = true; break;
+    }
   }
   if (!replaced) fiches.push(fiche);
   fiches.sort(function (a, b) { return a.title.localeCompare(b.title, "fr"); });
@@ -2767,14 +2782,19 @@ async function syncGitHub(logFn, silent) {
     var known = fiches.some(function (f) { return f.filename === name; }) ||
       guides.some(function (g) { return g.filename === name; }) ||
       !!(DOCS_CACHE.files && DOCS_CACHE.files[name]);
+    var dir9 = p.split("/").slice(0, -1).join("/");
     if (shaUnchanged(tree, p, known)) {
-      /* v0.3.26 : fichier inchangé — on mémorise quand même son dossier sur la guideline
-         existante : les fiches synchronisées avant la v0.3.24 n'ont pas de dossier (g.folder)
-         et leurs images restaient introuvables (cherchées à la racine du dépôt). */
-      var dir9 = p.split("/").slice(0, -1).join("/");
+      /* v0.5.17 : fichier inchangé — on mémorise aussi son dossier sur les fiches
+         médicaments. Les caches anciens sont réparés sans retélécharger le Markdown. */
+      var folderChanged = { gl: false, med: false };
       for (var gi = 0; gi < guides.length; gi++) {
-        if (guides[gi].filename === name && !guides[gi].folder) { guides[gi].folder = dir9; persistGuides(); }
+        if (guides[gi].filename === name && !guides[gi].folder) { guides[gi].folder = dir9; folderChanged.gl = true; }
       }
+      for (var fi = 0; fi < fiches.length; fi++) {
+        if (fiches[fi].filename === name && !fiches[fi].folder) { fiches[fi].folder = dir9; folderChanged.med = true; }
+      }
+      if (folderChanged.gl) persistGuides();
+      if (folderChanged.med) persistFiches();
       skipped++; continue;
     }
     logFn("\u23f3 " + name);
@@ -2802,9 +2822,9 @@ async function syncGitHub(logFn, silent) {
          « guidelines » et « medicament » est importé dans les DEUX parties : Guidelines ET Drogues.
          v0.4.17 : il n'existe plus de filtre Dossier qui puisse le favoriser injustement. */
       var done = 0, shaOk = true;
-      if (isGl) { importGuide(name, md, p.split("/").slice(0, -1).join("/")); okG++; done++; var okPg = persistGuides(); if (!okPg) okPg = await kvPut("guides", guides.map(slimGuide)); if (!okPg) { shaOk = false; logFn("\u26a0\ufe0f " + name + " : guidelines non enregistr\u00e9es \u2014 sera ret\u00e9l\u00e9charg\u00e9"); } }
+      if (isGl) { importGuide(name, md, dir9); okG++; done++; var okPg = persistGuides(); if (!okPg) okPg = await kvPut("guides", guides.map(slimGuide)); if (!okPg) { shaOk = false; logFn("\u26a0\ufe0f " + name + " : guidelines non enregistr\u00e9es \u2014 sera ret\u00e9l\u00e9charg\u00e9"); } }
       if (isMed) {
-        var fNew = importMd(name, md); okM++; done++;
+        var fNew = importMd(name, md, dir9); okM++; done++;
         if (isGl) logFn("\u2605 Double appartenance : " + name + " (guidelines + m\u00e9dicaments)");
         if (fNew && fNew.fiche && isSommaireFiche(fNew.fiche)) logFn("\u2605 Fiche-sommaire \u00e9pingl\u00e9e : " + name);
         var okPm = persistFiches();
@@ -3457,7 +3477,7 @@ function hopBackDescriptor(kind, slug, legacyFrom) {
 }
 function hopBackHtml(kind, slug, legacyFrom) {
   var d = hopBackDescriptor(kind, slug, legacyFrom);
-  return '<button type="button" class="back hop-back-btn" onclick="hopGoBack()" aria-label="' + esc(d.label) + '">← ' + esc(d.label) + '</button>';
+  return '<button type="button" class="back hop-back-btn" onclick="hopGoBack()" aria-label="' + esc(d.label) + '">' + RG_ICO.back + " " + esc(d.label) + '</button>';
 }
 function hopApplyNavSnapshot(kind, snap) {
   if (!snap) return;
@@ -3868,7 +3888,7 @@ function anRowHtml(f) {
   if (norm(ui.q)) return medSearchRowHtml(f);
   var isFav = favs.indexOf(f.slug) >= 0, avF = isAValiderTags(f.tags);
   return '<div class="anrow' + (isSommaireFiche(f) ? ' sommaire-row' : '') + (liaisonMode && hasLiaisonTags(f.tags) ? ' liaison-item' : '') + '" onclick="openFiche(\'' + f.slug + '\')">' +
-    '<span class="t">' + MED_PICTO + " " + hlMark(f.title, ui.q) + (avF ? ' <span class="tagchip" style="background:#b45309;color:#fff">À valider</span>' : '') + "</span>" +
+    '<span class="t">' + hlMark(f.title, ui.q) + (avF ? ' <span class="tagchip" style="background:#b45309;color:#fff">À valider</span>' : '') + "</span>" +
     '<button class="star" style="padding:0 2px" title="Favori" onclick="toggleFavStar(event,\'' + f.slug + '\')">' + (isFav ? "★" : "☆") + "</button></div>";
 }
 function anScrollTo(y) {
@@ -3979,7 +3999,7 @@ function hlMark(text, q) {
   while (b < raw.length && !norm(raw.charAt(b))) b++;
   return esc(raw.slice(0, a)) + "<mark>" + esc(raw.slice(a, b)) + "</mark>" + esc(raw.slice(b));
 }
-var MED_PICTO = '<svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-3px;flex:0 0 auto"><rect x="3" y="8.6" width="18" height="6.8" rx="3.4" fill="none" stroke="var(--accent)" stroke-width="1.8"/><line x1="12" y1="9.4" x2="12" y2="14.6" stroke="var(--accent)" stroke-width="1.8"/></svg>';
+/* v0.5.18 : pictogramme répétitif supprimé des listes médicaments. */
 var TAG_PICTO = '<svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-3px;flex:0 0 auto"><path d="M3 12 L12 3 h8 a1 1 0 0 1 1 1 v8 l-9 9 z" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round"/><circle cx="16.5" cy="7.5" r="1.6" fill="var(--accent)"/></svg>';
 function stripMd(s) { return String(s).replace(/[\|#*_>`\[\]]/g, " ").replace(/\s+/g, " ").trim(); }
 function searchSnippet(item, q) {
@@ -4002,7 +4022,8 @@ function searchMatchLocation(item, q, tags, kind) {
 }
 function sqResultMainHtml(item, q, opt) {
   var sn = searchSnippet(item, q);
-  return '<span class="t"><span class="sq-result-title">' + (opt.icon || "") + " " + hlMark(item.title, q) + (opt.titleExtra || "") + '</span>' +
+  var icon = opt.icon ? opt.icon + " " : ""; /* v0.5.18 : aucun espace résiduel sans pictogramme */
+  return '<span class="t"><span class="sq-result-title">' + icon + hlMark(item.title, q) + (opt.titleExtra || "") + '</span>' +
     '<span class="sq-result-meta"><span class="sq-type">' + esc(opt.type) + '</span><span>Trouvé dans : ' + esc(searchMatchLocation(item, q, opt.tags, opt.kind)) + '</span></span>' +
     (sn ? '<span class="sq-snippet">' + hlMark(sn, q) + '</span>' : '') + '</span>';
 }
@@ -4071,7 +4092,7 @@ function sqElsewhereHtml(current, q, currentItems, avOnly) {
 function medSearchRowHtml(f, query) {
   var q = typeof query === "string" ? query : ui.q;
   var isFav = favs.indexOf(f.slug) >= 0;
-  var main = sqResultMainHtml(f, q, { icon: MED_PICTO, type: isSommaireFiche(f) ? "Fiche sommaire" : "Fiche médicament", tags: f.tags, kind: "med",
+  var main = sqResultMainHtml(f, q, { type: isSommaireFiche(f) ? "Fiche sommaire" : "Fiche médicament", tags: f.tags, kind: "med",
     titleExtra: isAValiderTags(f.tags) ? ' <span class="tagchip" style="background:#b45309;color:#fff">À valider</span>' : '' });
   return '<div class="anrow sq-result' + (isSommaireFiche(f) ? ' sommaire-row' : '') + (liaisonMode && hasLiaisonTags(f.tags) ? ' liaison-item' : '') + '" onclick="openFiche(\'' + f.slug + '\')">' + main +
     '<span class="anrow-r">' + ((f.poso || []).length ? '<a class="sq-calc" href="#/calculateur?f=' + encodeURIComponent(f.slug) + '" onclick="event.stopPropagation()">Calculateur</a>' : '') +
@@ -4110,12 +4131,12 @@ function setGlTag(t) {
 /* v0.3.32 audit : setGlTagTog supprimee (code mort, 0 reference) */
 /* v0.3.32 audit : clearGlFilters supprimee (code mort, 0 reference) */
 function glTags(g) { return g.tags.filter(function (t) { return normKey(t) !== "guidelines"; }); }
-var GL_PICTO = '<svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-3px;flex:0 0 auto"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 2v5h5" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+/* v0.5.18 : pictogramme répétitif supprimé des listes Guidelines. */
 function glSearchRowHtml(g, query) {
   var q = typeof query === "string" ? query : glUi.q;
   var isFav = glFavs.indexOf(g.slug) >= 0;
   var avG = isAValiderTags(g.tags);
-  var main = sqResultMainHtml(g, q, { icon: GL_PICTO, type: isSommaireFiche(g) ? "Fiche sommaire" : "Guideline", tags: glTags(g), kind: "gl",
+  var main = sqResultMainHtml(g, q, { type: isSommaireFiche(g) ? "Fiche sommaire" : "Guideline", tags: glTags(g), kind: "gl",
     titleExtra: avG ? ' <span class="tagchip" style="background:#b45309;color:#fff">À valider</span>' : '' });
   return '<div class="anrow sq-result' + (isSommaireFiche(g) ? ' sommaire-row' : '') + '" onclick="openGuide(\'' + g.slug + '\')">' + main +
     '<span class="anrow-r"><button class="star" style="padding:0 2px" title="Favori" onclick="toggleGlFavStar(event,\'' + g.slug + '\')">' + (isFav ? "★" : "☆") + '</button></span></div>';
@@ -4126,7 +4147,7 @@ function glRowHtml(g) {
   var avG = isAValiderTags(g.tags);
   var hl = hlKind(g.tags);
   return '<div class="anrow' + (hl ? ' ' + hl : '') + (isSommaireFiche(g) ? ' sommaire-row' : '') + '" onclick="openGuide(\'' + g.slug + '\')">' +
-    '<span class="t">' + GL_PICTO + ' ' + hlMark(g.title, glUi.q) + (avG ? ' <span class="tagchip" style="background:#b45309;color:#fff">À valider</span>' : '') + '</span>' +
+    '<span class="t">' + hlMark(g.title, glUi.q) + (avG ? ' <span class="tagchip" style="background:#b45309;color:#fff">À valider</span>' : '') + '</span>' +
     '<span class="anrow-r"><button class="star" style="padding:0 2px" title="Favori" onclick="toggleGlFavStar(event,\'' + g.slug + '\')">' + (isFav ? "★" : "☆") + '</button></span></div>';
 }
 function glPrioRanks() { return [["onco", oncoMode], ["hemato", hemaMode], ["liaison", liaisonMode]]; }
@@ -4798,11 +4819,15 @@ function sqChipHtml(view) {
   return chips.length ? '<div class="sq-chipbar">' + chips.join("") + '</div>' : "";
 }
 function renderFiche(slug, from) {
-  glViewFolder = (cfg.folder || "").replace(/^\/+|\/+$/g, ""); /* v0.3.31 audit : contexte des liens relatifs = dossier des fiches medicaments */
   var f = fiches.find(function (x) { return x.slug === slug; });
   /* v0.4.0 : liens internes depuis les fiches aussi ([[..]]/fichier.md) — reecrits vers
      les fiches ET les guidelines, comme depuis les guidelines (glLinkFiches est generique) */
   if (!f) { view.innerHTML = '<div class="empty">Fiche introuvable. <a href="#/drogues">Retour</a></div>'; return; }
+  /* v0.5.17 : une fiche en double appartenance doit résoudre ses images dans SON dossier
+     source, pas dans le dossier général des médicaments. Le repli sur la guideline jumelle
+     répare les caches créés avant la mémorisation de f.folder. */
+  var gTwin = guides.filter(function (g) { return sameDoc(g, f); })[0];
+  glViewFolder = String(f.folder || (gTwin && gTwin.folder) || cfg.folder || "").replace(/^\/+|\/+$/g, "");
   var isFav = favs.indexOf(f.slug) >= 0;
   recents = [f.slug].concat(recents.filter(function (x) { return x !== f.slug; })).slice(0, 6);
   saveLs(LS.rec, recents);
@@ -4850,6 +4875,7 @@ function renderFiche(slug, from) {
   html += "</div>";
   view.innerHTML = html;
   glLinkFiches(f); /* v0.4.0 : reecrit [[..]]/fichier.md vers fiches et guidelines (depuis les fiches aussi) */
+  glHydrateImages(); /* v0.5.17 : les images relatives doivent aussi être chargées depuis Drogues */
   glTocSync(); /* v0.4.2 : rubrique active du sommaire lateral */
   glWideSync(); /* v0.4.2 : grand ecran = tout ouvert ; smartphone = QuickNote seule */
 }
@@ -5738,9 +5764,9 @@ function reglLink(href, ico, t, d, last) {
   return '<a href="' + href + '" style="text-decoration:none;display:block">' +
     '<div style="display:flex;align-items:center;gap:14px;padding:13px 4px;' + (last ? "" : "border-bottom:1px solid var(--border);") + '">' +
     '<span style="width:38px;height:38px;border-radius:11px;background:var(--nm-pastille-bg);display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto">' + ico + "</span>" +
-    '<span style="flex:1"><span style="font-size:15px;font-weight:700;color:var(--deep)">' + t + "</span><br />" +
+    '<span style="flex:1"><span style="font-size:15px;font-weight:600;color:var(--deep)">' + t + "</span><br />" +
     '<span style="font-size:12.5px;color:var(--muted)">' + d + "</span></span>" +
-    '<span style="color:var(--accent);font-size:20px;font-weight:800">\u203a</span></div></a>';
+    '<span style="color:var(--muted);font-size:20px;font-weight:800">\u203a</span></div></a>';
 }
 function reglBack() {
   return '<a class="back" href="#/reglages">' + RG_ICO.back + " Réglages</a>";
