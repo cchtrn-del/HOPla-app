@@ -1103,7 +1103,7 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.5.18 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.5.19 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -1113,7 +1113,7 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.5.18"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.5.19"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v5" /* v0.4.17 : relecture complète après suppression du filtre Dossier, puis synchros différentielles */, favtop: "hop.favtop.v1", nav053: "hop.nav053.v1" };
 
@@ -2196,6 +2196,16 @@ function splitFiche(md) {
   return { fm: fm, body: body };
 }
 
+/* v0.5.19 : métadonnées communes, placées directement sous les tags. */
+function ficheMetaHtml(doc) {
+  var meta = [];
+  doc = doc || {};
+  if (doc.author) meta.push(esc(doc.author));
+  if (doc.created) meta.push("Créée : " + esc(doc.created));
+  if (doc.updated) meta.push("MAJ : " + esc(doc.updated));
+  return meta.length ? '<p class="meta-line">' + meta.join(" · ") + "</p>" : "";
+}
+
 function inlineMd(s) {
   var x = esc(decodeEnt(s));
   x = x.replace(/\\\|/g, "|"); /* v0.4.4 : pipe echappe (\|, convention Obsidian dans les tableaux) -> pipe simple, AVANT les wikilinks */
@@ -3041,7 +3051,7 @@ async function openGhMdDoc(path, label) {
     var md = await r.text();
     var parts = splitFiche(md);
     var fmT = parts.fm.titre || parts.fm.title || "";
-    var fmTags = parts.fm.tags || [];
+    var fmTags = Array.isArray(parts.fm.tags) ? parts.fm.tags : (parts.fm.tags ? [parts.fm.tags] : []);
     var isGlDoc = fmTags.some(function (t) { return normKey(t) === "guidelines"; });
     if (fmT && fmTags.length && !isGlDoc) {
       var fres = importMd(basename, md);
@@ -3056,6 +3066,9 @@ async function openGhMdDoc(path, label) {
     var html = '<a href="#" class="back gh-back">← Retour</a>';
     html += '<div class="card"><div class="fiche-head"><h1>' + esc(docTitle) + "</h1></div>";
     html += '<div class="disclaimer">📄 Document lié du dépôt GitHub — affichage lecture seule.</div>';
+    var fmTagsHtml = fmTags.map(function (t) { return '<span class="tagchip">' + esc(t) + "</span>"; }).join(" ");
+    if (fmTagsHtml) html += "<div>" + fmTagsHtml + "</div>";
+    html += ficheMetaHtml(parts.fm);
     html += mdToHtml(parts.body);
     html += "</div>";
     view.innerHTML = html;
@@ -4294,10 +4307,7 @@ function renderGuideView(slug, from) {
   glRecents = [g.slug].concat(glRecents.filter(function (x) { return x !== g.slug; })).slice(0, 6);
   saveLs(LS.glrec, glRecents);
   var isFav = glFavs.indexOf(g.slug) >= 0;
-  var meta = [];
-  if (g.author) meta.push(esc(g.author));
-  if (g.created) meta.push("Créée : " + esc(g.created));
-  if (g.updated) meta.push("MAJ : " + esc(g.updated));
+  /* v0.5.19 : la ligne Guidelines est générée après les tags par ficheMetaHtml(g). */
   var isAVg = isAValiderTags(g.tags); /* v0.5.14 */
   var tags = g.tags.map(function (t) { /* v0.3.4 : un tag de categorie renvoie vers la liste de cette categorie */
     if (isAValiderTag(t)) return '<span class="tagchip" style="background:#b45309;color:#fff">À valider</span>';
@@ -4310,7 +4320,7 @@ function renderGuideView(slug, from) {
   html += '<div class="fiche-head"><h1>' + esc(g.title) + "</h1></div>";
   if (isAVg) html += '<div style="background:#fff7ed;border:1px solid #b45309;color:#7c2d12;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:13px">Fiche en attente de validation — invisible dans la version de diffusion.</div>';
   if (tags) html += "<div>" + tags + "</div>";
-  if (meta.length) html += '<p class="meta-line">' + meta.join(" · ") + "</p>";
+  html += ficheMetaHtml(g);
   html += '<div class="fiche-actions" style="display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:8px 0 4px">' +
     '<button class="act-btn" onclick="toggleGlFavStar(event,\'' + g.slug + '\')" title="Ajouter ou retirer des favoris" aria-label="Favoris">' + (isFav ? ACT_SVG.star : ACT_SVG.starO) + 'Favo</button>' +
     '<button class="act-btn" onclick="exportGuide(event,\'' + g.slug + '\')" title="Exporter la fiche" aria-label="Exporter">' + ACT_SVG.export + 'Export</button>' +
@@ -4831,10 +4841,7 @@ function renderFiche(slug, from) {
   var isFav = favs.indexOf(f.slug) >= 0;
   recents = [f.slug].concat(recents.filter(function (x) { return x !== f.slug; })).slice(0, 6);
   saveLs(LS.rec, recents);
-  var meta = [];
-  if (f.author) meta.push(esc(f.author));
-  if (f.created) meta.push("Créée : " + esc(f.created));
-  if (f.updated) meta.push("MAJ : " + esc(f.updated));
+  /* v0.5.19 : la ligne médicament est générée après les tags par ficheMetaHtml(f). */
   /* v0.3.32 : tags triés alphabétiquement (normalisé) ; les secteurs canoniques sont soulignés
      dans la couleur du thème et cliquables (ouverture du secteur filtré), comme les catégories guidelines */
   var tags = f.tags.slice().sort(medTagCmp).map(function (t) {
@@ -4847,7 +4854,7 @@ function renderFiche(slug, from) {
   html += '<div class="card fiche-view-card">';
   html += '<div class="fiche-head"><h1>' + esc(f.title) + "</h1></div>";
   if (tags) html += "<div>" + tags + "</div>";
-  if (meta.length) html += '<p class="meta-line">' + meta.join(" · ") + "</p>";
+  html += ficheMetaHtml(f);
   html += '<div class="fiche-actions" style="display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:8px 0 4px">' +
     '<button class="act-btn" onclick="toggleFavStar(event,\'' + f.slug + '\')" title="Ajouter ou retirer des favoris" aria-label="Favoris">' + (isFav ? ACT_SVG.star : ACT_SVG.starO) + 'Fav</button>' +
     (f.poso.length ? '<a class="act-btn" href="#/calculateur?f=' + f.slug + '" title="Calculateur de dose" aria-label="Calculateur">' + ACT_SVG.calc + 'Cal</a>' : "") +
@@ -4871,7 +4878,7 @@ function renderFiche(slug, from) {
   var medBody = foldSections(fHtml);
   if (medToc) html += '<div class="gl-layout" data-med="1"><nav class="gltoc">' + medToc + '</nav><div class="gl-body">' + medBody + "</div></div>";
   else html += medBody;
-  html += '<p class="field-note">ℹ️ Interactions : Drugs.com (base américaine), noms anglais recommandés.</p>';
+  /* v0.5.19 : rappel Drugs.com non répété dans les fiches médicaments. */
   html += "</div>";
   view.innerHTML = html;
   glLinkFiches(f); /* v0.4.0 : reecrit [[..]]/fichier.md vers fiches et guidelines (depuis les fiches aussi) */
@@ -7138,6 +7145,7 @@ function docsRenderBody(name) {
   var titre = parts.fm.titre || name.replace(/\.md$/i, "");
   var tags = (Array.isArray(parts.fm.tags) ? parts.fm.tags : (parts.fm.tags ? [parts.fm.tags] : [])).filter(Boolean);
   var tHtml = tags.map(function (t) { return '<span class="tagchip">' + esc(t) + '</span>'; }).join(" ");
+  var mHtml = ficheMetaHtml(parts.fm);
   var bHtml = mdToHtml(parts.body);
   var dupRe = /^<h1 id="fh-\d+">([\s\S]*?)<\/h1>/;
   bHtml = bHtml.replace(dupRe, function (wm, inner) { /* v0.4.69 : plus de titre duplique, comme les fiches medicaments */
@@ -7149,6 +7157,7 @@ function docsRenderBody(name) {
   body.innerHTML = '<div class="card" style="padding:14px">' +
     '<div class="fiche-head"><h1>' + esc(titre) + '</h1></div>' +
     (tHtml ? '<div>' + tHtml + '</div>' : "") +
+    mHtml +
     (parts.fm.description ? '<p class="meta-line">' + esc(parts.fm.description) + '</p>' : "") +
     foldSections(bHtml) +
     '</div>' +
