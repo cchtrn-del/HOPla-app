@@ -560,6 +560,12 @@
 .sommaire-pin { margin: 5px 0 12px; }
 /* Aucune barre, aucun fond et aucune graisse spécifiques aux lignes sommaire. */
 .sommaire-pin .anrow .t, .anrow.sommaire-row .t { color: var(--sommaire-ink); }
+.gl-family { margin: 2px 0 10px; padding-left: 10px; border-left: 2px solid var(--border); }
+.gl-family-label { cursor: pointer; color: var(--accent-text); }
+html.dark .gl-family-label { color: var(--accent-lt); }
+.gl-family-block { margin-top: 14px; }
+.gl-breadcrumb { margin-top: 12px; }
+.gl-breadcrumb a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: 13px; }
 .sommaire-label, .fiches-label, .list-section-label { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; margin: 8px 12px 4px; }
 html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--accent-lt); }
 .gl-sector { position: static; top: auto; background: var(--bg); color: var(--accent); font-size: 14px; font-weight: 800; padding: 4px 12px; letter-spacing: .4px; text-transform: uppercase; border-bottom: 1px solid var(--border); } /* v0.3.14 : plus de top herite - un element relative avec top ~112px decalait toute la liste (ecart 114px mesure) */
@@ -715,7 +721,7 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
   html.t-campus:not(.dark):not(.glass) .topbar .count-pill,
   html.t-campus.dark .topbar .count-pill { background: var(--campus-header-search); color: var(--campus-header-ink); border: 1px solid var(--campus-header-line); box-shadow: none; }
   html.t-campus .topbar .count-pill svg { fill: var(--campus-header-ink); }
-  html.t-campus .topbar .count-pill.sync-alert { background: var(--accent) !important; }
+  html.t-campus .topbar .count-pill.sync-alert { background: #B8891F; }
   html.t-campus .anrow { border-bottom-color: var(--border); }
   html.t-campus .anrow .t > svg { display: none; }
   html.t-campus .anlist .letterhead { background: transparent; color: var(--accent); border-radius: 0; }
@@ -808,13 +814,12 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
   html.t-campus:not(.dark):not(.glass) .topbar .searchbar input[type=text]::placeholder,
   html.t-campus.dark .topbar .searchbar input[type=text]::placeholder,
   html.t-campus.glass .topbar .searchbar input[type=text]::placeholder { color: var(--campus-header-ink) !important; -webkit-text-fill-color: var(--campus-header-ink) !important; opacity: 1; }
-  html.t-campus .topbar .count-pill.sync-alert { background: var(--accent) !important; animation: none; }
-  /* v0.5.20 : le bouton de synchro Campus clignote entre l'accent et le miel
-     du O du logo, visible quelle que soit la couleur du bandeau. */
-  html.t-campus .topbar .count-pill.syncing { background: var(--accent); animation: hop-campus-sync-flash 1.8s ease-in-out infinite; }
-  @keyframes hop-campus-sync-flash { 50% { background: var(--campus-logo-o); } }
-  html.t-campus:not(.dark) .topbar .count-pill.sync-alert svg, html.t-campus:not(.dark) .topbar .count-pill.syncing svg { fill: #FFFFFF !important; }
-  html.t-campus.dark .topbar .count-pill.sync-alert svg, html.t-campus.dark .topbar .count-pill.syncing svg { fill: var(--campus-header) !important; }
+  /* v0.5.21 : le bouton de synchro Campus pulse en bronze, exactement comme
+     ZenoBE Pro : #B8891F au repos du clignotement, #E7C55A a mi-course. */
+  html.t-campus .topbar .count-pill.sync-alert { background: #B8891F; animation: hop-campus-bronze-pulse 2.4s ease-in-out infinite; }
+  html.t-campus .topbar .count-pill.syncing { background: #B8891F; animation: hop-campus-bronze-pulse 1.8s ease-in-out infinite; }
+  @keyframes hop-campus-bronze-pulse { 50% { background: #E7C55A; } }
+  html.t-campus .topbar .count-pill.sync-alert svg, html.t-campus .topbar .count-pill.syncing svg { fill: #FFFFFF !important; }
 
   /* Complétion grise superposée au texte, jamais à une seconde liste. */
   .sq-input-shell { position: relative; flex: 1 1 auto; min-width: 0; }
@@ -1003,10 +1008,14 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
      comme les Minimal : fond teinte du O, pictos et loupe/burger dans la couleur du O. */
   html.t-v058.t-jump.t-minimal:not(.t-campus) .topbar .count-pill { background: color-mix(in srgb, var(--lg-o) 18%, transparent); color: var(--header-ink); border-color: transparent; }
   html.t-v058.t-jump.t-minimal:not(.t-campus) .topbar .count-pill svg { fill: var(--lg-o); }
-  html.t-v058.t-jump.t-minimal:not(.t-campus) .topbar .count-pill.sync-alert,
-  html.t-v058.t-jump.t-minimal:not(.t-campus) .topbar .count-pill.syncing { background: var(--button-bg); border-color: var(--button-bg); color: var(--button-ink); }
-  html.t-v058.t-jump.t-minimal:not(.t-campus) .topbar .count-pill.sync-alert svg,
-  html.t-v058.t-jump.t-minimal:not(.t-campus) .topbar .count-pill.syncing svg { fill: var(--button-ink); }
+  /* v0.5.21 : Jump clignote comme les Minimal : blanc <-> couleur exacte du O.
+     L alerte pulse aussi dans la gamme du O, pictogramme blanc. */
+  html.t-v058.t-jump.t-minimal:not(.t-campus) .topbar .count-pill.sync-alert { background: var(--lg-o); border-color: var(--lg-o); color: #FFFFFF; animation: hop-jump-alert-pulse 2.4s ease-in-out infinite; }
+  html.t-v058.t-jump.t-minimal:not(.t-campus) .topbar .count-pill.sync-alert svg { fill: #FFFFFF; }
+  html.t-v058.t-jump.t-minimal:not(.t-campus) .topbar .count-pill.syncing { background: #FFFFFF; border-color: transparent; color: var(--lg-o); animation: hop-jump-sync-flash 1.8s ease-in-out infinite; }
+  html.t-v058.t-jump.t-minimal:not(.t-campus) .topbar .count-pill.syncing svg { fill: var(--lg-o); }
+  @keyframes hop-jump-sync-flash { 50% { background: var(--lg-o); } }
+  @keyframes hop-jump-alert-pulse { 50% { background: color-mix(in srgb, var(--lg-o) 70%, #111827); } }
   html.t-v058.t-jump.t-minimal:not(.t-campus) .topbar .sq-loupe,
   html.t-v058.t-jump.t-minimal:not(.t-campus) .topbar .sq-burger { color: var(--lg-o); }
   html.t-v058.t-minimal:not(.t-campus) .topbar .hopla .hl-h { color: var(--lg-h); }
@@ -1117,7 +1126,7 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
 
 <div id="zoomwrap"><!-- v0.3.11 : liste + pied de page dans le meme conteneur --><main id="view"></main>
 <footer>HOPLa ! Vade-mecum d'hématologie oncologie pédiatrique — la décision clinique et la prescription restent la responsabilité du clinicien.
-<span class="vline" id="vline">version 0.5.20 — 2026 — copyright cchtrn</span></footer>
+<span class="vline" id="vline">version 0.5.21 — 2026 — copyright cchtrn</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -1127,7 +1136,7 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.5.20"; /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.5.23"; /* v0.5.23 : hiérarchie « Fiche parente » étendue aux Drogues et regroupement affiché dans la vraie vue de catégorie (correction v0.5.22) */ /* v0.5.22 : hiérarchie « Fiche parente » — familles dans les catégories, bloc « Fiches de ce domaine » et fil d'Ariane en pied de fiche */ /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v5" /* v0.4.17 : relecture complète après suppression du filtre Dossier, puis synchros différentielles */, favtop: "hop.favtop.v1", nav053: "hop.nav053.v1" };
 
@@ -1201,6 +1210,7 @@ function importGuide(filename, md, folder) { /* v0.3.24 : folder = dossier GitHu
   var g = {
     slug: slugify(title), title: title, filename: filename, folder: folder || "",
     tags: tags, author: fm.author || "", created: fm.created || "", updated: fm.updated || "",
+    parent: String(fm.fiche_parente || "").trim(), /* v0.5.22 : hiérarchie socle/fille (slug de la fiche parente) */
     md: body, html: mdToHtml(body, true), text: norm(title + " " + tags.join(" ") + " " + body)
   };
   var rep = false;
@@ -2636,6 +2646,7 @@ function importMd(filename, md, folder) { /* v0.5.17 : folder = dossier source d
   var fiche = {
     id: slug, slug: slug, title: title, filename: filename, folder: folder || "",
     tags: tags, author: fm.author || "", created: fm.created || "", updated: fm.updated || "",
+    parent: String(fm.fiche_parente || "").trim(), /* v0.5.23 : hiérarchie socle/fille côté Drogues */
     md: body, html: mdToHtml(body), poso: extractPoso(body),
     text: norm(title + " " + tags.join(" ") + " " + body)
   };
@@ -2873,6 +2884,8 @@ async function syncGitHub(logFn, silent) {
   }
   reconcilePersist(reconcileCollections());
   fiches.filter(isSommaireFiche).forEach(function (f) { logFn("\u2605 Fiche-sommaire en tête : " + f.title); });
+  glParentSyncCheck(logFn); /* v0.5.22 : hiérarchie « Fiche parente » */
+  medParentSyncCheck(logFn); /* v0.5.23 : hiérarchie « Fiche parente » côté Drogues */
   cfg.lastSync = new Date().toISOString();
   persistCfg();
   updateSyncPill();
@@ -3817,14 +3830,76 @@ function navAlphaHtml(kind, list) {
   });
   return html + '</div></div>';
 }
+/* v0.5.23 : helpers de hiérarchie « Fiche parente » génériques (kind = "gl" | "med").
+   v0.5.22 avait patché glSectoredList, fonction historique non appelée par la navigation :
+   le regroupement vit désormais dans navCategoryViewHtml, la vue réellement affichée. */
+function navItems(kind) { return kind === "gl" ? guides : fiches; }
+function navParentSlug(x) { return (x && typeof x.parent === "string") ? x.parent.trim() : ""; }
+function navResolveParent(kind, x) {
+  var p = navParentSlug(x);
+  if (!p) return null;
+  return navItems(kind).find(function (it) {
+    if (it === x) return false;
+    if (it.slug === p) return true;
+    if (slugify(it.title || "") === p) return true;
+    return ((it.filename || "").replace(/\.(md|markdown)$/i, "").trim() === p);
+  }) || null;
+}
+function navChildrenOf(kind, slug) {
+  return navItems(kind).filter(function (x) {
+    var par = navResolveParent(kind, x);
+    return !!par && par.slug === slug;
+  }).sort(function (a, b) { return a.title.localeCompare(b.title, "fr"); }); /* ordre alphabétique, décision du 30/12/2026 */
+}
+function medParentSyncCheck(logFn) { /* v0.5.23 : mêmes contrôles que glParentSyncCheck, côté fiches médicaments */
+  fiches.forEach(function (f) {
+    var p = navParentSlug(f);
+    if (!p) return;
+    var par = navResolveParent("med", f);
+    if (!par) { logFn("\u26a0\ufe0f Fille orpheline : " + f.title + " (fiche parente introuvable : " + p + ")"); return; }
+    var cur = par, hops = 0, cycle = false;
+    while (cur && hops < 8) {
+      if (cur === f) { cycle = true; break; }
+      cur = navResolveParent("med", cur); hops++;
+    }
+    if (cycle) { logFn("\u26a0\ufe0f Cycle de fiches parentes : " + f.title); return; }
+    var fs = (par.tags || []).some(function (t) { return (f.tags || []).some(function (t2) { return normKey(t2) === normKey(t); }); });
+    if (!fs) logFn("\u26a0\ufe0f Fille hors secteur : " + f.title + " et " + par.title + " n'ont aucun secteur en commun");
+  });
+}
 function navCategoryViewHtml(kind, c, avOnly) {
   var list = navItemsInCategory(kind, c.id, avOnly).slice().sort(function (a, b) { return String(a.title).localeCompare(String(b.title), "fr"); });
   var soms = list.filter(isSommaireFiche), others = list.filter(function (x) { return !isSommaireFiche(x); });
+  /* v0.5.23 : fiches filles (clé « Fiche parente ») regroupées sous leur socle dans la vue
+     de catégorie réellement affichée ; fiches sans parent inchangées, à plat. Rétrocompatible. */
+  var childOf = {}, fams = {}, famOrder = [];
+  others.forEach(function (x) {
+    var par = navResolveParent(kind, x);
+    if (par && list.indexOf(par) >= 0) {
+      childOf[x.slug] = par.slug;
+      if (!fams[par.slug]) { fams[par.slug] = []; famOrder.push(par.slug); }
+      fams[par.slug].push(x);
+    }
+  });
+  var flat = others.filter(function (x) { return !childOf[x.slug] && !fams[x.slug]; });
   var fav = navCatFavs(kind).indexOf(c.id) >= 0;
   var html = '<button type="button" class="nav-back-btn" onclick="navBackToGrid(\'' + kind + '\')">← ' + (kind === "gl" ? "Toutes les catégories" : "Tous les secteurs") + '</button>';
   html += '<div class="nav-cat-head"><span class="nav-cat-icon" style="background:' + esc(navColor(kind, c)) + '">' + navIcon(c.icon) + '</span><div class="nav-cat-head-text"><div class="nav-cat-head-title">' + esc(c.nom) + '</div><div class="nav-cat-head-sub">' + esc(c.long) + ' · ' + list.length + ' fiche' + (list.length > 1 ? 's' : '') + '</div></div><button type="button" class="nav-cat-star' + (fav ? ' on' : '') + '" style="position:static" onclick="navToggleCatFav(event,\'' + kind + '\',\'' + esc(c.id) + '\')">' + (fav ? '★' : '☆') + '</button></div>';
   if (soms.length) html += '<div class="sommaire-pin" data-sommaire="' + kind + '"><p class="sommaire-label list-section-label">Fiches sommaire - ' + esc(c.nom) + '</p><div class="anlist">' + soms.map(function (x) { return navRowHtml(kind, x); }).join("") + '</div></div>';
-  if (others.length) html += '<p class="fiches-label list-section-label">Fiches - ' + esc(c.nom) + '</p><div class="anlist">' + others.map(function (x) { return navRowHtml(kind, x); }).join("") + '</div>';
+  if (others.length) html += '<p class="fiches-label list-section-label">Fiches - ' + esc(c.nom) + '</p>';
+  /* v0.5.23 : familles d'abord (socles triés alphabétiquement), puis fiches isolées */
+  famOrder.sort(function (a, b) {
+    var ga = navItems(kind).find(function (x) { return x.slug === a; }), gb = navItems(kind).find(function (x) { return x.slug === b; });
+    return String(ga ? ga.title : a).localeCompare(String(gb ? gb.title : b), "fr");
+  });
+  if (famOrder.length) html += '<div class="anlist">';
+  famOrder.forEach(function (ps) {
+    var m = navItems(kind).find(function (x) { return x.slug === ps; });
+    html += '<div class="gl-family"><p class="list-section-label gl-family-label" onclick="' + (kind === "gl" ? "openGuide" : "openFiche") + '(\'' + ps + '\')" title="Ouvrir la fiche socle">' + esc(m ? m.title : ps) + '</p>' +
+      fams[ps].map(function (x) { return navRowHtml(kind, x); }).join("") + '</div>';
+  });
+  if (famOrder.length) html += '</div>';
+  if (flat.length) html += '<div class="anlist">' + flat.map(function (x) { return navRowHtml(kind, x); }).join("") + '</div>';
   if (!list.length) html += '<div class="nav-empty">Aucune fiche dans ' + (kind === "gl" ? "cette catégorie" : "ce secteur") + (avOnly ? ' avec le filtre À valider' : '') + '.</div>';
   return html;
 }
@@ -4266,6 +4341,43 @@ function glSectorIdxList(tags) {
   if (out.indexOf(0) >= 0 && out.length > 1) out = out.filter(function (x) { return x !== 0; });
   return out;
 }
+/* v0.5.22 : hiérarchie des fiches via la clé YAML « Fiche parente » (convention du 30/12/2026).
+   Le socle (fiche-sommaire) reste épinglé ; ses fiches filles sont regroupées sous son titre
+   dans les listes de catégorie, et un fil d'Ariane + bloc « Fiches de ce domaine » apparaissent
+   en pied de fiche. Sans la clé, comportement inchangé. */
+function glParentSlug(g) { return (g && typeof g.parent === "string") ? g.parent.trim() : ""; }
+function glResolveParent(g) {
+  var p = glParentSlug(g);
+  if (!p) return null;
+  return guides.find(function (x) {
+    if (x === g) return false;
+    if (x.slug === p) return true;
+    if (slugify(x.title || "") === p) return true;
+    return ((x.filename || "").replace(/\.(md|markdown)$/i, "").trim() === p);
+  }) || null;
+}
+function glChildrenOf(slug) {
+  return guides.filter(function (g) {
+    var p = glResolveParent(g);
+    return !!p && p.slug === slug;
+  }).sort(function (a, b) { return a.title.localeCompare(b.title, "fr"); }); /* ordre alphabétique, décision du 30/12/2026 */
+}
+function glParentSyncCheck(logFn) { /* v0.5.22 : contrôles de cohérence dans le journal de synchro */
+  guides.forEach(function (g) {
+    var p = glParentSlug(g);
+    if (!p) return;
+    var par = glResolveParent(g);
+    if (!par) { logFn("\u26a0\ufe0f Fille orpheline : " + g.title + " (fiche parente introuvable : " + p + ")"); return; }
+    var cur = par, hops = 0, cycle = false;
+    while (cur && hops < 8) {
+      if (cur === g) { cycle = true; break; }
+      cur = glResolveParent(cur); hops++;
+    }
+    if (cycle) { logFn("\u26a0\ufe0f Cycle de fiches parentes : " + g.title); return; }
+    var gi = glSectorIdxList(glTags(g)), pi = glSectorIdxList(glTags(par));
+    if (!gi.some(function (i) { return pi.indexOf(i) >= 0; })) logFn("\u26a0\ufe0f Fille hors catégorie : " + g.title + " et " + par.title);
+  });
+}
 function glToggleSector(i) { var el = document.getElementById("glsec-" + i); if (el) el.classList.toggle("open"); }
 function glJump(i) {
   var el = document.getElementById("glsec-" + i);
@@ -4299,11 +4411,33 @@ function glSectoredList(list) {
        permettent d'apparaître ici même si elle porte aussi le tag medicament. */
     var soms = items.filter(isSommaireFiche);
     var others = items.filter(function (g) { return !isSommaireFiche(g); });
+    /* v0.5.22 : fiches filles (clé « Fiche parente ») regroupées sous leur socle,
+       ordre alphabétique ; fiches sans parent inchangées, à plat. */
+    var childOf = {}, fams = {}, famOrder = [];
+    others.forEach(function (g) {
+      var p = glResolveParent(g);
+      if (p && items.indexOf(p) >= 0) {
+        childOf[g.slug] = p.slug;
+        if (!fams[p.slug]) { fams[p.slug] = []; famOrder.push(p.slug); }
+        fams[p.slug].push(g);
+      }
+    });
+    var flat = others.filter(function (g) { return !childOf[g.slug] && !fams[g.slug]; });
     var body = "";
     if (soms.length) body += '<div class="sommaire-pin" data-sommaire="gl"><p class="sommaire-label list-section-label">Fiches sommaire - ' + esc(GL_SECTORS[i].nom) + '</p><div class="anlist">' +
       soms.map(function (g) { return glRowHtml(g); }).join("") + '</div></div>';
     if (others.length) body += '<p class="fiches-label list-section-label">Fiches - ' + esc(GL_SECTORS[i].nom) + '</p>';
-    body += others.map(function (g) { return glRowHtml(g); }).join("");
+    /* v0.5.22 : familles d'abord (socles triés alphabétiquement), puis fiches isolées */
+    famOrder.sort(function (a, b) {
+      var ga = guides.find(function (x) { return x.slug === a; }), gb = guides.find(function (x) { return x.slug === b; });
+      return (ga ? ga.title : a).localeCompare(gb ? gb.title : b, "fr");
+    });
+    famOrder.forEach(function (ps) {
+      var m = guides.find(function (x) { return x.slug === ps; });
+      body += '<div class="gl-family"><p class="list-section-label gl-family-label" onclick="openGuide(\'' + ps + '\')" title="Ouvrir la fiche socle">' + esc(m ? m.title : ps) + '</p>' +
+        fams[ps].map(function (c) { return glRowHtml(c); }).join("") + '</div>';
+    });
+    body += flat.map(function (g) { return glRowHtml(g); }).join("");
     html += '<div class="gl-group fold' + (open ? " open" : "") + '" id="glsec-' + i + '">' +
       '<div class="gl-sector" onclick="glToggleSector(' + i + ')"><span>' + esc(GL_SECTORS[i].nom) +
       '</span><span class="gl-count">(' + items.length + ')</span></div>' +
@@ -4353,6 +4487,11 @@ function renderGuideView(slug, from) {
   var glBody = foldSections(gHtml).replace(/(<div class="fold)(?=[ "])/g, '$1 glfold'); /* corps indente sous la fleche */
   if (glToc) html += '<div class="gl-layout"><nav class="gltoc">' + glToc + '</nav><div class="gl-body">' + glBody + "</div></div>";
   else html += glBody;
+  /* v0.5.22 : pied de fiche — bloc « Fiches de ce domaine » pour un socle, fil d'Ariane pour une fille (décision du 30/12/2026) */
+  var famKids = glChildrenOf(g.slug);
+  if (famKids.length) html += '<div class="gl-family-block"><p class="list-section-label">Fiches de ce domaine</p><div class="anlist">' + famKids.map(function (c) { return glRowHtml(c); }).join("") + '</div></div>';
+  var famPar = glResolveParent(g);
+  if (famPar) html += '<div class="gl-breadcrumb"><a href="#" onclick="openGuide(\'' + famPar.slug + '\')">\u2190 ' + esc(famPar.title) + '</a></div>';
   html += '<div class="prudence-note">Ces recommandations pratiques doivent tenir compte du contexte clinique et intégrer les protocoles locaux.</div>';
   html += "</div>";
   view.innerHTML = html;
@@ -4893,6 +5032,11 @@ function renderFiche(slug, from) {
   if (medToc) html += '<div class="gl-layout" data-med="1"><nav class="gltoc">' + medToc + '</nav><div class="gl-body">' + medBody + "</div></div>";
   else html += medBody;
   /* v0.5.19 : rappel Drugs.com non répété dans les fiches médicaments. */
+  /* v0.5.23 : pied de fiche médicament — bloc « Fiches de ce domaine » pour un socle, fil d'Ariane pour une fille */
+  var medKids = navChildrenOf("med", f.slug);
+  if (medKids.length) html += '<div class="gl-family-block"><p class="list-section-label">Fiches de ce domaine</p><div class="anlist">' + medKids.map(function (k) { return anRowHtml(k); }).join("") + '</div></div>';
+  var medPar = navResolveParent("med", f);
+  if (medPar) html += '<div class="gl-breadcrumb"><a href="#" onclick="openFiche(\'' + medPar.slug + '\')">\u2190 ' + esc(medPar.title) + '</a></div>';
   html += "</div>";
   view.innerHTML = html;
   glLinkFiches(f); /* v0.4.0 : reecrit [[..]]/fichier.md vers fiches et guidelines (depuis les fiches aussi) */
