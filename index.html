@@ -1136,7 +1136,7 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.5.23"; /* v0.5.23 : hiérarchie « Fiche parente » étendue aux Drogues et regroupement affiché dans la vraie vue de catégorie (correction v0.5.22) */ /* v0.5.22 : hiérarchie « Fiche parente » — familles dans les catégories, bloc « Fiches de ce domaine » et fil d'Ariane en pied de fiche */ /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.5.24"; /* v0.5.24 : retour arrière Drogues (sommaires = parentes, pas de familles) + socles alphabétiques en Guidelines + routage Pathologie */ /* v0.5.23 : hiérarchie « Fiche parente » étendue aux Drogues et regroupement affiché dans la vraie vue de catégorie (correction v0.5.22) */ /* v0.5.22 : hiérarchie « Fiche parente » — familles dans les catégories, bloc « Fiches de ce domaine » et fil d'Ariane en pied de fiche */ /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v5" /* v0.4.17 : relecture complète après suppression du filtre Dossier, puis synchros différentielles */, favtop: "hop.favtop.v1", nav053: "hop.nav053.v1" };
 
@@ -2844,7 +2844,7 @@ async function syncGitHub(logFn, silent) {
       var tg = [];
       if (Array.isArray(fm.tags)) tg = fm.tags; else if (fm.tags) tg = [String(fm.tags)];
       var nTg = tg.map(function (t) { return normKey(String(t)); });
-      var isGl = nTg.some(function (t) { return t.indexOf("guideline") >= 0; });
+      var isGl = nTg.some(function (t) { return t.indexOf("guideline") >= 0 || t.indexOf("pathologie") >= 0; }); /* v0.5.24 : le tag Pathologie route aussi vers Guidelines */
       var isMed = nTg.some(function (t) { return t.indexOf("medicament") >= 0; }) ||
         (isGl && tg.some(isSommaireTag) && hasMedSectorTag(tg)); /* v0.4.15 : sommaire de secteur, même sans tag medicament */
       var kinds = docKinds(fm);
@@ -3869,37 +3869,59 @@ function medParentSyncCheck(logFn) { /* v0.5.23 : mêmes contrôles que glParent
 }
 function navCategoryViewHtml(kind, c, avOnly) {
   var list = navItemsInCategory(kind, c.id, avOnly).slice().sort(function (a, b) { return String(a.title).localeCompare(String(b.title), "fr"); });
-  var soms = list.filter(isSommaireFiche), others = list.filter(function (x) { return !isSommaireFiche(x); });
-  /* v0.5.23 : fiches filles (clé « Fiche parente ») regroupées sous leur socle dans la vue
-     de catégorie réellement affichée ; fiches sans parent inchangées, à plat. Rétrocompatible. */
-  var childOf = {}, fams = {}, famOrder = [];
-  others.forEach(function (x) {
-    var par = navResolveParent(kind, x);
-    if (par && list.indexOf(par) >= 0) {
-      childOf[x.slug] = par.slug;
-      if (!fams[par.slug]) { fams[par.slug] = []; famOrder.push(par.slug); }
-      fams[par.slug].push(x);
-    }
-  });
-  var flat = others.filter(function (x) { return !childOf[x.slug] && !fams[x.slug]; });
+  /* v0.5.24 : logique par partie (retour arrière Drogues, refonte Guidelines).
+     Drogues : PAS de familles ; le bloc « Fiches sommaire » accueille aussi les fiches
+     PARENTES (ciblées par « Fiche parente »), sans exiger le tag sommaire.
+     Guidelines : pas de bloc sommaire ; les socles (parentes) s'affichent par ordre
+     alphabétique au même niveau que les autres fiches, leurs filles en dessous. */
+  var isMedKind = kind === "med";
+  var childOf = {}, fams = {};
+  var soms = [], others = [];
+  if (isMedKind) {
+    soms = list.filter(function (x) { return isSommaireFiche(x) || navChildrenOf("med", x.slug).length > 0; });
+    others = list.filter(function (x) { return soms.indexOf(x) < 0; });
+  } else {
+    soms = [];
+    others = list.slice();
+    others.forEach(function (x) {
+      var par = navResolveParent(kind, x);
+      if (par && list.indexOf(par) >= 0 && !isSommaireFiche(par)) {
+        childOf[x.slug] = par.slug;
+        if (!fams[par.slug]) fams[par.slug] = [];
+        fams[par.slug].push(x);
+      } else if (par && list.indexOf(par) >= 0) {
+        childOf[x.slug] = par.slug;
+        if (!fams[par.slug]) fams[par.slug] = [];
+        fams[par.slug].push(x);
+      }
+    });
+  }
+  /* Guidelines : entrées alphabétiques = toutes les fiches sauf les filles ; une parente
+     ouvre une famille (label + filles), les autres restent des lignes normales. */
+  var entries = isMedKind ? others : others.filter(function (x) { return !childOf[x.slug]; });
   var fav = navCatFavs(kind).indexOf(c.id) >= 0;
   var html = '<button type="button" class="nav-back-btn" onclick="navBackToGrid(\'' + kind + '\')">← ' + (kind === "gl" ? "Toutes les catégories" : "Tous les secteurs") + '</button>';
   html += '<div class="nav-cat-head"><span class="nav-cat-icon" style="background:' + esc(navColor(kind, c)) + '">' + navIcon(c.icon) + '</span><div class="nav-cat-head-text"><div class="nav-cat-head-title">' + esc(c.nom) + '</div><div class="nav-cat-head-sub">' + esc(c.long) + ' · ' + list.length + ' fiche' + (list.length > 1 ? 's' : '') + '</div></div><button type="button" class="nav-cat-star' + (fav ? ' on' : '') + '" style="position:static" onclick="navToggleCatFav(event,\'' + kind + '\',\'' + esc(c.id) + '\')">' + (fav ? '★' : '☆') + '</button></div>';
-  if (soms.length) html += '<div class="sommaire-pin" data-sommaire="' + kind + '"><p class="sommaire-label list-section-label">Fiches sommaire - ' + esc(c.nom) + '</p><div class="anlist">' + soms.map(function (x) { return navRowHtml(kind, x); }).join("") + '</div></div>';
+  /* v0.5.24 : Drogues garde le bloc sommaire (parentes incluses), lignes au format gris
+     capital commun ; Guidelines n'a plus de bloc sommaire. */
+  if (soms.length) html += '<div class="sommaire-pin" data-sommaire="' + kind + '"><p class="sommaire-label list-section-label">Fiches sommaire - ' + esc(c.nom) + '</p><div class="anlist">' +
+    soms.map(function (x) {
+      return '<p class="list-section-label gl-family-label" onclick="' + (isMedKind ? "openFiche" : "openGuide") + '(\'' + x.slug + '\')" title="Ouvrir la fiche sommaire">' + esc(x.title) + '</p>';
+    }).join("") + '</div></div>';
   if (others.length) html += '<p class="fiches-label list-section-label">Fiches - ' + esc(c.nom) + '</p>';
-  /* v0.5.23 : familles d'abord (socles triés alphabétiquement), puis fiches isolées */
-  famOrder.sort(function (a, b) {
-    var ga = navItems(kind).find(function (x) { return x.slug === a; }), gb = navItems(kind).find(function (x) { return x.slug === b; });
-    return String(ga ? ga.title : a).localeCompare(String(gb ? gb.title : b), "fr");
+  if (!entries.length) return html;
+  html += '<div class="anlist">';
+  /* v0.5.24 : entrées par ordre alphabétique ; en Guidelines une parente ouvre sa famille
+     (label gris capital + filles en dessous), les autres fiches restent des lignes normales. */
+  entries.forEach(function (x) {
+    if (fams[x.slug] && fams[x.slug].length) {
+      html += '<div class="gl-family"><p class="list-section-label gl-family-label" onclick="' + (isMedKind ? "openFiche" : "openGuide") + '(\'' + x.slug + '\')" title="Ouvrir la fiche socle">' + esc(x.title) + '</p>' +
+        fams[x.slug].map(function (y) { return navRowHtml(kind, y); }).join("") + '</div>';
+    } else {
+      html += navRowHtml(kind, x);
+    }
   });
-  if (famOrder.length) html += '<div class="anlist">';
-  famOrder.forEach(function (ps) {
-    var m = navItems(kind).find(function (x) { return x.slug === ps; });
-    html += '<div class="gl-family"><p class="list-section-label gl-family-label" onclick="' + (kind === "gl" ? "openGuide" : "openFiche") + '(\'' + ps + '\')" title="Ouvrir la fiche socle">' + esc(m ? m.title : ps) + '</p>' +
-      fams[ps].map(function (x) { return navRowHtml(kind, x); }).join("") + '</div>';
-  });
-  if (famOrder.length) html += '</div>';
-  if (flat.length) html += '<div class="anlist">' + flat.map(function (x) { return navRowHtml(kind, x); }).join("") + '</div>';
+  html += '</div>';
   if (!list.length) html += '<div class="nav-empty">Aucune fiche dans ' + (kind === "gl" ? "cette catégorie" : "ce secteur") + (avOnly ? ' avec le filtre À valider' : '') + '.</div>';
   return html;
 }
@@ -5032,11 +5054,6 @@ function renderFiche(slug, from) {
   if (medToc) html += '<div class="gl-layout" data-med="1"><nav class="gltoc">' + medToc + '</nav><div class="gl-body">' + medBody + "</div></div>";
   else html += medBody;
   /* v0.5.19 : rappel Drugs.com non répété dans les fiches médicaments. */
-  /* v0.5.23 : pied de fiche médicament — bloc « Fiches de ce domaine » pour un socle, fil d'Ariane pour une fille */
-  var medKids = navChildrenOf("med", f.slug);
-  if (medKids.length) html += '<div class="gl-family-block"><p class="list-section-label">Fiches de ce domaine</p><div class="anlist">' + medKids.map(function (k) { return anRowHtml(k); }).join("") + '</div></div>';
-  var medPar = navResolveParent("med", f);
-  if (medPar) html += '<div class="gl-breadcrumb"><a href="#" onclick="openFiche(\'' + medPar.slug + '\')">\u2190 ' + esc(medPar.title) + '</a></div>';
   html += "</div>";
   view.innerHTML = html;
   glLinkFiches(f); /* v0.4.0 : reecrit [[..]]/fichier.md vers fiches et guidelines (depuis les fiches aussi) */
