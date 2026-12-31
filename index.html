@@ -567,8 +567,7 @@ html.dark .gl-family-label { color: var(--accent-lt); }
 /* v0.5.25 : socles Guidelines en rouge avec mention, filles décalées à droite ; titres sommaires Drogues en rouge capitales */
 .gl-kids { margin: 0 0 10px; padding-left: 14px; border-left: 2px solid var(--border); }
 .socle-note { font-size: 12px; font-weight: 600; }
-.som-cap { color: var(--accent); color: var(--sommaire-ink); cursor: pointer; font-size: 13px; font-weight: 800; text-transform: uppercase; margin: 2px 12px; }
-html.dark .som-cap { color: var(--accent-lt); }
+.hop-soms { margin: 0 0 12px; }
 .gl-breadcrumb { margin-top: 12px; }
 .gl-breadcrumb a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: 13px; }
 .sommaire-label, .fiches-label, .list-section-label { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; margin: 8px 12px 4px; }
@@ -1141,7 +1140,7 @@ html.dark .sommaire-pin, html.dark .anrow.sommaire-row { --sommaire-ink: var(--a
 /* ================================================================
    État et persistance
 ================================================================ */
-var APP_VERSION = "0.5.25"; /* v0.5.25 : listes Guidelines et Drogues — socles rouges alignés avec mention (Fiches sommaires) et filles décalées ; Drogues : Fiches sommaires (rouge capitales) + Classement par ordre alphabétique (sommaires incluses) */ /* v0.5.24 : retour arrière Drogues (sommaires = parentes, pas de familles) + socles alphabétiques en Guidelines + routage Pathologie */ /* v0.5.23 : hiérarchie « Fiche parente » étendue aux Drogues et regroupement affiché dans la vraie vue de catégorie (correction v0.5.22) */ /* v0.5.22 : hiérarchie « Fiche parente » — familles dans les catégories, bloc « Fiches de ce domaine » et fil d'Ariane en pied de fiche */ /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
+var APP_VERSION = "0.5.26"; /* v0.5.26 : mention (Fiche sommaire) au singulier ; Drogues sans en-têtes — socles rouges au sommet (format Guidelines) puis autres fiches alphabétiques */ /* v0.5.25 : listes Guidelines et Drogues — socles rouges alignés avec mention (Fiches sommaires) et filles décalées ; Drogues : Fiches sommaires (rouge capitales) + Classement par ordre alphabétique (sommaires incluses) */ /* v0.5.24 : retour arrière Drogues (sommaires = parentes, pas de familles) + socles alphabétiques en Guidelines + routage Pathologie */ /* v0.5.23 : hiérarchie « Fiche parente » étendue aux Drogues et regroupement affiché dans la vraie vue de catégorie (correction v0.5.22) */ /* v0.5.22 : hiérarchie « Fiche parente » — familles dans les catégories, bloc « Fiches de ce domaine » et fil d'Ariane en pied de fiche */ /* v0.3.17 : version unique de l’app — c’est la SEULE valeur à changer à chaque livraison (footer et À propos la lisent automatiquement) */
 var LS = { diag: "hop.diag.v1", fiches: "hop.fiches.v2", cfg: "hop.github.v2", fav: "hop.fav.v2", rec: "hop.recents.v2", theme: "hop.theme.v1", docs: "hop.docs.v1", bin: "hop.bin.v1", dark: "hop.dark.v1", font: "hop.font.v1", liaison: "hop.liaison.v1", glass: "hop.glass.v1", glassAuto: "hop.glassauto.v1", glassPrev: "hop.glassprev.v1", exportAt: "hop.export.v1",
   gl: "hop.guides.v1", glfav: "hop.glfav.v1", glrec: "hop.glrec.v1", glfolder: "hop.glfolder.v1", shas: "hop.shas.v5" /* v0.4.17 : relecture complète après suppression du filtre Dossier, puis synchros différentielles */, favtop: "hop.favtop.v1", nav053: "hop.nav053.v1" };
 
@@ -3872,12 +3871,14 @@ function medParentSyncCheck(logFn) { /* v0.5.23 : mêmes contrôles que glParent
     if (!fs) logFn("\u26a0\ufe0f Fille hors secteur : " + f.title + " et " + par.title + " n'ont aucun secteur en commun");
   });
 }
-function glSocleRowHtml(g) { /* v0.5.25 : ligne socle Guidelines — rouge (sommaire-row), alignée sur les fiches normales, mention (Fiches sommaires) */
-  var isFav = glFavs.indexOf(g.slug) >= 0;
+function socleRowHtml(kind, g) { /* v0.5.26 : ligne socle générique — rouge (sommaire-row), alignée sur les fiches normales, mention (Fiche sommaire), pour Guidelines et Drogues */
+  var isGl = kind === "gl";
+  var isFav = (isGl ? glFavs : favs).indexOf(g.slug) >= 0;
   var avG = isAValiderTags(g.tags);
-  return '<div class="anrow sommaire-row" onclick="openGuide(\'' + g.slug + '\')">' +
-    '<span class="t">' + esc(g.title) + ' <span class="socle-note">(Fiches sommaires)</span>' + (avG ? ' <span class="tagchip" style="background:#b45309;color:#fff">À valider</span>' : '') + '</span>' +
-    '<span class="anrow-r"><button class="star" style="padding:0 2px" title="Favori" onclick="toggleGlFavStar(event,\'' + g.slug + '\')">' + (isFav ? "★" : "☆") + '</button></span></div>';
+  var star = '<button class="star" style="padding:0 2px" title="Favori" onclick="' + (isGl ? "toggleGlFavStar" : "toggleFavStar") + '(event,\'' + g.slug + '\')">' + (isFav ? "★" : "☆") + '</button>';
+  return '<div class="anrow sommaire-row" onclick="' + (isGl ? "openGuide" : "openFiche") + '(\'' + g.slug + '\')">' +
+    '<span class="t">' + esc(g.title) + ' <span class="socle-note">(Fiche sommaire)</span>' + (avG ? ' <span class="tagchip" style="background:#b45309;color:#fff">À valider</span>' : '') + '</span>' +
+    (isGl ? '<span class="anrow-r">' + star + '</span>' : star) + '</div>';
 }
 function navCategoryViewHtml(kind, c, avOnly) {
   var list = navItemsInCategory(kind, c.id, avOnly).slice().sort(function (a, b) { return String(a.title).localeCompare(String(b.title), "fr"); });
@@ -3891,7 +3892,7 @@ function navCategoryViewHtml(kind, c, avOnly) {
   var soms = [], others = [];
   if (isMedKind) {
     soms = list.filter(function (x) { return isSommaireFiche(x) || navChildrenOf("med", x.slug).length > 0; });
-    others = list.slice(); /* v0.5.25 : classement alphabétique complet, sommaires incluses */
+    others = list.filter(function (x) { return soms.indexOf(x) < 0; }); /* v0.5.26 : autres fiches, sommaires rendues au sommet */
   } else {
     soms = [];
     others = list.slice();
@@ -3916,14 +3917,10 @@ function navCategoryViewHtml(kind, c, avOnly) {
   html += '<div class="nav-cat-head"><span class="nav-cat-icon" style="background:' + esc(navColor(kind, c)) + '">' + navIcon(c.icon) + '</span><div class="nav-cat-head-text"><div class="nav-cat-head-title">' + esc(c.nom) + '</div><div class="nav-cat-head-sub">' + esc(c.long) + ' · ' + list.length + ' fiche' + (list.length > 1 ? 's' : '') + '</div></div><button type="button" class="nav-cat-star' + (fav ? ' on' : '') + '" style="position:static" onclick="navToggleCatFav(event,\'' + kind + '\',\'' + esc(c.id) + '\')">' + (fav ? '★' : '☆') + '</button></div>';
   /* v0.5.24 : Drogues garde le bloc sommaire (parentes incluses), lignes au format gris
      capital commun ; Guidelines n'a plus de bloc sommaire. */
-  /* v0.5.25 : en-têtes uniques — « Fiches sommaires » (Drogues, titres rouges capitales,
-     sans nom de secteur) puis « Classement par ordre alphabétique » (sommaires incluses) ;
-     Guidelines n'a plus ni bloc sommaire ni en-tête « Fiches - catégorie ». */
-  if (soms.length) html += '<div class="sommaire-pin" data-sommaire="' + kind + '"><p class="sommaire-label list-section-label">Fiches sommaires</p><div class="anlist">' +
-    soms.map(function (x) {
-      return '<p class="list-section-label som-cap" onclick="' + (isMedKind ? "openFiche" : "openGuide") + '(\'' + x.slug + '\')" title="Ouvrir la fiche sommaire">' + esc(x.title) + '</p>';
-    }).join("") + '</div></div>';
-  if (isMedKind && others.length) html += '<p class="fiches-label list-section-label">Classement par ordre alphabétique</p>';
+  /* v0.5.26 : Drogues — aucun en-tête ; les socles s'affichent au sommet en rouge,
+     même format que Guidelines (mention « (Fiche sommaire) »), puis les autres fiches. */
+  if (soms.length) html += '<div class="anlist hop-soms">' +
+    soms.map(function (x) { return socleRowHtml(kind, x); }).join("") + '</div>';
   if (!entries.length) return html;
   html += '<div class="anlist">';
   /* v0.5.24 : entrées par ordre alphabétique ; en Guidelines une parente ouvre sa famille
@@ -3933,10 +3930,10 @@ function navCategoryViewHtml(kind, c, avOnly) {
   entries.forEach(function (x) {
     var kids = fams[x.slug] || [];
     if (kids.length) {
-      html += glSocleRowHtml(x) + '<div class="gl-kids">' +
+      html += socleRowHtml(kind, x) + '<div class="gl-kids">' +
         kids.map(function (y) { return navRowHtml(kind, y); }).join("") + '</div>';
     } else if (!isMedKind && isSommaireFiche(x)) {
-      html += glSocleRowHtml(x);
+      html += socleRowHtml(kind, x);
     } else {
       html += navRowHtml(kind, x);
     }
